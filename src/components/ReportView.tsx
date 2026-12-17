@@ -10,6 +10,7 @@ import { MigrationView } from './MigrationView';
 import { ThresholdTimeline } from './ThresholdTimeline';
 import { ExtremeView } from './ExtremeView';
 import { RealityCheck } from './RealityCheck';
+import { ProgressionView } from './ProgressionView';
 import {
   coords, fmt, fmtSigned, hazardColor, hazardSortValue, scoreRounded, tierColor, fmtCompact,
 } from '../lib/format';
@@ -22,6 +23,7 @@ interface Props {
   onYearChange: (y: number) => void;
   onScenarioChange: (s: ScenarioKey) => void;
   onShowExtreme?: () => void;
+  onOpenStory?: () => void;
 }
 
 const ACTION_ICONS: Record<string, React.ComponentType<{ size?: number; strokeWidth?: number }>> = {
@@ -59,7 +61,7 @@ function ActionCard({ action }: { action: ActionItem }) {
   );
 }
 
-export function ReportView({ report, shared, onShare, onOpenMethod, onYearChange, onScenarioChange, onShowExtreme }: Props) {
+export function ReportView({ report, shared, onShare, onOpenMethod, onYearChange, onScenarioChange, onShowExtreme, onOpenStory }: Props) {
   const r = report;
   const tier = r.score.tier;
   const color = tierColor(tier);
@@ -97,7 +99,7 @@ export function ReportView({ report, shared, onShare, onOpenMethod, onYearChange
           <div className="eyebrow">
             VERDICT · {r.meta.year} · {r.meta.scenarioCode}
           </div>
-          <button className={`share-btn ${shared ? 'shared' : ''}`} onClick={onShare}>
+          <button className={`share-btn ${shared ? 'shared' : ''}`} onClick={onShare} title="Copy a link that opens this place with its progression story">
             {shared ? <Check size={14} /> : <Share2 size={14} />}
             {shared ? 'Link copied' : 'Share'}
           </button>
@@ -161,6 +163,18 @@ export function ReportView({ report, shared, onShare, onOpenMethod, onYearChange
           <span className={`pill mig-pill dir-${migDirClass}`}>Migration: {migBadge}</span>
         </div>
       </section>
+
+      {/* ---------------- PLACE PROGRESSION ---------------- */}
+      {r.progression && (
+        <ProgressionView
+          progression={r.progression}
+          selectedYear={r.meta.year}
+          shared={shared}
+          onYearChange={onYearChange}
+          onShare={onShare}
+          onOpenStory={onOpenStory || (() => {})}
+        />
+      )}
 
       {/* ---------------- REALITY CHECK ---------------- */}
       <RealityCheck report={r} />

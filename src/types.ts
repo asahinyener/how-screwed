@@ -266,6 +266,39 @@ export interface ObservedData {
   projected?: { year: number; scenarioCode: string; hd30: number | null; hd30P90: number | null; hd35: number | null; hd35P90: number | null; hd40: number | null; hd40P90: number | null };
   why?: string[];
 }
+export interface ProgressionChapter {
+  id: string;
+  kind: 'start' | 'threshold' | 'level' | 'horizon';
+  pillar: string;
+  group?: string;
+  year: number;
+  already: boolean;
+  tailOnly?: boolean;
+  level?: string | null;
+  score?: number | null;
+  title: string;
+  metricLine?: string;
+  detail: string;
+  tailYear?: number | null;
+  tailValue?: number | null;
+  tailLabel?: string | null;
+  tailPct?: string;
+  value?: number;
+  threshold?: number;
+  unit?: string;
+  decimals?: number;
+}
+export interface ProgressionData {
+  place: string;
+  scenario: ScenarioKey;
+  scenarioCode: string;
+  scenarioName: string;
+  year: number;
+  startScore: number;
+  startTier: Tier;
+  chapters: ProgressionChapter[];
+  summary: string;
+}
 export interface Report {
   meta: {
     place: string;
@@ -339,6 +372,7 @@ export interface Report {
   migration: MigrationData;
   extreme: ExtremeData;
   thresholds: ThresholdsData;
+  progression: ProgressionData;
   actions: ActionItem[];
   receipts: Receipt[];
   workflow: WorkflowStep[];

@@ -6,6 +6,7 @@ import { MapCanvas } from './components/MapCanvas';
 import { Workflow } from './components/Workflow';
 import { ReportView } from './components/ReportView';
 import { MethodModal } from './components/MethodModal';
+import { StoryModal } from './components/StoryModal';
 import type { MapMode, Meta, RandomCity, Report, ScenarioKey, VisitedPin, WorkflowStep } from './types';
 
 const SCENARIO_KEYS: ScenarioKey[] = ['ssp126', 'ssp245', 'ssp370', 'ssp585'];
@@ -84,12 +85,14 @@ export default function App() {
   const [shared, setShared] = useState(false);
   const [updating, setUpdating] = useState(false);
   const [playing, setPlaying] = useState(false);
+  const [storyOpen, setStoryOpen] = useState(false);
 
   const yearRef = useRef(year);
   const scenarioRef = useRef(scenario);
   const modeRef = useRef(mode);
   const reportRef = useRef<Report | null>(null);
   const metaRef = useRef(meta);
+  const storyRef = useRef(false);
   const abortRef = useRef<AbortController | null>(null);
   const reqSeq = useRef(0);
   const reportSeq = useRef(0);
@@ -99,6 +102,7 @@ export default function App() {
   modeRef.current = mode;
   reportRef.current = report;
   metaRef.current = meta;
+  storyRef.current = storyOpen;
 
   const syncUrl = useCallback((rep: Report, md: MapMode = modeRef.current) => {
     const p = new URLSearchParams();
@@ -108,6 +112,7 @@ export default function App() {
     p.set('year', String(rep.meta.year));
     p.set('scenario', rep.meta.scenario);
     if (md !== 'land') p.set('mode', md);
+    if (storyRef.current) p.set('story', '1');
     window.history.replaceState(null, '', `?${p.toString()}`);
   }, []);
 
@@ -264,6 +269,7 @@ export default function App() {
         setScenario(sc);
         yearRef.current = y;
         scenarioRef.current = sc;
+        if (p.get('story') === '1') { setStoryOpen(true); storyRef.current = true; }
         setPicking(false);
         startResearch({ lat, lon, name: p.get('name') || '' }, { year: y, scenario: sc });
         return;
@@ -384,6 +390,27 @@ export default function App() {
     setYear(y);
   }, []);
 
+  const onOpenStory = useCallback(() => {
+    if (!reportRef.current) return;
+    setStoryOpen(true);
+    storyRef.current = true;
+    syncUrl(reportRef.current);
+  }, [syncUrl]);
+
+  const onCloseStory = useCallback(() => {
+    setStoryOpen(false);
+    storyRef.current = false;
+    if (reportRef.current) syncUrl(reportRef.current);
+  }, [syncUrl]);
+
+  const onExploreStoryYear = useCallback((y: number) => {
+    setStoryOpen(false);
+    storyRef.current = false;
+    setPlaying(false);
+    setYear(y);
+    if (reportRef.current) syncUrl(reportRef.current);
+  }, [syncUrl]);
+
   const onModeChange = useCallback(
     (m: MapMode) => {
       setMode(m);
@@ -432,6 +459,7 @@ export default function App() {
       scenario: rep.meta.scenario,
     });
     if (modeRef.current !== 'land') p.set('mode', modeRef.current);
+    p.set('story', '1');
     const url = `${window.location.origin}${window.location.pathname}?${p.toString()}`;
     try {
       await navigator.clipboard.writeText(url);
@@ -527,6 +555,7 @@ export default function App() {
                   onYearChange={handleManualYear}
                   onScenarioChange={onScenarioChange}
                   onShowExtreme={() => onModeChange('extreme')}
+                  onOpenStory={onOpenStory}
                 />
               </div>
             ) : (
@@ -559,6 +588,16 @@ export default function App() {
       </main>
 
       <MethodModal open={methodOpen} onClose={() => setMethodOpen(false)} />
+      {report && (
+        <StoryModal
+          open={storyOpen}
+          report={report}
+          shared={shared}
+          onClose={onCloseStory}
+          onShare={onShare}
+          onExplore={onExploreStoryYear}
+        />
+      )}
     </div>
   );
 }

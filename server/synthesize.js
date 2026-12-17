@@ -829,6 +829,274 @@ function buildThresholds(bundle, scenario, year, p) {
 const MIGRATION_STYLE_WRI = { ssp126: 'optimistic', ssp245: 'midpoint', ssp370: 'business-as-usual', ssp585: 'pessimistic' };
 function geoElev(bundle) { return bundle.geo.elevationM; }
 
+const LEVEL_ORDER = { Low: 0, Moderate: 1, High: 2, Severe: 3, Extreme: 4 };
+const STORY_PILLAR_LABELS = { heat: 'Heat', dry: 'Drying', water: 'Water stress', wet: 'Rainfall extremes', coastal: 'Coastal exposure', extreme: 'Extreme weather' };
+const STORY_THRESHOLD_TITLES = {
+  hd30: { '30': ['Heat becomes a regular problem', 'Heat is already a regular problem'], '60': ['Heat becomes an everyday presence', 'Heat is already an everyday presence'] },
+  hd35: { '10': ['Heat becomes dangerous', 'Heat is already dangerous'], '30': ['Dangerous heat becomes routine', 'Dangerous heat is already routine'] },
+  hd40: { '1': ['Extreme heat arrives', 'Extreme heat is already here'], '10': ['Extreme heat becomes frequent', 'Extreme heat is already frequent'] },
+  hi39: { '10': ['Humid heat becomes dangerous', 'Humid heat is already dangerous'], '30': ['Humid heat becomes severe', 'Humid heat is already severe'] },
+  bws: { '40': ['Water stress becomes High', 'Water stress is already High'], '80': ['Water stress becomes extreme', 'Water stress is already extreme'] },
+  spei12: { '-1': ['Drying starts to bite', 'Drying is already starting to bite'], '-1.5': ['Drought becomes severe', 'Drought is already severe'] },
+  prdecl: { '-20': ['Rainfall becomes unreliable', 'Rainfall is already declining sharply'] },
+  cdd: { '100': ['Dry spells stretch past 100 days', 'Dry spells already pass 100 days'] },
+  rx5: { '15': ['Heavy rain becomes a growing problem', 'Heavy rain is already a growing problem'], '30': ['Flood risk becomes serious', 'Flood risk is already serious'], '50': ['Storms get much wetter', 'Storms already dump much more rain'] },
+};
+const STORY_ALREADY_FALLBACK = {
+  hd30: 'Heat is already a regular presence', hd35: 'Heat is already dangerous', hd40: 'Extreme heat is already happening', hi39: 'Humid heat is already dangerous',
+  bws: 'Water stress is already extreme', spei12: 'Drought is already severe', prdecl: 'Rainfall is already declining sharply', cdd: 'Dry spells are already long', rx5: 'Heavy rain is already a serious problem',
+};
+const STORY_THRESHOLD_GROUPS = {
+  hd30: [30, 60], hd35: [10, 30], hd40: [1, 10], hi39: [10, 30],
+  bws: [40, 80], spei12: [-1.0, -1.5], prdecl: [-20], cdd: [100], rx5: [15, 30, 50],
+};
+
+const progressionCache = new WeakMap();
+
+function buildProgression({ bundle, meta, p, thresholds, extreme, migration }) {
+  const sc = meta.scenario;
+  const ySel = meta.year;
+  const place = meta.place;
+  const geo = bundle.geo;
+  const cacheKey = `${sc}|${place}`;
+  const cacheHit = progressionCache.get(bundle)?.get(cacheKey);
+  if (cacheHit) {
+    return { ...cacheHit, place, year: ySel, scenarioCode: meta.scenarioCode, scenarioName: meta.scenarioName };
+  }
+  const chapters = [];
+
+  // Extreme weather series for the whole century (also gives the starting EWI).
+  const eSeries = [];
+  for (let y = 2025; y <= 2100; y++) {
+    eSeries.push({ year: y, res: lookupExtreme({ bundle, geo, year: y, scenario: sc }) });
+  }
+
+  // 1. Starting point
+  const baseP = computePillars(bundle, sc, 2025);
+  const baseTier = scoreTier(baseP.overall);
+  const baseEwi = eSeries[0].res;
+  const baseHaz = [
+    ['heat', baseP.heat.score], ['dry', baseP.dry.score],
+    ['water', baseP.water?.score ?? null], ['wet', baseP.wet.score],
+    ['coastal', baseP.coastal.applicable ? baseP.coastal.score : null],
+  ].filter(([, v]) => v !== null && v !== undefined).sort((a, b) => b[1] - a[1]);
+  const topBase = baseHaz.slice(0, 2).map(([k, v]) => `${STORY_PILLAR_LABELS[k].toLowerCase()} (${Math.round(v)}/100)`).join(', ');
+  chapters.push({
+    id: 'start', kind: 'start', pillar: 'start', year: 2025, already: false, level: baseTier.label, score: round1(baseP.overall),
+    title: `Where ${place} starts`,
+    detail: `Screwed Index ${Math.round(baseP.overall)}/100 — ${baseTier.label.toLowerCase()}. Strongest starting pressures: ${topBase}. Extreme Weather Index ${Math.round(baseEwi.index)}/100 (${baseEwi.level}).`,
+  });
+
+  // 2. Curated physical-threshold chapters from the threshold scan
+  for (const ev of thresholds.events || []) {
+    const allowed = STORY_THRESHOLD_GROUPS[ev.group];
+    if (!allowed) continue;
+    const curated = allowed.some((t) => Math.abs(Number(t) - Number(ev.threshold)) < 1e-6);
+    if (!curated && !ev.already) continue;
+    if (ev.tailOnly && !curated) continue;
+    const pairMap = STORY_THRESHOLD_TITLES[ev.group] || {};
+    const pair = pairMap[String(ev.threshold)] || (ev.already ? [STORY_ALREADY_FALLBACK[ev.group] || ev.title, STORY_ALREADY_FALLBACK[ev.group] || ev.title] : [ev.title, ev.title]);
+    let title = ev.already ? pair[1] : pair[0];
+    if (ev.tailOnly) title = `Hot-tail only: ${title.replace(/^Heat is already/, ' heat is already')}`;
+    chapters.push({
+      id: `story-${ev.id}`, kind: 'threshold', pillar: ev.pillar, group: ev.group, year: ev.year, already: ev.already, tailOnly: Boolean(ev.tailOnly),
+      title, metricLine: ev.title.replace(/^Hot-tail only:\s*/, ''), detail: ev.because,
+      tailYear: ev.tailYear, tailValue: ev.tailValue, tailLabel: ev.tailLabel, tailPct: ev.tailPct,
+      value: ev.value, threshold: ev.threshold, unit: ev.unit, decimals: ev.decimals, level: null,
+    });
+  }
+
+  // Collapse already-met threshold chapters to at most one per pillar (keep the most severe signal).
+  const alreadyThreshold = chapters.filter((c) => c.kind === 'threshold' && c.already);
+  if (alreadyThreshold.length > 1) {
+    const rank = (c) => {
+      if (c.pillar === 'heat') return c.group === 'hd40' ? 4 : c.group === 'hi39' ? 3 : c.group === 'hd35' ? 2 : 1;
+      if (c.pillar === 'water') return Number(c.threshold) || 0;
+      if (c.pillar === 'dry') return c.group === 'spei12' ? 10 + Math.abs(Number(c.threshold)) : c.group === 'cdd' ? 5 : 1;
+      if (c.pillar === 'wet') return Number(c.threshold) || 1;
+      return 0;
+    };
+    const best = new Map();
+    for (const c of alreadyThreshold) {
+      const cur = best.get(c.pillar);
+      if (!cur || rank(c) > rank(cur)) best.set(c.pillar, c);
+    }
+    const keep = new Set([...best.values()].map((c) => c.id));
+    for (let i = chapters.length - 1; i >= 0; i--) {
+      const c = chapters[i];
+      if (c.kind === 'threshold' && c.already && !keep.has(c.id)) chapters.splice(i, 1);
+    }
+  }
+
+  // 3. Coastal-exposure level transitions + fallback level transitions for pillars with no threshold chapter
+  const fallbackPillars = ['heat', 'dry', 'water', 'wet'].filter((k) => !chapters.some((c) => c.pillar === k));
+  const coastalScan = Boolean(p.coastal.applicable);
+  if (coastalScan || fallbackPillars.length) {
+    const prev = {};
+    const addedFallback = { heat: 0, dry: 0, water: 0, wet: 0 };
+    const pushFallback = (k, y, score, lv, already, pp) => {
+      const name = STORY_PILLAR_LABELS[k];
+      const plural = name.endsWith('s');
+      let title;
+      if (lv === 'Moderate') title = already ? `${name} ${plural ? 'are' : 'is'} already a moderate concern` : `${name} ${plural ? 'start' : 'starts'} to become an issue`;
+      else title = already ? `${name} ${plural ? 'are' : 'is'} already ${lv === 'High' ? 'High' : lv.toLowerCase()}` : `${name} ${plural ? 'become' : 'becomes'} ${lv === 'High' ? 'High' : lv.toLowerCase()}`;
+      let driver;
+      if (k === 'heat') driver = `${fmtNum(pp.heat.raw.hd30)} days above 30°C and ${fmtNum(pp.heat.raw.hd35)} above 35°C by ${y}; heat score ${round1(score)}/100 (${lv}).`;
+      else if (k === 'dry') driver = `SPEI-12 ${fmtNum(pp.dry.raw.spei12, 2)}, annual rainfall ${fmtNum(pp.dry.raw.pr)} mm by ${y}; drying score ${round1(score)}/100 (${lv}).`;
+      else if (k === 'water') driver = `Withdrawals equal ${fmtNum(pp.water.ratio * 100)}% of renewable supply by ${y}; water-stress score ${round1(score)}/100 (${lv}).`;
+      else driver = `Heaviest 5-day rain reaches ${fmtNum(pp.wet.raw.rx5day)} mm by ${y}; rain-flood score ${round1(score)}/100 (${lv}).`;
+      chapters.push({
+        id: `story-${k}-level-${y}-${lv}`, kind: 'level', pillar: k, year: y, already, tailOnly: false,
+        title, metricLine: `${name} score ${Math.round(score)}/100`, detail: driver, level: lv,
+      });
+    };
+    for (let y = 2025; y <= 2100; y++) {
+      const pp = computePillars(bundle, sc, y);
+      if (coastalScan && pp.coastal.applicable) {
+        const score = pp.coastal.score;
+        const lv = hazardLevel(score);
+        if (y === 2025) {
+          if (LEVEL_ORDER[lv] >= LEVEL_ORDER.High) {
+            const desc = lv === 'High' ? 'a serious exposure' : lv === 'Extreme' ? 'an extreme exposure' : 'a severe exposure';
+            const slrY = slrAt(sc, y);
+            chapters.push({
+              id: `story-coastal-${y}-${lv}`, kind: 'level', pillar: 'coastal', year: y, already: true, tailOnly: false,
+              title: `Coastal flooding is already ${desc}`, metricLine: `Coastal exposure score ${Math.round(score)}/100`, detail: `At ~${fmtNum(geo.elevationM)} m elevation and ~${fmtNum(geo.coastDistKm, 1)} km from the coast, global sea level is +${fmtNum(slrY.median, 2)} m vs. 1995–2014 by ${y} (likely ${fmtNum(slrY.low, 2)}–${fmtNum(slrY.high, 2)} m). That lifts the baseline for tides and storm surge; local subsidence and defences are not resolved.`, level: lv,
+            });
+          }
+          prev.coastal = lv;
+        } else if (lv !== prev.coastal) {
+          if (LEVEL_ORDER[lv] > LEVEL_ORDER[prev.coastal] && LEVEL_ORDER[lv] >= LEVEL_ORDER.High) {
+            const desc = lv === 'High' ? 'a serious exposure' : lv === 'Extreme' ? 'an extreme exposure' : 'a severe exposure';
+            const slrY = slrAt(sc, y);
+            chapters.push({
+              id: `story-coastal-${y}-${lv}`, kind: 'level', pillar: 'coastal', year: y, already: false, tailOnly: false,
+              title: `Coastal flooding becomes ${desc}`, metricLine: `Coastal exposure score ${Math.round(score)}/100`, detail: `At ~${fmtNum(geo.elevationM)} m elevation and ~${fmtNum(geo.coastDistKm, 1)} km from the coast, global sea level is +${fmtNum(slrY.median, 2)} m vs. 1995–2014 by ${y} (likely ${fmtNum(slrY.low, 2)}–${fmtNum(slrY.high, 2)} m). That lifts the baseline for tides and storm surge; local subsidence and defences are not resolved.`, level: lv,
+            });
+          }
+          prev.coastal = lv;
+        }
+      }
+      for (const k of fallbackPillars) {
+        const score = k === 'water' ? (pp.water?.score ?? null) : pp[k]?.score;
+        if (score === null || score === undefined) continue;
+        const lv = hazardLevel(score);
+        if (y === 2025) {
+          if (LEVEL_ORDER[lv] >= LEVEL_ORDER.High) { pushFallback(k, y, score, lv, true, pp); addedFallback[k]++; }
+          prev[k] = lv;
+        } else if (lv !== prev[k]) {
+          if (LEVEL_ORDER[lv] > LEVEL_ORDER[prev[k]] && lv !== 'Low' && addedFallback[k] < 2) {
+            pushFallback(k, y, score, lv, false, pp);
+            addedFallback[k]++;
+          }
+          prev[k] = lv;
+        }
+      }
+    }
+  }
+
+  // 4. Extreme Weather Index level transitions
+  const addExtremeChapter = (rec, already) => {
+    const res = rec.res;
+    const lv = res.level;
+    const score = res.index;
+    const titles = {
+      Moderate: already ? 'Extreme weather is already on the radar' : 'Extreme weather starts to register',
+      High: already ? 'Extreme weather is already a High-severity issue' : 'Extreme weather becomes a High-severity issue',
+      Severe: already ? 'Extreme weather is already a Severe issue' : 'Extreme weather becomes a Severe issue',
+      Extreme: already ? 'Extreme weather is already Extreme' : 'Extreme weather becomes Extreme',
+    };
+    const comps = [...res.components].filter((c) => c.active).sort((a, b) => b.score - a.score);
+    const top = comps.slice(0, 3).map((c) => `${c.title.toLowerCase()} ${Math.round(c.score)}/100`).join(' · ');
+    const amoc = comps.find((c) => c.key === 'amoc');
+    const extra = amoc ? ` AMOC collapse watch active (${Math.round(amoc.score)}/100 — a low-likelihood, high-impact watch score, not a probability).` : '';
+    chapters.push({
+      id: `story-extreme-${rec.year}-${lv}`, kind: 'level', pillar: 'extreme', year: rec.year, already, tailOnly: false,
+      title: titles[lv] || `Extreme weather becomes ${lv}`, metricLine: `Extreme Weather Index ${Math.round(score)}/100 (${lv})`,
+      detail: `By ${rec.year}, the Extreme Weather Index is ${Math.round(score)}/100 (${lv}). Leading active components: ${top}.${extra}`, level: lv,
+    });
+  };
+  let prevE = eSeries[0].res.level;
+  if (LEVEL_ORDER[prevE] >= 1) addExtremeChapter(eSeries[0], true);
+  for (let i = 1; i < eSeries.length; i++) {
+    const lv = eSeries[i].res.level;
+    if (lv !== prevE) {
+      if (LEVEL_ORDER[lv] > LEVEL_ORDER[prevE] && LEVEL_ORDER[lv] >= 1) addExtremeChapter(eSeries[i], false);
+      prevE = lv;
+    }
+  }
+
+  // 5. Migration horizon (Groundswell ends at 2050)
+  const mig50 = lookupMigration({ lat: geo.lat, lon: geo.lon, iso3: geo.iso3, countryName: geo.countryOfficial || geo.country, year: 2050, scenario: sc });
+  const cb50 = lookupCrossBorder({ iso3: geo.iso3, countryName: geo.countryOfficial || geo.country, year: 2050, scenario: sc });
+  const mParts = [];
+  if (mig50.covered) {
+    mParts.push(`Groundswell projects about ${fmtM(mig50.country.migrants)} internal climate migrants across ${mig50.iso3} by 2050 (${mig50.country.sharePct.toFixed(1)}% of projected population; range ${fmtM(mig50.country.min)}–${fmtM(mig50.country.max)}).`);
+    if (mig50.local?.found) {
+      mParts.push(`At this 1/8° cell: ${mig50.local.label.toLowerCase()} (${signed(mig50.local.net, 0)} people, ${mig50.local.relPct >= 0 ? '+' : ''}${mig50.local.relPct}% vs. a no-climate world).`);
+    }
+  } else {
+    mParts.push(`${geo.country || 'This country'} is outside Groundswell's 112-country internal-migration model — no local internal-migration number is invented. That is a blind spot, not a clean bill of health.`);
+  }
+  if (cb50.available) {
+    if (cb50.inbound?.found) {
+      mParts.push(`Inbound corridor-weighted ceiling via existing 2024 diaspora ties: about ${fmtM(cb50.inbound.migrants)} people${cb50.inbound.shareOfPopulationPct !== null ? ` (≈${cb50.inbound.shareOfPopulationPct.toFixed(1)}% of the 2024 population)` : ''}${cb50.inbound.topOrigins?.length ? `, mainly from ${cb50.inbound.topOrigins.slice(0, 3).map((o) => o.name).join(', ')}` : ''} — an upper bound, not a forecast.`);
+    }
+    if (cb50.outbound?.found && cb50.outbound.corridors?.length) {
+      mParts.push(`Existing diaspora corridors point to ${cb50.outbound.corridors.slice(0, 3).map((c) => `${c.name} (${c.sharePct.toFixed(0)}% of emigrants)`).join(', ')}.`);
+    }
+  }
+  if (mig50 || cb50.available) {
+    chapters.push({
+      id: 'story-migration-2050', kind: 'horizon', pillar: 'migration', year: 2050, already: false, tailOnly: false,
+      title: 'By 2050: the migration horizon', metricLine: 'Groundswell internal migration + UN DESA 2024 corridor ceiling',
+      detail: `${mParts.join(' ')} Groundswell's horizon ends in 2050.`, level: 'Horizon',
+    });
+  }
+
+  // Sort chronologically; start first; same-year order by pillar.
+  const pillarOrder = { start: 0, heat: 1, water: 2, dry: 3, wet: 4, coastal: 5, extreme: 6, migration: 7 };
+  chapters.sort((a, b) => {
+    if (a.kind === 'start') return -1;
+    if (b.kind === 'start') return 1;
+    return a.year - b.year || (pillarOrder[a.pillar] ?? 9) - (pillarOrder[b.pillar] ?? 9) || (a.tailOnly ? 1 : 0) - (b.tailOnly ? 1 : 0);
+  });
+
+  const journeyChapters = chapters.filter((c) => c.kind !== 'start' && c.pillar !== 'migration');
+  const nowChapters = journeyChapters.filter((c) => c.already);
+  const futureChapters = journeyChapters.filter((c) => !c.already);
+  const lowerFirst = (t) => (t ? t.charAt(0).toLowerCase() + t.slice(1) : t);
+  let summary = `${place} starts at ${Math.round(baseP.overall)}/100 (${baseTier.label.toLowerCase()}) in 2025`;
+  if (nowChapters.length) {
+    summary += ` — already at issue level: ${nowChapters.slice(0, 3).map((c) => c.title.replace(/ is already /, ' — ')).join('; ')}`;
+  }
+  summary += '.';
+  if (futureChapters.length) {
+    const journeyTitle = (t) => lowerFirst(t.replace(/^Hot-tail only:\s*/, 'Hot-tail: ').replace(/^Hot-tail: (.)/, (m, ch) => `Hot-tail: ${ch.toLowerCase()}`));
+    const j = futureChapters.slice(0, 4).map((c) => `${c.year} — ${journeyTitle(c.title)}`).join('; ');
+    summary += ` Under ${meta.scenarioCode}, the next chapters are ${j}${futureChapters.length > 4 ? `; plus ${futureChapters.length - 4} more below` : ''}.`;
+  } else {
+    summary += ` Under ${meta.scenarioCode}, no further tracked hazard thresholds or severity transitions are crossed by 2100.`;
+  }
+  if (chapters.some((c) => c.pillar === 'migration')) summary += ' The 2050 migration horizon is included.';
+
+  const result = {
+    place,
+    scenario: sc,
+    scenarioCode: meta.scenarioCode,
+    scenarioName: meta.scenarioName,
+    year: ySel,
+    startScore: round1(baseP.overall),
+    startTier: baseTier,
+    chapters,
+    summary,
+  };
+  let cacheMap = progressionCache.get(bundle);
+  if (!cacheMap) { cacheMap = new Map(); progressionCache.set(bundle, cacheMap); }
+  cacheMap.set(cacheKey, result);
+  return result;
+}
+
 function buildObserved(bundle, p, meta) {
   const obs = bundle.observed;
   if (!obs?.ok) {
@@ -923,6 +1191,7 @@ export function synthesizeReport(bundle, { year, scenario, name, workflow = [] }
   migration.crossBorder = lookupCrossBorder({ iso3: geo.iso3, countryName: geo.countryOfficial || geo.country, year: y, scenario: sc });
   const extreme = lookupExtreme({ bundle, geo, year: y, scenario: sc });
   const thresholds = buildThresholds(bundle, sc, y, p);
+  const progression = buildProgression({ bundle, meta, p, thresholds, extreme, migration });
   const summary = buildSummary({ meta, p, hazards, bundle, migration });
   const timeline = buildTimeline(bundle, sc, y);
   const scenarios = buildScenarios(bundle, y, sc);
@@ -960,6 +1229,7 @@ export function synthesizeReport(bundle, { year, scenario, name, workflow = [] }
     migration,
     extreme,
     thresholds,
+    progression,
     actions,
     receipts,
     workflow,
