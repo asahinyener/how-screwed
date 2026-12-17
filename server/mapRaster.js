@@ -13,6 +13,8 @@ const COS_TOP = 85.051129;
 // Groundswell migration map grids (0.5°, relative % net climate-driven population change; horizon 2050)
 const MIG_META = JSON.parse(fs.readFileSync(path.join(__dirname, 'data', 'groundswell_grid.json'), 'utf8'));
 const MIG_FD = fs.openSync(path.join(__dirname, 'data', 'groundswell_0p5.bin'), 'r');
+const EXTREME_META = JSON.parse(fs.readFileSync(path.join(__dirname, 'data', 'extreme_manifest.json'), 'utf8'));
+const EXTREME_FD = fs.openSync(path.join(__dirname, 'data', 'extreme_0p5.bin'), 'r');
 
 const RAMPS = {
   land: [
@@ -52,6 +54,16 @@ const RAMPS = {
     [60, [52, 108, 255, 0.72]],
     [80, [102, 84, 255, 0.84]],
     [100, [204, 128, 255, 0.93]],
+  ],
+  extreme: [
+    [0, [96, 224, 196, 0]],
+    [8, [96, 224, 196, 0.10]],
+    [20, [255, 228, 84, 0.34]],
+    [34, [255, 164, 54, 0.56]],
+    [48, [255, 86, 58, 0.72]],
+    [62, [255, 46, 118, 0.84]],
+    [78, [214, 74, 246, 0.90]],
+    [92, [255, 238, 255, 0.95]],
   ],
 };
 // Diverging migration ramp: negative = out-migration (blue), 0 = transparent, positive = in-migration (pink/coral)
@@ -131,6 +143,42 @@ function migrationGrid(scenario, year) {
   return out;
 }
 
+const extremeCache = new Map();
+function readExtremeSlice(scenario, key) {
+  const ck = `${scenario}|${key}`;
+  if (extremeCache.has(ck)) return extremeCache.get(ck);
+  const meta = EXTREME_META.slices[ck];
+  const n = EXTREME_META.grid.nlat * EXTREME_META.grid.nlon;
+  const out = new Float32Array(n);
+  if (meta) {
+    const buf = Buffer.allocUnsafe(meta.bytes);
+    fs.readSync(EXTREME_FD, buf, 0, meta.bytes, meta.offset);
+    for (let i = 0; i < n; i++) out[i] = buf.readInt16LE(i * 2) * meta.scale;
+  }
+  extremeCache.set(ck, out);
+  return out;
+}
+function extremeGrid(scenario, year) {
+  const { t, keyA, keyB } = periodBlend(year);
+  const a = readExtremeSlice(scenario, keyA);
+  if (t <= 0.0001 || keyB === keyA) return a;
+  const b = readExtremeSlice(scenario, keyB);
+  const out = new Float32Array(a.length);
+  for (let i = 0; i < out.length; i++) out[i] = a[i] + (b[i] - a[i]) * t;
+  return out;
+}
+function rasterGrid(md, sc, y) {
+  if (md === 'extreme') {
+    const g = extremeGrid(sc, y);
+    return { gridA: g, gridB: g, t: 0 };
+  }
+  const { t, keyA, keyB } = periodBlend(y);
+  const varName = SCORE_VAR[md];
+  const gridA = readGrid(varName, sc, keyA, 'median');
+  const gridB = t > 0.0001 && keyB !== keyA ? readGrid(varName, sc, keyB, 'median') : gridA;
+  return { gridA, gridB, t };
+}
+
 const cache = new Map();
 const MAX_CACHE = 80;
 
@@ -168,10 +216,7 @@ export function renderMapPng({ scenario, year, mode }) {
       }
     }
   } else {
-    const { t, keyA, keyB } = periodBlend(y);
-    const varName = SCORE_VAR[md];
-    const gridA = readGrid(varName, sc, keyA, 'median');
-    const gridB = t > 0.0001 && keyB !== keyA ? readGrid(varName, sc, keyB, 'median') : gridA;
+    const { gridA, gridB, t } = rasterGrid(md, sc, y);
     const stops = RAMPS[md];
     for (let j = 0; j < H; j++) {
       const r = ROW_LOOKUP[j];
@@ -238,10 +283,7 @@ export function renderMapFlatPng({ scenario, year, mode }) {
       }
     }
   } else {
-    const { t, keyA, keyB } = periodBlend(y);
-    const varName = SCORE_VAR[md];
-    const gridA = readGrid(varName, sc, keyA, 'median');
-    const gridB = t > 0.0001 && keyB !== keyA ? readGrid(varName, sc, keyB, 'median') : gridA;
+    const { gridA, gridB, t } = rasterGrid(md, sc, y);
     const stops = RAMPS[md];
     for (let j = 0; j < FH; j++) {
       const r = GRID.nlat - 1 - j; // north row → highest grid row

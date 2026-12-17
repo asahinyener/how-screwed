@@ -9,6 +9,7 @@ import { TimelineChart } from './TimelineChart';
 import { MigrationView } from './MigrationView';
 import { ThresholdTimeline } from './ThresholdTimeline';
 import { ExtremeView } from './ExtremeView';
+import { RealityCheck } from './RealityCheck';
 import {
   coords, fmt, fmtSigned, hazardColor, hazardSortValue, scoreRounded, tierColor, fmtCompact,
 } from '../lib/format';
@@ -20,6 +21,7 @@ interface Props {
   onOpenMethod: () => void;
   onYearChange: (y: number) => void;
   onScenarioChange: (s: ScenarioKey) => void;
+  onShowExtreme?: () => void;
 }
 
 const ACTION_ICONS: Record<string, React.ComponentType<{ size?: number; strokeWidth?: number }>> = {
@@ -57,7 +59,7 @@ function ActionCard({ action }: { action: ActionItem }) {
   );
 }
 
-export function ReportView({ report, shared, onShare, onOpenMethod, onYearChange, onScenarioChange }: Props) {
+export function ReportView({ report, shared, onShare, onOpenMethod, onYearChange, onScenarioChange, onShowExtreme }: Props) {
   const r = report;
   const tier = r.score.tier;
   const color = tierColor(tier);
@@ -138,7 +140,7 @@ export function ReportView({ report, shared, onShare, onOpenMethod, onYearChange
               <span className="score-meter-marker" style={{ left: `${Math.max(1, Math.min(99, r.score.value))}%` }} />
             </div>
             <div className="score-meter-labels" aria-hidden="true">
-              <span>Mostly fine</span>
+              <span>Lower hazard</span>
               <span>In trouble</span>
               <span>Existential</span>
             </div>
@@ -159,6 +161,9 @@ export function ReportView({ report, shared, onShare, onOpenMethod, onYearChange
           <span className={`pill mig-pill dir-${migDirClass}`}>Migration: {migBadge}</span>
         </div>
       </section>
+
+      {/* ---------------- REALITY CHECK ---------------- */}
+      <RealityCheck report={r} />
 
       {/* ---------------- GAP BETWEEN FUTURES ---------------- */}
       <section className="gap-card">
@@ -246,6 +251,9 @@ export function ReportView({ report, shared, onShare, onOpenMethod, onYearChange
         </div>
       </section>
 
+      {/* ---------------- EXTREME WEATHER INDEX ---------------- */}
+      {r.extreme && <ExtremeView extreme={r.extreme} onShowOnMap={onShowExtreme} />}
+
       {/* ---------------- HAZARDS ---------------- */}
       <section className="block hazards">
         <div className="eyebrow">WHAT ACTUALLY HAPPENS HERE</div>
@@ -259,9 +267,6 @@ export function ReportView({ report, shared, onShare, onOpenMethod, onYearChange
           ))}
         </div>
       </section>
-
-      {/* ---------------- EXTREME WEATHER INDEX ---------------- */}
-      {r.extreme && <ExtremeView extreme={r.extreme} />}
 
       {/* ---------------- CLIMATE MIGRATION ---------------- */}
       {r.migration && (
@@ -311,8 +316,8 @@ export function ReportView({ report, shared, onShare, onOpenMethod, onYearChange
               {rec.status === 'warn' && (
                 <span className="receipt-warn">
                   {rec.name.includes('Climate migration')
-                    ? 'Coverage gap — outside the 112-country Groundswell model; global context only'
-                    : 'Lookup unavailable at query time — excluded from the score'}
+                    ? 'Coverage gap for internal migration — outside the 112-country Groundswell model; cross-border corridor proxy shown instead (upper-bound, not a forecast)'
+                    : 'Lookup unavailable at query time — included without a local estimate'}
                 </span>
               )}
             </div>
@@ -356,7 +361,7 @@ export function ReportView({ report, shared, onShare, onOpenMethod, onYearChange
         </div>
 
         <div className="colophon">
-          Data: World Bank CCKP / NASA NEX-GDDP-CMIP6 · WRI Aqueduct 4.0 · IPCC AR6 WGI sea level via NASA · GloFAS v4 via Open-Meteo · Natural Earth. Built for education and organising. Not insurance, medical, property or evacuation advice.
+          Data: World Bank CCKP / NASA NEX-GDDP-CMIP6 · CHAZ tropical cyclones via CCKP · IPCC AR6 WGI · WRI Aqueduct 4.0 · GloFAS v4 & Open-Meteo Historical Weather API · World Bank Groundswell · UN DESA International Migrant Stock 2024 · Natural Earth. Built for education and organising. Not insurance, medical, property or evacuation advice.
         </div>
       </section>
     </div>

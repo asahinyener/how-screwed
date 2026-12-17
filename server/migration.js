@@ -9,6 +9,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { hazardLevel, interp, round1, round2 } from './scoring.js';
+import { lookupCrossBorder, crossBorderSummary } from './crossborder.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const DATA = path.join(__dirname, 'data');
@@ -193,8 +194,9 @@ function uncoveredMigration(countryName, iso3) {
       upTo: 216000000,
       lowEnd: 44000000,
       countriesModelled: 112,
-      destinationSharePct: 64,
-      internationalMigrants: 281000000,
+      destinationSharePct: 65.48,
+      internationalMigrants: 304000000,
+      unDesaYear: 2024,
       regions: [
         { name: 'Sub-Saharan Africa', upTo: 85700000 },
         { name: 'East Asia & Pacific', upTo: 48400000 },
@@ -205,7 +207,7 @@ function uncoveredMigration(countryName, iso3) {
       ],
     },
     headline: 'Unrated — rich-country blind spot',
-    mechanism: `Groundswell's 112-country model does not cover this country (${countryName || 'not in the model'}) — most high-income countries, the Middle East and many small island states are missing. That is a blind spot, not a clean bill of health. Globally, high-income countries host about 64% of the world's 281 million international migrants (UN DESA, 2020), while climate-driven displacement falls hardest on low- and middle-income countries. Across the countries Groundswell does model, the World Bank projects up to 216 million internal climate migrants by 2050 under its pessimistic scenario, and as few as 44 million with rapid, inclusive development. Cross-border climate migration is not counted in any of those numbers — so this tool gives you no invented local figure, and no pass either.`,
+    mechanism: `Groundswell's 112-country model does not cover this country (${countryName || 'not in the model'}) — most high-income countries, the Middle East and many small island states are missing. That is a blind spot, not a clean bill of health. Globally, high-income countries host about 65% of the world's 304 million international migrants (UN DESA, 2024), while climate-driven displacement falls hardest on low- and middle-income countries. Across the countries Groundswell does model, the World Bank projects up to 216 million internal climate migrants by 2050 under its pessimistic scenario, and as few as 44 million with rapid, inclusive development. Groundswell does not count cross-border climate movement — so the cross-border corridor proxy below uses UN DESA diaspora shares to show the pressure rich countries would face along existing corridors. It is an upper-bound thought experiment, not a forecast, and not a pass.`,
     evidenceNote: 'Groundswell estimates internal climate migration driven by slow-onset water, crop, ecosystem and coastal impacts. It does not model international immigration and stops at 2050. Coverage gap: this country is not among the 112 modelled.',
   };
 }
@@ -317,7 +319,30 @@ export function lookupMigration({ lat, lon, iso3, countryName, year, scenario })
       upTo: 216000000,
       lowEnd: 44000000,
       countriesModelled: 112,
+      destinationSharePct: 65.48,
+      internationalMigrants: 304000000,
+      unDesaYear: 2024,
     },
+  };
+}
+
+/** Country-level Groundswell total for a given pathway/year (exported for cross-border corridor model). */
+export function groundswellCountryValue(iso3, scenario, year) {
+  const code = String(iso3 || '').toLowerCase();
+  const meta = manifest.countries[code];
+  if (!meta) return null;
+  const sc = MIX[scenario] ? scenario : 'ssp370';
+  const y = Math.max(2030, Math.min(2050, Number(year) || 2050));
+  const v = countryValueAt(meta, MIX[sc], y);
+  return {
+    iso3: code,
+    name: meta.name || code.toUpperCase(),
+    migrants: Math.round(v.migrants),
+    min: Math.round(v.min),
+    max: Math.round(v.max),
+    population: Math.round(v.population),
+    sharePct: round2(v.sharePct),
+    proxy: Boolean(meta.optimistic_proxy),
   };
 }
 
@@ -325,15 +350,20 @@ export function lookupMigration({ lat, lon, iso3, countryName, year, scenario })
 export function migrationStepDetail(bundle, year, scenario) {
   const geo = bundle.geo;
   const m = lookupMigration({ lat: geo.lat, lon: geo.lon, iso3: geo.iso3, countryName: geo.country, year, scenario });
+  const cb = lookupCrossBorder({ iso3: geo.iso3, countryName: geo.country, year, scenario });
+  const cbt = crossBorderSummary(cb, 'inbound');
   if (!m.covered) {
-    return { status: 'warn', detail: `Groundswell's 112-country model does not cover this country (${geo.country || 'outside the model'}) — no local climate-migration estimate; global context added instead.` };
+    return {
+      status: 'warn',
+      detail: `Groundswell's 112-country model does not cover this country (${geo.country || 'outside the model'}) — no internal estimate; ${cbt ? `UN DESA/Groundswell corridor proxy: ${cbt}. ` : ''}Global context added instead.`,
+    };
   }
   const loc = m.local.found
     ? `this 1/8° cell: ${m.local.label.toLowerCase()} (${fmtSP(m.local.net)} people vs. no-climate world by ${m.dataYear})`
     : 'no cell-level value';
   return {
     status: 'done',
-    detail: `Groundswell (World Bank): ${loc} · ${m.iso3} total ${fmtM(m.country.migrants)} internal climate migrants by ${m.dataYear} (${fmt1(m.country.sharePct)}% of population; range ${fmtM(m.country.min)}–${fmtM(m.country.max)}).`,
+    detail: `Groundswell (World Bank): ${loc} · ${m.iso3} total ${fmtM(m.country.migrants)} internal climate migrants by ${m.dataYear} (${fmt1(m.country.sharePct)}% of population; range ${fmtM(m.country.min)}–${fmtM(m.country.max)}).${cbt ? ` Cross-border corridor proxy: ${cbt} (upper-bound ceiling, not a forecast).` : ''}`,
   };
 }
 

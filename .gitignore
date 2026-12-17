@@ -4,5 +4,6 @@ dist/
 server/cache/bundle_*.json
 data/raw/
 data/baked/cckp_0p5.bin
+data/baked/hd30_0p5.bin
 *.log
 .DS_Store

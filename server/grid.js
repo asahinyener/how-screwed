@@ -4,7 +4,8 @@ import { fileURLToPath } from 'node:url';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const DATA = path.join(__dirname, 'data');
-const ARCHIVE = path.join(__dirname, '..', 'data', 'baked', 'cckp_0p5.bin');
+const ARCHIVE_DIR = path.join(__dirname, '..', 'data', 'baked');
+const DEFAULT_ARCHIVE = 'cckp_0p5.bin';
 
 export const manifest = JSON.parse(fs.readFileSync(path.join(DATA, 'cckp_manifest.json'), 'utf8'));
 export const GRID = manifest.grid;
@@ -19,8 +20,15 @@ export const SCENARIO_META = {
   ssp585: { name: 'Very high emissions', code: 'SSP5-8.5', blurb: 'Fossil-fuel intensive. About 4.4°C by 2100.' },
 };
 
-const fd = fs.openSync(ARCHIVE, 'r');
+const archiveFds = new Map();
+function fdFor(meta) {
+  const name = meta?.archive || DEFAULT_ARCHIVE;
+  if (!archiveFds.has(name)) archiveFds.set(name, fs.openSync(path.join(ARCHIVE_DIR, name), 'r'));
+  return archiveFds.get(name);
+}
 const metaCache = new Map();
+let LAND = null;
+try { LAND = fs.readFileSync(path.join(__dirname, 'data', 'land_0p5.bin')); } catch { /* optional */ }
 
 export function latLonToRowCol(lat, lon) {
   let la = Math.max(-89.75, Math.min(89.75, Number(lat)));
@@ -28,6 +36,41 @@ export function latLonToRowCol(lat, lon) {
   const row = Math.max(0, Math.min(GRID.nlat - 1, Math.round((la - GRID.lat_min) / GRID.res)));
   const col = ((Math.round((lo - GRID.lon_min) / GRID.res) % GRID.nlon) + GRID.nlon) % GRID.nlon;
   return { row, col };
+}
+
+/**
+ * Pick the grid cell used for point sampling. A 0.5° cell can land on water for coastal cities
+ * (e.g. Lagos, Manila), where values are ocean-moderated and not representative of the city.
+ * If the nearest 0.5° cell is not flagged as land, fall back to the nearest land cell within 2 cells (~110 km).
+ */
+export function pickClimateCell(lat, lon, maxRadius = 2) {
+  const base = latLonToRowCol(lat, lon);
+  if (!LAND) return { ...base, fallbackToLand: false, fallbackDeg: 0 };
+  const isLand = (r, c) => {
+    const cc = ((c % GRID.nlon) + GRID.nlon) % GRID.nlon;
+    return r >= 0 && r < GRID.nlat && Boolean(LAND[r * GRID.nlon + cc]);
+  };
+  if (isLand(base.row, base.col)) return { ...base, fallbackToLand: false, fallbackDeg: 0 };
+  const la = Number(lat);
+  const lo = Number(lon);
+  let best = null;
+  for (let dr = -maxRadius; dr <= maxRadius; dr++) {
+    for (let dc = -maxRadius; dc <= maxRadius; dc++) {
+      if (dr === 0 && dc === 0) continue;
+      const r = base.row + dr;
+      const c = base.col + dc;
+      if (!isLand(r, c)) continue;
+      const cellLat = GRID.lat_min + r * GRID.res;
+      const cellLon = GRID.lon_min + ((c % GRID.nlon) + GRID.nlon) % GRID.nlon * GRID.res;
+      const dLat = la - cellLat;
+      let dLon = lo - cellLon;
+      dLon = ((dLon + 180) % 360 + 360) % 360 - 180;
+      const dist = Math.sqrt(dLat * dLat + (dLon * Math.cos((la * Math.PI) / 180)) ** 2);
+      if (!best || dist < best.dist) best = { row: r, col: ((c % GRID.nlon) + GRID.nlon) % GRID.nlon, dist };
+    }
+  }
+  if (!best) return { ...base, fallbackToLand: false, fallbackDeg: 0 };
+  return { row: best.row, col: best.col, fallbackToLand: true, fallbackDeg: Math.round(best.dist * 111 * 10) / 10 };
 }
 
 export function sliceKey(scenario, periodKey, pct = 'median') {
@@ -49,7 +92,7 @@ export function readCell(varName, scenario, periodKey, pct, row, col) {
   if (!meta) return null;
   const idx = row * GRID.nlon + col;
   const buf = Buffer.allocUnsafe(2);
-  fs.readSync(fd, buf, 0, 2, meta.offset + idx * 2);
+  fs.readSync(fdFor(meta), buf, 0, 2, meta.offset + idx * 2);
   const q = buf.readInt16LE(0);
   if (q === -32768) return null;
   return meta.zero + q * meta.scale;
@@ -63,7 +106,7 @@ export function readGrid(varName, scenario, periodKey, pct = 'median') {
   const key = `${varName}|${scenario}|${periodKey}|${pct}`;
   if (gridCache.has(key)) return gridCache.get(key);
   const buf = Buffer.allocUnsafe(meta.nbytes);
-  fs.readSync(fd, buf, 0, meta.nbytes, meta.offset);
+  fs.readSync(fdFor(meta), buf, 0, meta.nbytes, meta.offset);
   const out = new Float32Array(buf.length / 2);
   for (let i = 0; i < out.length; i++) {
     const q = buf.readInt16LE(i * 2);
@@ -79,7 +122,8 @@ export function readGrid(varName, scenario, periodKey, pct = 'median') {
 
 /** Extract all anchor values for one location into a small object for the research cache. */
 export function extractLocation(lat, lon) {
-  const { row, col } = latLonToRowCol(lat, lon);
+  const picked = pickClimateCell(lat, lon);
+  const { row, col } = picked;
   const out = {};
   for (const [varName, v] of Object.entries(manifest.vars)) {
     if (varName.startsWith('score_')) continue;
@@ -98,7 +142,14 @@ export function extractLocation(lat, lon) {
       }
     }
   }
-  out.meta = { row, col };
+  out.meta = {
+    row, col,
+    sampleVersion: 2,
+    fallbackToLand: Boolean(picked.fallbackToLand),
+    fallbackDeg: picked.fallbackDeg || 0,
+    sampledLat: Math.round((GRID.lat_min + row * GRID.res) * 1000) / 1000,
+    sampledLon: Math.round((GRID.lon_min + col * GRID.res) * 1000) / 1000,
+  };
   return out;
 }
 

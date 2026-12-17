@@ -3,7 +3,7 @@
   "nlat": 360,
   "nlon": 720,
   "lat_min": -89.75,
-  "lon_min": -179.875,
+  "lon_min": -179.75,
   "res": 0.5
  },
  "scenarios": [
@@ -5295,6 +5295,523 @@
      "min": 2.299999952316284,
      "max": 73.12000274658203,
      "missing": "-32768"
+    }
+   }
+  },
+  "hd30": {
+   "label": "Days above 30\u00b0C",
+   "units": "days/yr",
+   "description": "Days per year with daily maximum temperature \u2265 30\u00b0C",
+   "slices": {
+    "baseline|median": {
+     "offset": 0,
+     "nbytes": 518400,
+     "scale": 0.011403125762939453,
+     "zero": 0.0,
+     "min": 0.0,
+     "max": 364.9000244140625,
+     "missing": "-32768",
+     "archive": "hd30_0p5.bin"
+    },
+    "baseline|p10": {
+     "offset": 518400,
+     "nbytes": 518400,
+     "scale": 0.011178125381469726,
+     "zero": 0.0,
+     "min": 0.0,
+     "max": 357.70001220703125,
+     "missing": "-32768",
+     "archive": "hd30_0p5.bin"
+    },
+    "baseline|p90": {
+     "offset": 1036800,
+     "nbytes": 518400,
+     "scale": 0.01140625,
+     "zero": 0.0,
+     "min": 0.0,
+     "max": 365.0,
+     "missing": "-32768",
+     "archive": "hd30_0p5.bin"
+    },
+    "ssp126|2030|median": {
+     "offset": 1555200,
+     "nbytes": 518400,
+     "scale": 0.01140625,
+     "zero": 0.0,
+     "min": 0.0,
+     "max": 365.0,
+     "missing": "-32768",
+     "archive": "hd30_0p5.bin"
+    },
+    "ssp126|2030|p10": {
+     "offset": 2073600,
+     "nbytes": 518400,
+     "scale": 0.011182812690734864,
+     "zero": 0.0,
+     "min": 0.0,
+     "max": 357.8500061035156,
+     "missing": "-32768",
+     "archive": "hd30_0p5.bin"
+    },
+    "ssp126|2030|p90": {
+     "offset": 2592000,
+     "nbytes": 518400,
+     "scale": 0.01140625,
+     "zero": 0.0,
+     "min": 0.0,
+     "max": 365.0,
+     "missing": "-32768",
+     "archive": "hd30_0p5.bin"
+    },
+    "ssp126|2050|median": {
+     "offset": 3110400,
+     "nbytes": 518400,
+     "scale": 0.01140625,
+     "zero": 0.0,
+     "min": 0.0,
+     "max": 365.0,
+     "missing": "-32768",
+     "archive": "hd30_0p5.bin"
+    },
+    "ssp126|2050|p10": {
+     "offset": 3628800,
+     "nbytes": 518400,
+     "scale": 0.0111875,
+     "zero": 0.0,
+     "min": 0.0,
+     "max": 358.0,
+     "missing": "-32768",
+     "archive": "hd30_0p5.bin"
+    },
+    "ssp126|2050|p90": {
+     "offset": 4147200,
+     "nbytes": 518400,
+     "scale": 0.01140625,
+     "zero": 0.0,
+     "min": 0.0,
+     "max": 365.0,
+     "missing": "-32768",
+     "archive": "hd30_0p5.bin"
+    },
+    "ssp126|2070|median": {
+     "offset": 4665600,
+     "nbytes": 518400,
+     "scale": 0.01140625,
+     "zero": 0.0,
+     "min": 0.0,
+     "max": 365.0,
+     "missing": "-32768",
+     "archive": "hd30_0p5.bin"
+    },
+    "ssp126|2070|p10": {
+     "offset": 5184000,
+     "nbytes": 518400,
+     "scale": 0.0111875,
+     "zero": 0.0,
+     "min": 0.0,
+     "max": 358.0,
+     "missing": "-32768",
+     "archive": "hd30_0p5.bin"
+    },
+    "ssp126|2070|p90": {
+     "offset": 5702400,
+     "nbytes": 518400,
+     "scale": 0.01140625,
+     "zero": 0.0,
+     "min": 0.0,
+     "max": 365.0,
+     "missing": "-32768",
+     "archive": "hd30_0p5.bin"
+    },
+    "ssp126|2090|median": {
+     "offset": 6220800,
+     "nbytes": 518400,
+     "scale": 0.01140625,
+     "zero": 0.0,
+     "min": 0.0,
+     "max": 365.0,
+     "missing": "-32768",
+     "archive": "hd30_0p5.bin"
+    },
+    "ssp126|2090|p10": {
+     "offset": 6739200,
+     "nbytes": 518400,
+     "scale": 0.0111875,
+     "zero": 0.0,
+     "min": 0.0,
+     "max": 358.0,
+     "missing": "-32768",
+     "archive": "hd30_0p5.bin"
+    },
+    "ssp126|2090|p90": {
+     "offset": 7257600,
+     "nbytes": 518400,
+     "scale": 0.01140625,
+     "zero": 0.0,
+     "min": 0.0,
+     "max": 365.0,
+     "missing": "-32768",
+     "archive": "hd30_0p5.bin"
+    },
+    "ssp245|2030|median": {
+     "offset": 7776000,
+     "nbytes": 518400,
+     "scale": 0.01140625,
+     "zero": 0.0,
+     "min": 0.0,
+     "max": 365.0,
+     "missing": "-32768",
+     "archive": "hd30_0p5.bin"
+    },
+    "ssp245|2030|p10": {
+     "offset": 8294400,
+     "nbytes": 518400,
+     "scale": 0.0111875,
+     "zero": 0.0,
+     "min": 0.0,
+     "max": 358.0,
+     "missing": "-32768",
+     "archive": "hd30_0p5.bin"
+    },
+    "ssp245|2030|p90": {
+     "offset": 8812800,
+     "nbytes": 518400,
+     "scale": 0.01140625,
+     "zero": 0.0,
+     "min": 0.0,
+     "max": 365.0,
+     "missing": "-32768",
+     "archive": "hd30_0p5.bin"
+    },
+    "ssp245|2050|median": {
+     "offset": 9331200,
+     "nbytes": 518400,
+     "scale": 0.01140625,
+     "zero": 0.0,
+     "min": 0.0,
+     "max": 365.0,
+     "missing": "-32768",
+     "archive": "hd30_0p5.bin"
+    },
+    "ssp245|2050|p10": {
+     "offset": 9849600,
+     "nbytes": 518400,
+     "scale": 0.0111875,
+     "zero": 0.0,
+     "min": 0.0,
+     "max": 358.0,
+     "missing": "-32768",
+     "archive": "hd30_0p5.bin"
+    },
+    "ssp245|2050|p90": {
+     "offset": 10368000,
+     "nbytes": 518400,
+     "scale": 0.01140625,
+     "zero": 0.0,
+     "min": 0.0,
+     "max": 365.0,
+     "missing": "-32768",
+     "archive": "hd30_0p5.bin"
+    },
+    "ssp245|2070|median": {
+     "offset": 10886400,
+     "nbytes": 518400,
+     "scale": 0.01140625,
+     "zero": 0.0,
+     "min": 0.0,
+     "max": 365.0,
+     "missing": "-32768",
+     "archive": "hd30_0p5.bin"
+    },
+    "ssp245|2070|p10": {
+     "offset": 11404800,
+     "nbytes": 518400,
+     "scale": 0.0111875,
+     "zero": 0.0,
+     "min": 0.0,
+     "max": 358.0,
+     "missing": "-32768",
+     "archive": "hd30_0p5.bin"
+    },
+    "ssp245|2070|p90": {
+     "offset": 11923200,
+     "nbytes": 518400,
+     "scale": 0.01140625,
+     "zero": 0.0,
+     "min": 0.0,
+     "max": 365.0,
+     "missing": "-32768",
+     "archive": "hd30_0p5.bin"
+    },
+    "ssp245|2090|median": {
+     "offset": 12441600,
+     "nbytes": 518400,
+     "scale": 0.01140625,
+     "zero": 0.0,
+     "min": 0.0,
+     "max": 365.0,
+     "missing": "-32768",
+     "archive": "hd30_0p5.bin"
+    },
+    "ssp245|2090|p10": {
+     "offset": 12960000,
+     "nbytes": 518400,
+     "scale": 0.0111875,
+     "zero": 0.0,
+     "min": 0.0,
+     "max": 358.0,
+     "missing": "-32768",
+     "archive": "hd30_0p5.bin"
+    },
+    "ssp245|2090|p90": {
+     "offset": 13478400,
+     "nbytes": 518400,
+     "scale": 0.01140625,
+     "zero": 0.0,
+     "min": 0.0,
+     "max": 365.0,
+     "missing": "-32768",
+     "archive": "hd30_0p5.bin"
+    },
+    "ssp370|2030|median": {
+     "offset": 13996800,
+     "nbytes": 518400,
+     "scale": 0.01140625,
+     "zero": 0.0,
+     "min": 0.0,
+     "max": 365.0,
+     "missing": "-32768",
+     "archive": "hd30_0p5.bin"
+    },
+    "ssp370|2030|p10": {
+     "offset": 14515200,
+     "nbytes": 518400,
+     "scale": 0.011182812690734864,
+     "zero": 0.0,
+     "min": 0.0,
+     "max": 357.8500061035156,
+     "missing": "-32768",
+     "archive": "hd30_0p5.bin"
+    },
+    "ssp370|2030|p90": {
+     "offset": 15033600,
+     "nbytes": 518400,
+     "scale": 0.01140625,
+     "zero": 0.0,
+     "min": 0.0,
+     "max": 365.0,
+     "missing": "-32768",
+     "archive": "hd30_0p5.bin"
+    },
+    "ssp370|2050|median": {
+     "offset": 15552000,
+     "nbytes": 518400,
+     "scale": 0.01140625,
+     "zero": 0.0,
+     "min": 0.0,
+     "max": 365.0,
+     "missing": "-32768",
+     "archive": "hd30_0p5.bin"
+    },
+    "ssp370|2050|p10": {
+     "offset": 16070400,
+     "nbytes": 518400,
+     "scale": 0.0111875,
+     "zero": 0.0,
+     "min": 0.0,
+     "max": 358.0,
+     "missing": "-32768",
+     "archive": "hd30_0p5.bin"
+    },
+    "ssp370|2050|p90": {
+     "offset": 16588800,
+     "nbytes": 518400,
+     "scale": 0.01140625,
+     "zero": 0.0,
+     "min": 0.0,
+     "max": 365.0,
+     "missing": "-32768",
+     "archive": "hd30_0p5.bin"
+    },
+    "ssp370|2070|median": {
+     "offset": 17107200,
+     "nbytes": 518400,
+     "scale": 0.01140625,
+     "zero": 0.0,
+     "min": 0.0,
+     "max": 365.0,
+     "missing": "-32768",
+     "archive": "hd30_0p5.bin"
+    },
+    "ssp370|2070|p10": {
+     "offset": 17625600,
+     "nbytes": 518400,
+     "scale": 0.0111875,
+     "zero": 0.0,
+     "min": 0.0,
+     "max": 358.0,
+     "missing": "-32768",
+     "archive": "hd30_0p5.bin"
+    },
+    "ssp370|2070|p90": {
+     "offset": 18144000,
+     "nbytes": 518400,
+     "scale": 0.01140625,
+     "zero": 0.0,
+     "min": 0.0,
+     "max": 365.0,
+     "missing": "-32768",
+     "archive": "hd30_0p5.bin"
+    },
+    "ssp370|2090|median": {
+     "offset": 18662400,
+     "nbytes": 518400,
+     "scale": 0.01140625,
+     "zero": 0.0,
+     "min": 0.0,
+     "max": 365.0,
+     "missing": "-32768",
+     "archive": "hd30_0p5.bin"
+    },
+    "ssp370|2090|p10": {
+     "offset": 19180800,
+     "nbytes": 518400,
+     "scale": 0.0111875,
+     "zero": 0.0,
+     "min": 0.0,
+     "max": 358.0,
+     "missing": "-32768",
+     "archive": "hd30_0p5.bin"
+    },
+    "ssp370|2090|p90": {
+     "offset": 19699200,
+     "nbytes": 518400,
+     "scale": 0.01140625,
+     "zero": 0.0,
+     "min": 0.0,
+     "max": 365.0,
+     "missing": "-32768",
+     "archive": "hd30_0p5.bin"
+    },
+    "ssp585|2030|median": {
+     "offset": 20217600,
+     "nbytes": 518400,
+     "scale": 0.01140625,
+     "zero": 0.0,
+     "min": 0.0,
+     "max": 365.0,
+     "missing": "-32768",
+     "archive": "hd30_0p5.bin"
+    },
+    "ssp585|2030|p10": {
+     "offset": 20736000,
+     "nbytes": 518400,
+     "scale": 0.011185937881469727,
+     "zero": 0.0,
+     "min": 0.0,
+     "max": 357.95001220703125,
+     "missing": "-32768",
+     "archive": "hd30_0p5.bin"
+    },
+    "ssp585|2030|p90": {
+     "offset": 21254400,
+     "nbytes": 518400,
+     "scale": 0.01140625,
+     "zero": 0.0,
+     "min": 0.0,
+     "max": 365.0,
+     "missing": "-32768",
+     "archive": "hd30_0p5.bin"
+    },
+    "ssp585|2050|median": {
+     "offset": 21772800,
+     "nbytes": 518400,
+     "scale": 0.01140625,
+     "zero": 0.0,
+     "min": 0.0,
+     "max": 365.0,
+     "missing": "-32768",
+     "archive": "hd30_0p5.bin"
+    },
+    "ssp585|2050|p10": {
+     "offset": 22291200,
+     "nbytes": 518400,
+     "scale": 0.0111875,
+     "zero": 0.0,
+     "min": 0.0,
+     "max": 358.0,
+     "missing": "-32768",
+     "archive": "hd30_0p5.bin"
+    },
+    "ssp585|2050|p90": {
+     "offset": 22809600,
+     "nbytes": 518400,
+     "scale": 0.01140625,
+     "zero": 0.0,
+     "min": 0.0,
+     "max": 365.0,
+     "missing": "-32768",
+     "archive": "hd30_0p5.bin"
+    },
+    "ssp585|2070|median": {
+     "offset": 23328000,
+     "nbytes": 518400,
+     "scale": 0.01140625,
+     "zero": 0.0,
+     "min": 0.0,
+     "max": 365.0,
+     "missing": "-32768",
+     "archive": "hd30_0p5.bin"
+    },
+    "ssp585|2070|p10": {
+     "offset": 23846400,
+     "nbytes": 518400,
+     "scale": 0.0111875,
+     "zero": 0.0,
+     "min": 0.0,
+     "max": 358.0,
+     "missing": "-32768",
+     "archive": "hd30_0p5.bin"
+    },
+    "ssp585|2070|p90": {
+     "offset": 24364800,
+     "nbytes": 518400,
+     "scale": 0.01140625,
+     "zero": 0.0,
+     "min": 0.0,
+     "max": 365.0,
+     "missing": "-32768",
+     "archive": "hd30_0p5.bin"
+    },
+    "ssp585|2090|median": {
+     "offset": 24883200,
+     "nbytes": 518400,
+     "scale": 0.01140625,
+     "zero": 0.0,
+     "min": 0.0,
+     "max": 365.0,
+     "missing": "-32768",
+     "archive": "hd30_0p5.bin"
+    },
+    "ssp585|2090|p10": {
+     "offset": 25401600,
+     "nbytes": 518400,
+     "scale": 0.0111875,
+     "zero": 0.0,
+     "min": 0.0,
+     "max": 358.0,
+     "missing": "-32768",
+     "archive": "hd30_0p5.bin"
+    },
+    "ssp585|2090|p90": {
+     "offset": 25920000,
+     "nbytes": 518400,
+     "scale": 0.01140625,
+     "zero": 0.0,
+     "min": 0.0,
+     "max": 365.0,
+     "missing": "-32768",
+     "archive": "hd30_0p5.bin"
     }
    }
   }

@@ -3,13 +3,14 @@ import type { WorkflowStep } from '../types';
 
 const HINTS: Record<string, string> = {
   locate: 'Coordinates → country, nearest place, elevation and distance to the coast.',
-  climate: 'CMIP6 0.25° multi-model ensemble: 12 indicators × 4 futures × 4 time windows.',
+  climate: 'CMIP6 0.25° multi-model ensemble: 13 indicators × 4 futures × 4 time windows (including days >30°C).',
+  observed: 'Open-Meteo Historical Weather API: recent daily max temperature → observed days ≥30/33/35/40°C vs. the projection.',
   water: 'WRI Aqueduct 4.0: withdrawals vs. renewable supply in this sub-basin.',
   river: 'GloFAS v4: ~40 years of daily river discharge at the nearest river cell.',
-  migration: 'Groundswell (World Bank): projected climate in/out-migration at this 1/8° cell and country-wide.',
+  migration: 'Groundswell (World Bank) internal migration at this 1/8° cell + UN DESA 2024 corridor proxy for cross-border pressure.',
   coast: 'IPCC AR6 sea level + elevation + coast distance + Aqueduct coastal risk.',
-  extreme: 'CHAZ tropical cyclones + wildfire-weather proxy + AMOC collapse watch + extreme-rain/heat scores.',
-  verdict: 'Weigh five hazard pillars, compare four futures, attach the receipts.',
+  extreme: 'CHAZ tropical cyclones + wildfire-weather proxy + AMOC collapse watch + extreme-rain/heat scores; powers the Extreme map layer.',
+  verdict: 'Weigh five hazard pillars, the Extreme Weather Index, threshold crossings and recent observed heat; attach the receipts.',
 };
 
 export function Workflow({ steps, placeHint, picking }: { steps: WorkflowStep[]; placeHint?: string; picking?: boolean }) {
@@ -42,7 +43,7 @@ export function Workflow({ steps, placeHint, picking }: { steps: WorkflowStep[];
       <p className="wf-sub">
         {picking
           ? 'Picking one of 2,000+ cities across six continents. No peeking, no cherry-picking.'
-          : `Eight real lookups — not a vibe check. Each step queries a live dataset or projection grid and logs what came back.`}
+          : `Nine real lookups — not a vibe check. Each step queries a live dataset or projection grid and logs what came back.`}
       </p>
       <div className="wf-progress" aria-hidden="true">
         <span style={{ width: `${pct}%` }} />

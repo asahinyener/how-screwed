@@ -31,6 +31,9 @@ app.get('/api/meta', (_req, res) => {
       rpc: 'GloFAS v4 via Open-Meteo Flood API',
       elevation: 'Open-Meteo Elevation API (Copernicus DEM 90 m)',
       migration: 'World Bank Groundswell spatial population & migration projections (SEDAC; 1/8°, 2030–2050)',
+      crossborder: 'UN DESA International Migrant Stock 2024 bilateral matrix + World Bank Groundswell country totals (corridor-weighted ceiling, not a forecast)',
+      extreme: 'CHAZ 0.5° tropical cyclones via CCKP + CMIP6 indicators + IPCC AR6 AMOC assessment (wildfire-weather proxy; low-likelihood/high-impact AMOC watch)',
+      observed: 'Open-Meteo Historical Weather API (ERA5 / best-match reanalysis) recent observed daily max temperature',
     },
   });
 });

@@ -90,7 +90,7 @@ export function coastalScore({ elevation, coastDistKm, slrMedianM, slrHighM, aqu
 export function scoreTier(score) {
   // Use the rounded integer that users see, so a displayed 40 is never labelled with the 30s tier.
   const s = Math.round(Number(score) || 0);
-  if (s < 20) return { key: 'mostly-fine', label: 'Mostly fine (for now)', short: 'Mostly fine' };
+  if (s < 20) return { key: 'mostly-fine', label: 'Lower local hazard — not a pass', short: 'Lower hazard' };
   if (s < 40) return { key: 'heating-up', label: 'Feeling the heat', short: 'Heating up' };
   if (s < 60) return { key: 'in-trouble', label: 'In trouble', short: 'In trouble' };
   if (s < 80) return { key: 'deep-trouble', label: 'Deep trouble', short: 'Deep trouble' };

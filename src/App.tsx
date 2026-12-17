@@ -9,11 +9,12 @@ import { MethodModal } from './components/MethodModal';
 import type { MapMode, Meta, RandomCity, Report, ScenarioKey, VisitedPin, WorkflowStep } from './types';
 
 const SCENARIO_KEYS: ScenarioKey[] = ['ssp126', 'ssp245', 'ssp370', 'ssp585'];
-const MAP_MODES: MapMode[] = ['land', 'heat', 'dry', 'wet', 'migration'];
+const MAP_MODES: MapMode[] = ['land', 'heat', 'dry', 'wet', 'extreme', 'migration'];
 
 const DEFAULT_STEPS = [
   { id: 'locate', title: 'Pinpoint the place' },
   { id: 'climate', title: 'Pull local CMIP6 projections' },
+  { id: 'observed', title: 'Reality-check recent observed heat' },
   { id: 'water', title: 'Check the water basin' },
   { id: 'river', title: 'Read the river record' },
   { id: 'migration', title: 'Check climate migration (Groundswell)' },
@@ -82,6 +83,7 @@ export default function App() {
   const [methodOpen, setMethodOpen] = useState(false);
   const [shared, setShared] = useState(false);
   const [updating, setUpdating] = useState(false);
+  const [playing, setPlaying] = useState(false);
 
   const yearRef = useRef(year);
   const scenarioRef = useRef(scenario);
@@ -162,6 +164,7 @@ export default function App() {
       setError(null);
       setLoading(true);
       setPicking(false);
+      setPlaying(false);
       setUpdating(false);
       setShared(false);
       setCurrentLoc({ lat: loc.lat, lon: loc.lon, name: loc.name || '' });
@@ -329,6 +332,58 @@ export default function App() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [year, scenario, report, loading, picking]);
 
+  // Timeline movie playback: drive the global year forward while the map layer animates.
+  useEffect(() => {
+    if (!playing) return;
+    const isMig = mode === 'migration';
+    const step = isMig ? 1 : 2;
+    const max = isMig ? 2050 : 2100;
+    const id = window.setInterval(() => {
+      setYear((prev) => {
+        if (prev >= max) return prev;
+        return Math.min(max, prev + step);
+      });
+    }, isMig ? 160 : 130);
+    return () => window.clearInterval(id);
+  }, [playing, mode]);
+
+  useEffect(() => {
+    if (!playing) return;
+    const isMig = mode === 'migration';
+    const min = isMig ? 2030 : 2025;
+    const max = isMig ? 2050 : 2100;
+    if (isMig && year > max) {
+      yearRef.current = min;
+      setYear(min);
+      return;
+    }
+    if (year >= max) setPlaying(false);
+    else if (year < min) {
+      yearRef.current = min;
+      setYear(min);
+    }
+  }, [year, playing, mode]);
+
+  const togglePlay = useCallback(() => {
+    if (playing) {
+      setPlaying(false);
+      return;
+    }
+    const isMig = modeRef.current === 'migration';
+    const min = isMig ? 2030 : 2025;
+    const max = isMig ? 2050 : 2100;
+    if (yearRef.current >= max || yearRef.current < min) {
+      yearRef.current = min;
+      setYear(min);
+    }
+    setPlaying(true);
+  }, [playing]);
+
+  const handleManualYear = useCallback((y: number) => {
+    setPlaying(false);
+    setYear(y);
+  }, []);
+
   const onModeChange = useCallback(
     (m: MapMode) => {
       setMode(m);
@@ -339,6 +394,7 @@ export default function App() {
   );
 
   const onScenarioChange = useCallback((s: ScenarioKey) => {
+    setPlaying(false);
     setScenario(s);
   }, []);
 
@@ -418,7 +474,9 @@ export default function App() {
               poolSize={meta.pool?.total}
               spinning={spinning}
               onSpin={spin}
-              onYearChange={setYear}
+              playing={playing}
+              onTogglePlay={togglePlay}
+              onYearChange={handleManualYear}
               onScenarioChange={onScenarioChange}
               onSelectPlace={onSelectPlace}
             />
@@ -466,8 +524,9 @@ export default function App() {
                   shared={shared}
                   onShare={onShare}
                   onOpenMethod={() => setMethodOpen(true)}
-                  onYearChange={setYear}
+                  onYearChange={handleManualYear}
                   onScenarioChange={onScenarioChange}
+                  onShowExtreme={() => onModeChange('extreme')}
                 />
               </div>
             ) : (
@@ -489,6 +548,9 @@ export default function App() {
             visited={visited}
             focus={focus}
             picking={picking || spinning}
+            playing={playing}
+            onTogglePlay={togglePlay}
+            onYearChange={handleManualYear}
             onModeChange={onModeChange}
             onPick={onPick}
             onVisitedClick={onVisitedClick}

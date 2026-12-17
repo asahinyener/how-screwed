@@ -1,7 +1,7 @@
 # HOW SCREWED?
 
 **A place-based climate reality check, with receipts.**  
-Pick a place and a year. The app runs an eight-step research workflow for that point and turns public climate projections, water-risk data, Groundswell climate-migration projections and extreme-weather indicators into a 0–100 stress index, a separate Extreme Weather Index, threshold-crossing dates, a plain-English verdict, hazard-by-hazard mechanisms, a who-moves-in/who-leaves migration read-out, receipts and actions.
+Pick a place and a year. The app runs a nine-step research workflow for that point and turns public climate projections, recent observed heat, water-risk data, Groundswell climate-migration projections, a cross-border corridor proxy and extreme-weather indicators into a 0–100 stress index, a separate Extreme Weather Index, threshold-crossing dates with hot-tail model timing, a plain-English verdict, hazard-by-hazard mechanisms, an observed-vs-projected reality check, a who-moves-in/who-leaves migration read-out, receipts and actions. The map layers play as a 2025–2100 timeline movie so you can watch the indexes shift and danger spots spread. Global projection grids are baked from public CMIP6 archives; observed heat and some local data are fetched live and cached.
 
 > Built in December 2026. Live public data fetched at runtime, with cached research bundles; global projection grids baked from public CMIP6 archives.
 
@@ -9,17 +9,19 @@ Pick a place and a year. The app runs an eight-step research workflow for that p
 
 ## 1. What it does
 
-- **Global interactive risk map** — a dark MapLibre (WebGL2) map of land climate stress for any year 2025–2100 and any of four emissions pathways, with switchable layers: Screwed index (land stress), Heat, Drying, Rain flood and **Migration** (a diverging blue↔pink Groundswell map of projected climate-driven population loss/gain in 112 countries, 2030–2050). If WebGL2 is unavailable (some in-app browsers), the app automatically switches to a static equirectangular world map with the same risk rasters, clickable pins and click-to-investigate — no blank map.
+- **Global interactive risk map + timeline movie** — a dark MapLibre (WebGL2) map of land climate stress for any year 2025–2100 and any of four emissions pathways, with switchable layers: Screwed index (land stress), Heat, Drying, Rain flood, **Extreme** (the Extreme Weather Index raster) and **Migration** (a diverging blue↔pink Groundswell map of projected climate-driven population loss/gain in 112 countries, 2030–2050). A **Timeline Movie** player on the map (and a play button beside the year slider) animates the selected layer year-by-year with a scrubber — 2025→2100 for index layers (2 years per tick) or 2030→2050 for Migration — so you can watch danger spots emerge and spread; the selected place recalculates when playback pauses/ends. If WebGL2 is unavailable (some in-app browsers), the app automatically switches to a static equirectangular world map with the same risk rasters, clickable pins, click-to-investigate and the same timeline player — no blank map.
 - **Random place roulette** — on first load the app automatically spins one of ~2,000 cities across six continents, then runs the full workflow. The **Spin a place** button does it again; map clicks let you investigate any land point; search uses Open-Meteo geocoding.
 - **Year + pathway controls** — year slider 2025–2100, four scenarios: SSP1-2.6 (low), SSP2-4.5 (middle), SSP3-7.0 (high), SSP5-8.5 (very high). Numbers are interpolated between 20-year CMIP6 windows and compared across all four futures to 2100.
-- **Live research trail** — Server-Sent Events stream real progress through eight lookups: locate/elevation → CMIP6 projections → WRI Aqueduct water basin → GloFAS river record → Groundswell climate migration → sea level & coastal exposure → extreme weather & tipping points → synthesis.
-- **Threshold timeline — "When this place crosses the line"** — scans the selected pathway year-by-year 2025–2100 and lists the first year each physical threshold is crossed (days >35/40°C, heat-index days, SPEI drought, dry-spell length, rainfall decline, heavier 5-day rain, water stress 40%/80%, sea-level 0.25–1.0 m) with the **drivers** behind each crossing ("because average temperature is +X°C and humidity pushes feels-like heat…", "because rainfall falls X% while evaporation rises…"). Thresholds already met show as NOW; crossings after the selected year are dimmed.
+- **Live research trail** — Server-Sent Events stream real progress through nine lookups: locate/elevation → CMIP6 projections → observed-heat reality check → WRI Aqueduct water basin → GloFAS river record → Groundswell climate migration + UN DESA corridor proxy → sea level & coastal exposure → extreme weather & tipping points → synthesis.
+- **Reality check: observed heat vs. projection** — because a 20-year model median can look oddly mild next to a summer people just lived through, every report fetches the last ~10 years of daily maximum temperature at the point from the Open-Meteo Historical Weather API (ERA5 / best-match reanalysis) and counts days ≥30/33/35/40°C, including the current year to date. A dedicated panel compares the latest observed year with the selected projection median and its 90th-percentile hot tail, charts recent years, and flags when a recent year already exceeds a 2060 median (e.g. Munich 2026 to 17 Dec: 28 days ≥30°C, 16 ≥33°C, 5 ≥35°C vs. 2060 SSP5-8.5 median 4 days ≥35°C). It explains why a median is not a ceiling: 20-year averaging, coarse grid smoothing of city heat islands, hidden model spread and the 35°C threshold cut-off. **Days above 30°C** (`hd30`) was added to the CMIP6 archive and heat cards for this reason.
+- **Threshold timeline — "When this place crosses the line"** — scans the selected pathway year-by-year 2025–2100 and lists the first year each physical threshold is crossed (days >30/35/40°C, heat-index days, SPEI drought, dry-spell length, rainfall decline, heavier 5-day rain, water stress 40%/80%, sea-level 0.25–1.0 m) with the **drivers** behind each crossing ("because average temperature is +X°C and humidity pushes feels-like heat…", "because rainfall falls X% while evaporation rises…"). Thresholds already met show as NOW; crossings after the selected year are dimmed. Each crossing also shows the **hot-tail / risk-tail model year** (p90 for heat & rainfall extremes, p10 for drought) and adds p90-only crossings (e.g. "Hot-tail only: days above 30°C pass 60 a year") so the median path is never read as a ceiling.
 - **Extreme Weather & Tipping Points Index** — a second, separate 0–100 index (65% weighted blend + 35% worst component) for acute extremes and wildcards:
   - **Extreme heat**, **extreme rainfall** and a **wildfire-weather proxy** (heat + SPEI aridity + dry spells + low rainfall; explicitly not an ignition/fuel model);
   - **Tropical cyclones** — CHAZ 0.5° annual exceedance probabilities for Cat 1+ and Cat 3+ storms (1951–2014 vs. SSP2-4.5 2035–2064) with a disclosed warming-level adjustment; US and East-Asian cyclone coasts score high even though CHAZ's median change is modest;
   - **AMOC collapse watch** — active for Europe, the North Atlantic and the US Northeast coast: a low-likelihood, high-impact watch score (not a probability) grounded in IPCC AR6 WGI's assessment that weakening is very likely and abrupt collapse before 2100 is not ruled out (higher-risk recent literature is noted). Rich countries get scored for extreme weather and tipping-point exposure too.
+  - **Visible on the map** — the same index is baked at 0.5° for all four pathways and four period anchors as a dedicated **Extreme** map layer (with a timeline movie), and the report's EWI section links straight to it. The map's AMOC region mask is a disclosed regional approximation; place reports use exact country classification. A dedicated action card appears for AMOC watch regions and high extreme-weather scores.
 - **Per-place verdict** — a 0–100 Screwed Index with model-spread range, tier, one-breath summary, "gap between futures" card, 2025–2100 trajectory chart, transparent score anatomy, and ranked hazard cards:
-  - **Heat** — days >35°C and >40°C, heat-index days ≥35°C and ≥39°C, tropical nights, warming.
+  - **Heat** — days >30°C, >35°C and >40°C (with 10th–90th percentile model ranges), heat-index days ≥35°C and ≥39°C, tropical nights, warming. The headline heat stat uses ≥30°C for temperate places, ≥40°C for oven-hot places and feels-like ≥35°C for humid places.
   - **Drying** — SPEI-12 drought index, longest dry spell, annual rainfall change.
   - **Water stress** — WRI Aqueduct 4.0 sub-basin withdrawals vs. renewable supply, with future projections.
   - **Rain & rivers** — heaviest 5-day and 1-day rain, amplification, WRI riverine flood risk, GloFAS v4 annual maxima / record peak / indicative 10-year return level.
@@ -29,7 +31,8 @@ Pick a place and a year. The app runs an eight-step research workflow for that p
   - country-wide internal climate migrants, share of projected population and four-model range;
   - all four pathways side by side for 2050 (click to switch), showing how cuts + inclusive development shrink the flows;
   - a migration-pressure 0–100 indicator, mechanism text, and dedicated action cards ("Plan for arrivals, not walls" / "Make leaving a choice, not a last resort").
-  - Countries outside Groundswell's 112-country model (most high-income countries, the Middle East, many small island states) are **not** given an invented local number **and not a pass**: they get an "Unrated — rich-country blind spot" card showing the global 216M/44M Groundswell range plus the facts that high-income countries host ~64% of the world's 281M international migrants (UN DESA, 2020) and that 0 Groundswell scenarios count cross-border climate movement. A dedicated action card pushes loss-and-damage finance, adaptation funding, safe legal pathways and emissions cuts at home. Groundswell measures **internal** climate migration, not cross-border immigration, and ends in 2050.
+  - **Cross-border corridor proxy (new)** — Groundswell only counts internal movement. To make cross-border pressure visible without inventing a forecast, the app combines each Groundswell origin country's projected internal climate migrants with **UN DESA International Migrant Stock 2024** bilateral diaspora shares: for a destination, inbound potential = Σ over modelled origins of (origin's projected internal climate migrants × share of that origin's 2024 emigrants already living in the destination); for an origin, the same corridor shares show where outbound pressure would concentrate. The UI calls it an **upper-bound corridor-weighted ceiling, not a forecast** (it assumes every projected internal migrant could move abroad and freezes 2024 diaspora shares), shows 2030/2040/2050 totals under the selected pathway, % of 2024 population, and top origin/destination corridors. Examples (2050, SSP5-8.5): United States inbound ceiling ≈ 21.3M (≈6.2% of 2024 population; top corridors China, India, Kenya, Nigeria), Germany ≈ 1.6M (≈1.9%; Türkiye, China, India), UK ≈ 5.6M (≈8.1%; Kenya, Nigeria, India, Bangladesh), Canada ≈ 6.5M (≈16.2%). Origins also see their corridors: Nigeria's 8.3M internal projection points along US (27.0%), UK (15.5%) and Niger (9.5%) shares.
+  - Countries outside Groundswell's 112-country model (most high-income countries, the Middle East, many small island states) are **not** given an invented internal number **and not a pass**: they get an "Unrated — rich-country blind spot" card showing the global 216M/44M Groundswell range, the facts that high-income countries host ~65% of the world's 304M international migrants (UN DESA, 2024) and that 0 Groundswell scenarios count cross-border climate movement, **plus the inbound cross-border corridor ceiling and top origin corridors** — so rich countries get a modelled pressure read-out rather than a pass. A dedicated action card ("Rich countries don't get a pass on migration") pushes loss-and-damage finance, adaptation funding, safe legal pathways and emissions cuts at home, citing the corridor ceiling. Groundswell measures **internal** climate migration, not cross-border immigration, and ends in 2050.
 - **What now?** — dynamic action cards for you, your block and the systemic emissions lever, with concrete links. No fatalism: the gap between rapid cuts and very high emissions is quantified at the same location.
 - **Receipts & method** — every report lists sources, lookup failures, the live workflow timing log, a "what this can't see" box, and a full method/limits modal.
 - **Shareable URLs** — `?lat=…&lon=…&name=…&year=…&scenario=…&mode=…` restores a report; the Share button copies it.
@@ -44,13 +47,13 @@ Requirements: Node.js 20+ (tested on Node 24) and npm. Optional: Python 3.12 + `
 git clone https://github.com/asahinyener/how-screwed.git
 cd how-screwed
 npm install
-npm run fetch-data # downloads the 284 MB baked CMIP6 archive from the v1.0.0 GitHub release (skipped if already present; npm start also checks)
+npm run fetch-data # downloads the baked CMIP6 archives from the v1.0.0 GitHub release: cckp_0p5.bin (~284 MB) + hd30_0p5.bin (~26 MB), skipped if already present; npm start also checks
 npm run build      # builds the React/Vite frontend into dist/
 npm start          # Express server at http://localhost:8787  (serves dist + API)
 # open http://localhost:8787
 ```
 
-In this local workspace everything is already built and the archive is already in `data/baked/cckp_0p5.bin`, so only `npm start` is needed.
+In this local workspace everything is already built and both archives are already in `data/baked/` (`cckp_0p5.bin` + `hd30_0p5.bin`), so only `npm start` is needed.
 
 For development with hot reload:
 
@@ -89,28 +92,31 @@ Effective pillar weights:
 
 \*Coastal exposure applies to points ≤50 km from the coast at ≤50 m elevation (≤50 km / ≤50 m threshold). Weights are renormalized whenever a pillar is not applicable or its lookup failed.
 
-**Tiers:** 0–19 Mostly fine (for now) · 20–39 Feeling the heat · 40–59 In trouble · 60–79 Deep trouble · 80–100 Existential.
+**Tiers:** 0–19 Lower local hazard — not a pass · 20–39 Feeling the heat · 40–59 In trouble · 60–79 Deep trouble · 80–100 Existential. Tier 1 is deliberately phrased as a relative physical-hazard score, not a clean bill of health: medians hide hot tails, local extremes and distant shocks, and every report carries a recent-observed-heat reality check.
 
 **Map layer vs report:** The global raster shows **land climate stress**: 65% weighted blend + 35% worst hazard of heat (40%), drying (35%) and rain-flood (25%). It cannot include basin water stress or coastal exposure because those are not on the global grid. A place report adds water stress and coastal exposure, so it can score higher than its map pixel. The hero pill "Land-stress index" shows the map-comparable number.
 
 **Climate migration is deliberately not folded into the Screwed Index.** Groundswell covers only 112 low- and middle-income countries, stops at 2050 and models internal movement only; mixing that uneven coverage into a physical-hazard score would make the score less honest. Migration has its own migration-pressure score (0–100, 55% country share + 45% local relative change, or 80% country share when no local cell is available), its own map layer, and its own action cards.
 
-**Uncertainty:** Where the CMIP6 archive provides 10th/90th percentiles (heat, heat index, SPEI, dry-spell, precipitation, 5-day and 1-day rain), hazard scores and the overall index show a model-spread range. It is a model spread, not a confidence interval around a forecast.
+**Uncertainty, hot tails and observed reality check:** Where the CMIP6 archive provides 10th/90th percentiles (heat incl. days >30°C, heat index, SPEI, dry-spell, precipitation, 5-day and 1-day rain), hazard scores, stats and the overall index show a model-spread range. It is a model spread, not a confidence interval around a forecast. Threshold crossings show the corresponding hot/risk tail year (p90 for heat and rainfall extremes, p10 for drought). The separate **observed reality check** compares the latest ~10 years of daily maximum temperature from Open-Meteo (ERA5 / best-match reanalysis) with the selected median and p90 hot tail and says plainly when a recent year already exceeds a 2060 median. It is a reality check, not a projection: reanalysis smooths city heat islands and one year is weather, not climate.
+
+**Coastal sampling fix:** A 0.5° grid cell can land on water for coastal cities (e.g. Lagos and Manila). Point sampling now checks a land mask and falls back to the nearest land cell within 2 cells (~110 km), disclosing the distance in the workflow log and receipt (Lagos: cell at 6.75°N, 3.25°E, 36.5 km; Manila: 33.1 km). Without this, Lagos would have sampled an ocean-moderated cell showing only 0.9 days >30°C in 1995–2014 instead of ~209 on land. Map rasters still use the land mask.
 
 ---
 
-## 4. What gets researched (the eight-step workflow)
+## 4. What gets researched (the nine-step workflow)
 
 | Step | What happens | Source |
 |---|---|---|
 | 1. Pinpoint the place | Coordinates → country, nearest populated place, approximate coast distance; 90 m DEM elevation. Coastal city centers cut off by generalized coastlines fall back to the nearest populated place within 15 km. | Natural Earth 1:50m admin-0 + 1:10m populated places; Open-Meteo Elevation API (Copernicus DEM 90 m) |
-| 2. Pull local CMIP6 projections | 12 indicators × 4 futures × 4 twenty-year windows + 1995–2014 baseline, median and 10th/90th percentile where available. Sampled from a pre-baked 0.5° lattice derived from the 0.25° archive. | World Bank Climate Change Knowledge Portal (CMIP6 downscaled, NASA NEX-GDDP-CMIP6), S3 archive |
-| 3. Check the water basin | Baseline water stress, riverine/coastal flood and drought indicators; future water stress for 2030/2050/2080 under optimistic / business-as-usual / pessimistic pathways. | WRI Aqueduct 4.0 via Esri Living Atlas feature service |
-| 4. Read the river record | GloFAS v4 daily river discharge 1984–2025 at the nearest river cell; complete annual maxima; Gumbel fit for an indicative 10-year return level; record peak and year. | Copernicus GloFAS v4 via Open-Meteo Flood API (CC BY 4.0) |
-| 5. Check climate migration | Nearest populated 1/8° Groundswell cell: net climate-attributable population change (projected population with climate impacts minus no-climate SSP population) and country total internal climate migrants, 2030–2050. Hotspot if \|net\| ≥ 25 people and \|% of no-climate population\| ≥ 0.5%; if the exact cell has under 1,000 people, the nearest populated cell within ~0.6° is sampled. | World Bank Groundswell spatial population & migration projections (CIESIN/CIDR, SEDAC), 112 countries |
-| 6. Check sea level & coast | IPCC AR6 global-mean sea level projections interpolated by year (median, 17–83% likely range; 2100 shown too). Coastal exposure only if ≤50 km from coast and ≤50 m elevation. | IPCC AR6 WGI global projections via NASA Sea Level Change Portal |
-| 7. Check extreme weather & tipping points | Extreme Weather Index: heat, wildfire-weather proxy, extreme rainfall, CHAZ tropical-cyclone Cat 1+/Cat 3+ annual exceedance probabilities (historical + SSP2-4.5 2035–2064), and AMOC collapse watch for Europe / North Atlantic / US Northeast coast. Also computes the threshold-crossing timeline for the selected pathway. | CHAZ 0.5° via World Bank CCKP; CMIP6 indicators; IPCC AR6 WGI Ch.9/SPM; recent AMOC literature noted |
-| 8. Weigh the evidence | Compute pillars, EWI, threshold crossings, index, model ranges, scenario comparison to 2100, timeline, verdict, mechanisms, migration read-out, actions and receipts. | Local logic in `server/scoring.js`, `server/extreme.js`, `server/synthesize.js` and `server/migration.js` |
+| 2. Pull local CMIP6 projections | 13 indicators × 4 futures × 4 twenty-year windows + 1995–2014 baseline, median and 10th/90th percentile where available (including days >30°C). Sampled from a pre-baked 0.5° lattice derived from the 0.25° archive; coastal ocean cells fall back to the nearest land cell within ~110 km. | World Bank Climate Change Knowledge Portal (CMIP6 downscaled, NASA NEX-GDDP-CMIP6), S3 archive |
+| 3. Reality-check recent observed heat | Last ~10 years of daily maximum temperature at the point, including current year to date; counts days ≥30/33/35/40°C, recent averages, hottest day, and compares with the selected projection median and p90 hot tail. | Open-Meteo Historical Weather API (ERA5 / best-match reanalysis, ~9–25 km grid) |
+| 4. Check the water basin | Baseline water stress, riverine/coastal flood and drought indicators; future water stress for 2030/2050/2080 under optimistic / business-as-usual / pessimistic pathways. | WRI Aqueduct 4.0 via Esri Living Atlas feature service |
+| 5. Read the river record | GloFAS v4 daily river discharge 1984–2025 at the nearest river cell; complete annual maxima; Gumbel fit for an indicative 10-year return level; record peak and year. | Copernicus GloFAS v4 via Open-Meteo Flood API (CC BY 4.0) |
+| 6. Check climate migration & cross-border corridors | Nearest populated 1/8° Groundswell cell: net climate-attributable population change (projected population with climate impacts minus no-climate SSP population) and country total internal climate migrants, 2030–2050. Hotspot if \|net\| ≥ 25 people and \|% of no-climate population\| ≥ 0.5%; if the exact cell has under 1,000 people, the nearest populated cell within ~0.6° is sampled. Cross-border corridor proxy combines Groundswell origin totals with UN DESA 2024 bilateral diaspora shares (inbound ceiling for destinations, outbound corridor ceiling for origins) — upper-bound thought experiment, not a forecast. | World Bank Groundswell (CIESIN/CIDR, SEDAC), 112 countries; UN DESA International Migrant Stock 2024 |
+| 7. Check sea level & coast | IPCC AR6 global-mean sea level projections interpolated by year (median, 17–83% likely range; 2100 shown too). Coastal exposure only if ≤50 km from coast and ≤50 m elevation. | IPCC AR6 WGI global projections via NASA Sea Level Change Portal |
+| 8. Check extreme weather & tipping points | Extreme Weather Index: heat, wildfire-weather proxy, extreme rainfall, CHAZ tropical-cyclone Cat 1+/Cat 3+ annual exceedance probabilities (historical + SSP2-4.5 2035–2064), and AMOC collapse watch for Europe / North Atlantic / US Northeast coast. Also computes the threshold-crossing timeline with p90/p10 tail years and powers the global Extreme map layer/timeline movie. | CHAZ 0.5° via World Bank CCKP; CMIP6 indicators; IPCC AR6 WGI Ch.9/SPM; recent AMOC literature noted |
+| 9. Weigh the evidence | Compute pillars, EWI, threshold crossings, index, model ranges, scenario comparison to 2100, timeline, verdict, mechanisms, observed reality check, migration + cross-border read-out, actions and receipts. | Local logic in `server/scoring.js`, `server/extreme.js`, `server/synthesize.js`, `server/migration.js`, `server/crossborder.js`, `server/observed.js` |
 
 ### Groundswell climate-migration details
 
@@ -118,7 +124,14 @@ Effective pillar weights:
 - **Country totals** follow Groundswell's published method: for each of four crop/water/climate model combinations, sum positive cell-level climate in-migration, then average the four model totals; the range is min–max across those runs. E.g. Nigeria 2050 pessimistic = 8.3M (range 7.2–9.6M, 1.93% of projected population); Bangladesh = 13.3M (range 4.9–21.2M). Country totals and local ensemble-mean cells are different aggregations and need not sum to the same number.
 - **Scenario mapping to our slider:** SSP1-2.6 → Optimistic (RCP2.6/SSP2; for 90 countries from the 2021 release that never modelled Optimistic, the low-emissions slot uses Climate-friendly RCP2.6/SSP4 as a proxy); SSP2-4.5 → midpoint of that low slot and Inclusive development (RCP8.5/SSP2); SSP3-7.0 → midpoint of Inclusive development and Pessimistic reference (RCP8.5/SSP4); SSP5-8.5 → Pessimistic reference. Labels in the UI disclose proxies/blends.
 - **Years:** Groundswell values are 2030, 2040 and 2050 (linearly interpolated, clamped before 2030 and after 2050). The horizon note tells the user when a 2060+ selection is showing the 2050 projection.
-- **Coverage:** 112 low- and middle-income countries. High-income countries, the Middle East and many small island states are absent; uncovered countries get global context and no fabricated local number.
+- **Coverage:** 112 low- and middle-income countries. High-income countries, the Middle East and many small island states are absent; uncovered countries get global context, no fabricated internal number, and the inbound UN DESA corridor proxy.
+
+### Cross-border corridor proxy details
+
+- **Inputs:** Groundswell country totals (internal climate migrants, 2030/2040/2050, four scenario slots) and the UN DESA International Migrant Stock 2024 bilateral destination-origin matrix (mid-2024 stock, 207 destinations / 112 modelled origins retained in `server/data/crossborder_manifest.json`). UN DESA data are a DataHub long-CSV reshape of the official UN DESA Population Division 2024 tables (CC BY 3.0 IGO).
+- **Formula:** `potential(origin → destination) = Groundswell origin projected internal climate migrants × (2024 migrants from origin in destination ÷ total 2024 emigrants from origin)`. Inbound destination potential sums across all modelled origins; outbound origin corridors list the top destinations.
+- **Why it is a ceiling, not a forecast:** it assumes every projected internal climate migrant could move abroad and that 2024 diaspora shares stay fixed; it ignores policy, cost, transit, return and future corridor formation. It is useful for showing where existing ties concentrate pressure, including rich countries that Groundswell leaves unrated. It does not replace an international migration model.
+- **World context (UN DESA 2024):** 304.0M international migrants; high-income countries host 199.1M (65.5%).
 
 ### Scenario mapping for WRI Aqueduct future water stress
 
@@ -148,35 +161,42 @@ how-screwed/
 ├─ server/
 │  ├─ index.js            Express API: /api/meta, /api/random, /api/search, /api/report,
 │  │                      /api/research/stream (SSE), /api/map.png, static frontend
-│  ├─ research.js         Cached research bundle + eight-step streaming workflow
-│  ├─ synthesize.js       Scores, threshold timeline, narratives, mechanisms, EWI, migration, actions, receipts
+│  ├─ research.js         Cached research bundle + nine-step streaming workflow
+│  ├─ synthesize.js       Scores, hot-tail threshold timeline, observed reality check, narratives, mechanisms, EWI, migration/cross-border, actions, receipts
 │  ├─ migration.js        Groundswell per-cell & per-country migration lookup, scenario mapping, migration-pressure score
-│  ├─ extreme.js          Extreme Weather Index: CHAZ cyclones, wildfire-weather proxy, AMOC watch
+│  ├─ crossborder.js      UN DESA 2024 × Groundswell corridor-weighted inbound/outbound bounds
+│  ├─ observed.js         Open-Meteo Historical Weather API recent observed-heat reality check
+│  ├─ extreme.js          Extreme Weather Index: CHAZ cyclones, wildfire-weather proxy, AMOC watch; shared grid builder for map baking
 │  ├─ scoring.js          Piecewise score functions, tiers, formulas
-│  ├─ grid.js             Random-access reader for the baked int16 CMIP6 archive
-│  ├─ mapRaster.js        720×720 Web-Mercator PNG renderer for map layers (incl. diverging migration layer)
+│  ├─ grid.js             Multi-archive random-access reader for baked int16 CMIP6 grids + nearest-land coastal sampling
+│  ├─ mapRaster.js        720×720 Web-Mercator PNG renderer for map layers (incl. extreme index, diverging migration, timeline movie frames)
 │  ├─ geo.js              Country/place lookup, coast grid, elevation, geocoding, random pool
 │  ├─ aqueduct.js         WRI Aqueduct 4.0 point queries with retries
 │  ├─ river.js            GloFAS v4 via Open-Meteo Flood API; annual maxima + Gumbel fit
 │  ├─ data/               cckp_manifest.json, coast_0p05.bin, land_0p5.bin, countries50.geojson, places.json,
 │  │                      groundswell_cells.bin (36 MB, 471k cells), groundswell_manifest.json,
-│  │                      groundswell_0p5.bin, groundswell_grid.json, chaz_0p5.bin, chaz_manifest.json
+│  │                      groundswell_0p5.bin, groundswell_grid.json, chaz_0p5.bin, chaz_manifest.json,
+│  │                      extreme_0p5.bin, extreme_manifest.json, crossborder_manifest.json
 │  └─ cache/              JSON research bundles (runtime cache)
 ├─ src/                   React + TypeScript + Vite frontend
 │  ├─ App.tsx             State machine: boot random/URL, SSE research, debounced refresh, visited pins, sharing
 │  ├─ components/         Header, ControlDeck, Workflow, MapCanvas, ReportView, HazardCard, MigrationView,
-│  │                      TimelineChart, MethodModal
+│  │                      TimelineChart, ThresholdTimeline, ExtremeView, RealityCheck, MethodModal
 │  ├─ lib/format.ts       Formatting, tier/hazard colors
 │  ├─ styles.css          Full visual system + responsive layout
 │  └─ types.ts
 ├─ scripts/
 │  ├─ download_cckp.py    Downloads the CCKP CMIP6 grid subset (374 + 102 + 34 NetCDF files)
 │  ├─ bake_grids.py       Downsample 0.25° → 0.5°, compute hazard scores, write int16 random-access archive
+│  ├─ bake_hd30.py        Download & bake days >30°C into the separate hd30_0p5.bin archive (release asset)
+│  ├─ bake_extreme.mjs    Bake the Extreme Weather Index 0.5° map archive (4 scenarios × 4 period anchors)
+│  ├─ download_unmig.py / bake_crossborder.py  UN DESA 2024 migration matrix → crossborder_manifest.json
 │  ├─ scoring.py          Mirror of scoring logic for baking
 │  ├─ bake_geo.py         Rasterize land/coast distance grid, compact Natural Earth places, copy countries
 │  └─ prewarm_demo.mjs    Paces and prewarms 16 demo cities into the cache
 ├─ data/
-│  ├─ baked/cckp_0p5.bin  284 MB int16 grids (random access; only slices needed are read)
+│  ├─ baked/cckp_0p5.bin  284 MB int16 grids (release asset; random access)
+│  ├─ baked/hd30_0p5.bin  26 MB days >30°C grids (release asset; separate archive)
 │  ├─ reference/ar6_global_slr.json
 │  ├─ manifest_cckp.json, manifest_hi.json, groundswell_manifest.json (download manifests)
 │  └─ raw/                Download staging (can be deleted after baking)
@@ -191,16 +211,21 @@ Raw CCKP downloads are large (~1.7 GB) and are not required at runtime. To rebui
 ```bash
 # Python 3.12 environment
 uv venv .venv && uv pip install --python .venv/bin/python numpy netCDF4 scipy shapely requests pillow
-.venv/bin/python scripts/download_cckp.py        # manifest_cckp.json: 408 files (10 variables incl. rx1day p10/p90, heat-index baselines)
+.venv/bin/python scripts/download_cckp.py        # manifest_cckp.json: 459 files (11 variables incl. hd30, rx1day p10/p90, heat-index baselines)
 .venv/bin/python scripts/download_hi.py          # manifest_hi.json: 102 hi35/hi39 anomaly files
 .venv/bin/python scripts/bake_geo.py
 .venv/bin/python scripts/bake_grids.py
+.venv/bin/python scripts/bake_hd30.py           # separate hd30_0p5.bin archive (also downloadable from the v1.0.0 release)
+node scripts/bake_extreme.mjs                    # 8 MB extreme index map archive (~11 s)
 # Groundswell climate-migration data (~835 MB of country GPKG zips)
 .venv/bin/python scripts/download_groundswell.py
 .venv/bin/python scripts/bake_groundswell.py     # 471,698 cells across 112 countries (~35 s)
 # CHAZ tropical-cyclone exceedance probabilities (0.5°, historical + SSP2-4.5)
 # download aep-*.nc medians for tccat1..5 & tcts into data/raw/chaz/, then:
 .venv/bin/python scripts/bake_chaz.py
+# Cross-border corridor proxy (UN DESA 2024 bilateral matrix)
+.venv/bin/python scripts/download_unmig.py      # destination-origin.csv, by-destination.csv, ISO crosswalk (~15 MB)
+.venv/bin/python scripts/bake_crossborder.py    # server/data/crossborder_manifest.json (~0.5 MB)
 ```
 
 The project ships the baked outputs and manifests so no Python is needed just to run the app. `bake_geo.py` fetches its Natural Earth inputs automatically; the raw files under `data/raw` are public domain and safe to delete.
@@ -212,10 +237,12 @@ The project ships the baked outputs and manifests so no Python is needed just to
 - **World Bank CCKP / NASA NEX-GDDP-CMIP6** — public S3 archive. CCKP citations: World Bank Climate Change Knowledge Portal; NEX-GDDP-CMIP6: Thrasher et al. (2022), *Scientific Data* 9, 262, doi:10.7917/OFSG3345. Data are subject to CMIP6 terms of use; CCKP is a redistribution of CMIP6 model output and downscaled products.
 - **World Bank Groundswell climate-migration projections** — spatial population & migration projections at 1/8° (2010–2050) from the Groundswell reports/consortium (World Bank; CUNY Institute for Demographic Research; CIESIN, Columbia University; SEDAC). Citation for the SEDAC dataset: CUNY Institute for Demographic Research (CIDR), Center for International Earth Science Information Network (CIESIN), Columbia University, and The World Bank. 2023. *Groundswell Africa Spatial Population and Migration Projections at One-Eighth Degree According to SSPs and RCPs, 2010–2050*. Palisades, NY: NASA SEDAC. https://doi.org/10.7927/jmc9-q708. Reports: Rigaud et al. (2018) *Groundswell: Preparing for Internal Climate Migration*; Rigaud et al. (2021) *Groundswell Part 2: Acting on Internal Climate Migration* (World Bank). We use the 1/8° country GPKGs redistributed by the World Bank CCKP S3 archive.
 - **Tropical cyclones** — CHAZ 0.5° annual exceedance probabilities (historical 1951–2014 and SSP2-4.5 2035–2064) via the World Bank CCKP S3 archive; a 6 MB compact archive (`chaz_0p5.bin`) is baked by `scripts/bake_chaz.py`.
+- **Observed recent heat** — Open-Meteo Historical Weather API (ERA5 / best-match reanalysis), free tier for non-commercial use; fetched at query time and cached in the research bundle; CC BY 4.0 attribution shown in the report and method modal.
+- **UN DESA International Migrant Stock 2024** — United Nations Department of Economic and Social Affairs, Population Division (2024), *International Migrant Stock 2024*, CC BY 3.0 IGO, via the DataHub long-CSV reshape of the official destination-origin matrix. Used only for the disclosed corridor-weighted cross-border bound.
 - **AMOC & extremes** — IPCC AR6 WGI Ch.9 / SPM qualitative AMOC assessment (weakening very likely; abrupt collapse before 2100 unlikely but not ruled out, medium confidence) and high-confidence extreme-event statements; Ditlevsen & Ditlevsen (2023, *Nature Communications*) is noted as the higher-risk view. AMOC watch scores are not probabilities.
 - **WRI Aqueduct 4.0** — public Esri Living Atlas feature service; cite Kuzma et al. (2023), *Aqueduct 4.0: Updated decision-relevant global water risk indicators*, WRI Technical Note, doi:10.46830/writn.23.00061. CC BY 4.0.
 - **IPCC AR6 WGI sea-level projections** — Garner et al. (2021), doi:10.5281/zenodo.5914709, via NASA Sea Level Change Portal's global projection endpoint. Medium-confidence global totals; local projections and low-confidence ice-sheet scenarios are not fetched at runtime (the latter are noted in context text).
-- **Open-Meteo** (Elevation, Geocoding, Geocoding search, Flood API) — free tier is for **non-commercial use** with limits (600 weighted calls/min, 5,000/hr, 10,000/day) and requires attribution (CC BY 4.0). The Flood API request for 1984–2025 costs ~110 weighted calls per new location; bundles are cached on disk, `scripts/prewarm_demo.mjs` paces prewarming, and the server skips a river lookup early if the reported Open-Meteo quota is too low (disclosed as a warning rather than stalling on a 429). Commercial deployment requires an Open-Meteo commercial licence. Geocoding results are cached in memory.
+- **Open-Meteo** (Elevation, Geocoding, Geocoding search, Flood API, Historical Weather API) — free tier is for **non-commercial use** with limits (600 weighted calls/min, 5,000/hr, 10,000/day) and requires attribution (CC BY 4.0). The Flood API request for 1984–2025 costs ~110 weighted calls per new location; bundles are cached on disk, `scripts/prewarm_demo.mjs` paces prewarming, and the server skips a river lookup early if the reported Open-Meteo quota is too low (disclosed as a warning rather than stalling on a 429). Commercial deployment requires an Open-Meteo commercial licence. Geocoding results are cached in memory.
 - **OpenFreeMap** — free vector/raster basemap tiles built from OpenMapTiles/OpenStreetMap data; attribution shown on the map.
 - **Natural Earth** — public-domain boundaries and populated places.
 - **GloFAS v4** — Copernicus Emergency Management Service Global Flood Awareness System; accessed via Open-Meteo. Not an official flood warning.
@@ -233,6 +260,11 @@ This is a **screening and communication tool**, not a property-level risk assess
 - Pluvial (street) flooding is not modelled; GloFAS nearest-cell discharge is context only and can miss dammed, regulated or small rivers; the 10-year return level is a rough Gumbel fit, not an official statistic.
 - Scores are a transparent heuristic; thresholds and weights are value choices, documented in the app and easy to audit or change. A 62/100 means "deep trouble" on this rubric, not a 62% probability of catastrophe.
 - Climate migration is **internal** climate migration (within a country), not cross-border immigration. Groundswell covers only 112 low- and middle-income countries, excludes high-income countries, the Middle East and many small island states, models slow-onset drivers, stops at 2050, and does not trace who moves where. A local hotspot is a net population signal (ensemble-mean `EM − NC`) at a ~14 km cell, not a headcount of migrants arriving on a given street; country totals average four model-run totals and are not required to equal the sum of ensemble-mean cells.
+- **Cross-border corridor proxy is an upper-bound thought experiment**, not a forecast of border crossings. It holds 2024 UN DESA diaspora shares fixed and assumes every projected internal climate migrant could move abroad; it excludes policy, cost, return, transit and future corridors. Use it to see where existing ties concentrate pressure, not as a migration prediction.
+- **Observed heat check is a reanalysis grid**, not a city-centre thermometer, and a single year is weather, not climate. It is included specifically to expose cases where a 20-year median looks too mild next to lived heat; it also now compares the 90th-percentile hot tail.
+- **Hot-tail crossings** (p90 heat/rain, p10 drought) are slices of the same multi-model spread, not alternative forecasts. They show how much higher the risk looks in the hotter/riskier part of the model distribution.
+- **Coastal land fallback** moves point sampling up to 2 cells (~110 km) to the nearest land cell when the nearest 0.5° cell is water; the distance is disclosed. This is more representative for coastal cities than an ocean cell, but small islands without a nearby land cell may still use an ocean-moderated cell.
+- **Extreme map layer** uses an approximate regional AMOC mask for Europe / US Northeast coast (no coastline distance per cell) and the same screening wildfire-weather proxy as the report; it is not a local warning map.
 - **Tropical cyclones / AMOC / wildfire weather.** CHAZ provides only historical and SSP2-4.5 (2035–2064) median probabilities at 0.5°; the median change is modest, so the EWI applies a small disclosed warming-level factor while noting IPCC AR6's high-confidence assessment of stronger major cyclones. Wildfire weather is a temperature/drought/dry-spell proxy, not an ignition, fuel or wind model. AMOC collapse is a low-likelihood, high-impact watch score — not a probability — and applies only to Europe / the North Atlantic / the US Northeast coast.
 - The physical index excludes income, insurance, health, housing quality, governance, discrimination and adaptation — the things that decide how much a hazard actually hurts. A rich city and a poor city with the same score face very different outcomes.
 - Projections are scenarios, not predictions. Internal variability, tipping points and policy shocks are not forecast.
@@ -260,17 +292,14 @@ Before building, we looked for an existing tool that does exactly this. Strong a
 
 ## 9. Verification
 
-Tested via Playwright + headless Chrome (desktop 1440×1000, mobile 390×844):
+Tested via Playwright + headless Chrome (desktop 1440×1000, mobile 390×844) and direct API checks:
 
-- Initial random-place workflow streams all seven steps (including Groundswell climate migration) and resolves to a report; URL updates; map flies to the selected place and draws overlay + pin.
-- Climate-migration module verified for covered countries (Lagos = climate out-migration hotspot; Cairo = in-migration hotspot; Mumbai = low signal), uncovered countries (Phoenix/USA coverage-gap card with global 216M/44M context), 2050 horizon clamping for 2060 selections, pathway switching via the migration comparison buttons, migration action cards, the blue↔pink migration map layer, and legacy cache bundles that predate the migration step.
-- Migration numbers cross-checked against published Groundswell values: Nigeria 2050 pessimistic 8.32M (range 7.24–9.59M, 1.93% of projected population) vs. report's 8.3M (7.3–9.4M, 1.93%); Bangladesh 13.34M vs. 13.3M average.
-- Threshold timeline verified (e.g., Miami 2060 very-high: sea-level +0.25 m by 2052, humid-heat 39°C+ days pass 10 by 2053, 30 by 2061, 60 by 2073; Lagos: water stress crosses 40% now, 80% by 2026) and updates with year/scenario.
-- Extreme Weather Index verified: Miami 55/100 High (tropical cyclone 87, heat 39, rain 25); Phoenix 56/100 High (heat 74, wildfire weather 65); London (very high 2070) 27/100 with AMOC collapse watch 53/100; uncovered rich-country migration card and "Rich countries don’t get a pass" action verified; 8-step workflow with legacy-cache injection verified.
-- Shared URL restores location, year, scenario, layer.
-- Year slider and scenario buttons trigger debounced recalculation; URL, score, chart, map raster all update.
-- Map layer switches request `/api/map.png` with the active scenario/year/mode and update the overlay.
-- Search typeahead, Enter selection, map-click resolution ("Near Bafia"), and ocean-click error card.
-- Method modal open/close, Share link copy, visited pins, mobile layout.
-- No console/page errors on the tested flows (one harmless OpenFreeMap style warning about a missing `circle-11` sprite image).
-- WebGL-less fallback verified in the OpenCode in-app browser (no WebGL2): the static world map, risk overlay, pin and click interaction render correctly while the full report continues to work.
+- Nine-step workflow streams and resolves; legacy cache bundles are backfilled with `hd30`, sampleVersion-2 coastal land sampling, the observed-heat step, the extreme step and the cross-border corridor proxy. Workflow order: locate → climate → observed → water → river → migration → coast → extreme → verdict.
+- **Observed reality check verified:** Munich 2026 to 17 Dec observed 28 days ≥30°C, 16 ≥33°C, 5 ≥35°C, hottest 36.3°C (Open-Meteo archive) vs. 2060 SSP5-8.5 median 29.1 days ≥30°C (p90 45.1) and 4.0 days ≥35°C (p90 10.1) — the UI flags “2026 has already recorded 5 days ≥35°C — above the 2060 SSP5-8.5 median projection of 4.” Days above 30°C added to heat cards (e.g. Munich 29.1 vs. base 6.1) and threshold timeline; p90 tail years and p90-only crossings verified (e.g. Munich >30°C days pass 30 in 2062 median vs. 2043 hot tail; >35°C pass 10 in 2077 vs. 2060; p90-only >30°C pass 60 in 2075).
+- **Coastal sampling fix verified:** Lagos now samples nearest land cell 36.5 km away (row 193, col 366; 6.75°N, 3.25°E) instead of the ocean-moderated cell; heat score 51.1, 132 days feels-like ≥35°C, 290 days >30°C by 2060 SSP3-7.0, observed 2026 191 days ≥30°C still below the 2060 median path. Manila fallback 33.1 km; Munich/London/Miami unaffected (`fallbackToLand=false`).
+- **Extreme Weather Index + map layer verified:** Miami 55/100 High (tropical cyclone 87, heat 39, rain 25); Phoenix 56/100 High (heat 74, wildfire weather 65); London (very high 2080) EWI 27/100 with AMOC collapse watch active; `GET /api/map.png?mode=extreme` and `/api/map-flat.png` return valid PNGs; Extreme tab, legend and “Show the global Extreme Weather layer” link work in the report and on the map.
+- **Timeline movie verified:** map player + year-slider play button advance 2 years per 130 ms tick for index layers (2025→2100, stops at 2100) and 1 year per 160 ms tick for Migration (2030→2050); scrubber follows; playback pauses on manual year/scenario change or new research; report recalculates once playback stops; works in WebGL and static fallback maps.
+- **Cross-border corridor proxy verified:** UN DESA 2024 matrix baked (207 destination entries, 112 origins, 506 KB manifest; world 304.0M migrants, high-income 199.1M = 65.5%). Examples under 2050 SSP5-8.5: USA 21.3M ceiling (6.2% of 2024 population; top corridors China 4.9M, India 3.2M, Kenya 2.3M, Nigeria 2.2M); Germany 1.6M (1.9%; Türkiye, China, India); UK 5.6M (8.1%; Kenya, Nigeria, India, Bangladesh); Canada 6.5M (16.2%); Nigeria outbound internal 8.3M → US 27.0% share (2.2M ceiling), UK 15.5% (1.3M), Niger 9.5% (0.8M); India outbound 18.7M → UAE 17.5% (3.3M), US 17.1% (3.2M), Saudi Arabia 10.5% (2.0M). Covered and uncovered countries show inbound/outbound panels, method caveats and receipts; action card cites the ceiling.
+- **Migration module still verified:** Lagos out-migration hotspot, Cairo in-migration hotspot, Mumbai low signal; Nigeria 2050 pessimistic 8.32M (range 7.24–9.59M, 1.93%) matches published 8.3M; Bangladesh 13.34M matches 13.3M; 2050 horizon clamping; pathway switching; migration map layer; legacy cache bundles.
+- Shared URL restores location, year, scenario, layer (including `mode=extreme`); year slider/scenario buttons trigger debounced recalculation; map layers update `/api/map.png`; map-click and ocean-click handling; search typeahead; Method modal, Share, visited pins, mobile layout (no horizontal overflow: 390/390); no console/page errors on tested flows.
+- WebGL-less fallback verified in the OpenCode in-app browser (no WebGL2): static world map, risk overlay including Extreme layer, timeline player, pins and click interaction all render while the full report continues to work.

@@ -1,4 +1,4 @@
-import { CloudLightning, Flame, Info, Snowflake, ThermometerSun, Waves, Wind } from 'lucide-react';
+import { ArrowRight, CloudLightning, Flame, Info, Layers, Snowflake, ThermometerSun, Waves, Wind } from 'lucide-react';
 import type { ExtremeData } from '../types';
 import { hazardColor, levelColor, scoreRounded } from '../lib/format';
 
@@ -12,7 +12,7 @@ function fmtStat(v: number | null, d: number, unit: string): string {
   return `${Number(v).toFixed(d)}${unit ? (unit === '%/yr' || unit === '%' ? unit : ` ${unit}`) : ''}`;
 }
 
-export function ExtremeView({ extreme }: { extreme: ExtremeData }) {
+export function ExtremeView({ extreme, onShowOnMap }: { extreme: ExtremeData; onShowOnMap?: () => void }) {
   const e = extreme;
   const col = levelColor(e.level);
   const comps = [...e.components].sort((a, b) => b.score - a.score);
@@ -21,8 +21,13 @@ export function ExtremeView({ extreme }: { extreme: ExtremeData }) {
       <div className="eyebrow">EXTREME WEATHER &amp; TIPPING POINTS</div>
       <h3 className="section-title">The weather gets weirder — not just warmer</h3>
       <p className="section-desc">
-        A second, separate index for acute extremes and high-impact wildcards: heatwaves, wildfire weather, extreme rainfall, tropical cyclones and — for Europe and the US Northeast coast — the AMOC collapse watch. It is not part of the physical Screwed Index.
+        A second, separate index for acute extremes and high-impact wildcards: heatwaves, wildfire weather, extreme rainfall, tropical cyclones and — for Europe and the US Northeast coast — the AMOC collapse watch. It is not part of the physical Screwed Index. It also drives the global <b>Extreme</b> map layer — switch to it to watch danger spots spread across the timeline movie.
       </p>
+      {onShowOnMap && (
+        <button className="text-link extreme-map-link" onClick={onShowOnMap}>
+          <Layers size={13} /> Show the global Extreme Weather layer <ArrowRight size={13} />
+        </button>
+      )}
       <div className="extreme-card">
         <div className="extreme-head">
           <div>

@@ -8,6 +8,7 @@ import {
 } from './scoring.js';
 import { lookupMigration } from './migration.js';
 import { lookupExtreme } from './extreme.js';
+import { lookupCrossBorder } from './crossborder.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const slrData = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'data', 'reference', 'ar6_global_slr.json'), 'utf8'));
@@ -107,8 +108,8 @@ export function computePillars(bundle, scenario, year, { withUncertainty = false
   const pct = (v, p) => climateValue(bundle, v, p, scenario, y);
 
   // --- Heat ---
-  const hd35 = med('hd35'), hd40 = med('hd40'), tr = med('tr'), hi35 = med('hi35'), hi39 = med('hi39'), tas = med('tas');
-  const baseHd35 = base('hd35'), baseHd40 = base('hd40'), baseTr = base('tr'), baseHi35 = base('hi35'), baseHi39 = base('hi39'), baseTas = base('tas');
+  const hd30 = med('hd30'), hd35 = med('hd35'), hd40 = med('hd40'), tr = med('tr'), hi35 = med('hi35'), hi39 = med('hi39'), tas = med('tas');
+  const baseHd30 = base('hd30'), baseHd35 = base('hd35'), baseHd40 = base('hd40'), baseTr = base('tr'), baseHi35 = base('hi35'), baseHi39 = base('hi39'), baseTas = base('tas');
   const heat = heatScore({ hd35, hd40, tr, hi35, hi39, baseHd35 });
   let heatLow = null, heatHigh = null;
   if (withUncertainty) {
@@ -209,8 +210,8 @@ export function computePillars(bundle, scenario, year, { withUncertainty = false
     year: y, scenario,
     heat: {
       score: heat, low: heatLow, high: heatHigh,
-      raw: { hd35, hd40, tr, hi35, hi39, tas, baseHd35, baseHd40, baseTr, baseHi35, baseHi39, baseTas },
-      range: withUncertainty ? { hd35: [pct('hd35', 'p10'), pct('hd35', 'p90')], hd40: [pct('hd40', 'p10'), pct('hd40', 'p90')], hi35: [pct('hi35', 'p10'), pct('hi35', 'p90')], hi39: [pct('hi39', 'p10'), pct('hi39', 'p90')] } : null,
+      raw: { hd30, hd35, hd40, tr, hi35, hi39, tas, baseHd30, baseHd35, baseHd40, baseTr, baseHi35, baseHi39, baseTas },
+      range: withUncertainty ? { hd30: [pct('hd30', 'p10'), pct('hd30', 'p90')], hd35: [pct('hd35', 'p10'), pct('hd35', 'p90')], hd40: [pct('hd40', 'p10'), pct('hd40', 'p90')], hi35: [pct('hi35', 'p10'), pct('hi35', 'p90')], hi39: [pct('hi39', 'p10'), pct('hi39', 'p90')] } : null,
     },
     dry: {
       score: dry, low: dryLow, high: dryHigh,
@@ -231,6 +232,12 @@ export function computePillars(bundle, scenario, year, { withUncertainty = false
 function fmtNum(v, digits = 0) {
   if (v === null || v === undefined || Number.isNaN(Number(v))) return '—';
   return Number(v).toFixed(digits);
+}
+function fmtM(n) {
+  if (n === null || n === undefined) return '—';
+  const a = Math.abs(n);
+  if (a >= 1e6) return `${(n / 1e6).toFixed(1)} million`;
+  return Math.round(n).toLocaleString('en-US');
 }
 function signed(v, digits = 0) {
   if (v === null || v === undefined || Number.isNaN(Number(v))) return '';
@@ -267,7 +274,7 @@ function hazardHeadline(key, pillars, scenarioName) {
       Severe: 'Heat becomes a daily constraint',
       High: 'Heat is a serious, growing problem',
       Moderate: 'It gets noticeably hotter',
-      Low: 'Heat stays manageable — relative to today',
+      Low: 'Not the main local hazard — yet',
     },
     dry: {
       Extreme: 'This place dries out hard',
@@ -312,6 +319,7 @@ function buildHazards(p, bundle, scenario, year, scenarioName) {
 
   // ----- HEAT -----
   const heatStats = [
+    statistic({ key: 'hd30', label: 'Days above 30°C', value: h.hd30, base: h.baseHd30, unit: 'days/yr', decimals: 0, range: p.heat.range?.hd30 }),
     statistic({ key: 'hd35', label: 'Days above 35°C', value: h.hd35, base: h.baseHd35, unit: 'days/yr', decimals: 0, range: p.heat.range?.hd35 }),
     statistic({ key: 'hd40', label: 'Days above 40°C', value: h.hd40, base: h.baseHd40, unit: 'days/yr', decimals: 0, range: p.heat.range?.hd40 }),
     statistic({ key: 'hi35', label: 'Days that feel ≥35°C', value: h.hi35, base: h.baseHi35, unit: 'days/yr', decimals: 0, range: p.heat.range?.hi35, note: 'NOAA heat index' }),
@@ -321,23 +329,33 @@ function buildHazards(p, bundle, scenario, year, scenarioName) {
   ];
   const heatLevel = hazardLevel(p.heat.score);
   const humid = h.hi39 >= 15 || h.hi35 >= 60;
+  const useHumidStat = h.hi35 > h.hd35 + 10 && h.hi35 >= 15;
+  const useHd40Stat = !useHumidStat && (h.hd40 ?? 0) >= 15;
+  const obsL = bundle.observed?.ok ? bundle.observed.latest : null;
+  const obsLine = obsL && obsL.days35 > (h.hd35 ?? 0) && obsL.days >= 200
+    ? ` Reality check: reanalysis already recorded ${obsL.days35} days ≥35°C here in ${obsL.year}${obsL.ytd ? ` (to ${obsL.lastDate})` : ''}, above this median path.`
+    : '';
   let heatMechanism;
   if (humid && p.heat.score >= 30) {
-    heatMechanism = `Humidity is what makes this dangerous. By ${year}, ${fmtNum(h.hi35)} days a year are expected to feel like 35°C or hotter, and ${fmtNum(h.hi39)} feel like 39°C or hotter — even when the air temperature stays below 40°C. In humid heat, sweat cools you less efficiently; outdoor work, sleep and survival for older or unwell people get harder, and nights stay hot (${fmtNum(h.tr)} tropical nights).`;
+    heatMechanism = `Humidity is what makes this dangerous. By ${year}, ${fmtNum(h.hi35)} days a year are expected to feel like 35°C or hotter, and ${fmtNum(h.hi39)} feel like 39°C or hotter — even when the air temperature stays below 40°C. In humid heat, sweat cools you less efficiently; outdoor work, sleep and survival for older or unwell people get harder, and nights stay hot (${fmtNum(h.tr)} tropical nights). There are also about ${fmtNum(h.hd30)} days above 30°C.${obsLine}`;
   } else if (p.heat.score >= 45) {
-    heatMechanism = `This is oven heat. By ${year}, ${fmtNum(h.hd40)} days a year are projected above 40°C (up from ${fmtNum(h.baseHd40)}), with ${fmtNum(h.hd35)} days above 35°C. That drives dehydration, crop failure and dangerous homes; nights barely recover (${fmtNum(h.tr)} nights above 20°C).`;
+    heatMechanism = `This is oven heat. By ${year}, ${fmtNum(h.hd40)} days a year are projected above 40°C (up from ${fmtNum(h.baseHd40)}), with ${fmtNum(h.hd35)} days above 35°C and ${fmtNum(h.hd30)} above 30°C. That drives dehydration, crop failure and dangerous homes; nights barely recover (${fmtNum(h.tr)} nights above 20°C).${obsLine}`;
   } else if (p.heat.score >= 20) {
-    heatMechanism = `Warming is real but not yet catastrophic at this point: ${fmtNum(h.hd35)} days above 35°C and ${fmtNum(h.hi35)} days that feel at least 35°C by ${year}, with ${fmtNum(h.tr)} tropical nights. The bigger risks here are water and rainfall — see below.`;
+    heatMechanism = `Warming is already reshaping summers here: ${fmtNum(h.hd30)} days above 30°C and ${fmtNum(h.hd35)} above 35°C by ${year}, with ${fmtNum(h.hi35)} days that feel at least 35°C and ${fmtNum(h.tr)} tropical nights. The weighted index may put water and rainfall higher, but heat still changes daily life.${obsLine}`;
   } else {
-    heatMechanism = `Heat is the least of this place's problems. By ${year}, expect about ${fmtNum(h.hd35)} days above 35°C and ${fmtNum(h.tr)} tropical nights — though ${signed(h.tas - h.baseTas, 1)}°C of average warming still shifts seasons, snow and ecosystems.`;
+    heatMechanism = `Heat is not the dominant local hazard on this score — but that is not a pass. By ${year}, the median projection is about ${fmtNum(h.hd30)} days above 30°C (up from ${fmtNum(h.baseHd30)}), ${fmtNum(h.hd35)} above 35°C and ${fmtNum(h.tr)} tropical nights, with ${signed(h.tas - h.baseTas, 1)}°C of annual-average warming. A single hot summer can run well above a 20-year median, and the hot-tail models reach higher still.${obsLine}`;
   }
   const heat = {
     key: 'heat', title: 'Heat', score: p.heat.score, low: p.heat.low, high: p.heat.high, level: heatLevel,
     headline: hazardHeadline('heat', p.heat.score),
-    bigStat: { value: h.hi35 > h.hd35 + 10 && h.hi35 >= 15 ? h.hi35 : h.hd35, base: h.hi35 > h.hd35 + 10 && h.hi35 >= 15 ? h.baseHi35 : h.baseHd35, unit: 'days/yr', label: `${h.hi35 > h.hd35 + 10 && h.hi35 >= 15 ? 'that feel at least 35°C' : 'above 35°C'} by ${year}`, what: h.hi35 > h.hd35 + 10 && h.hi35 >= 15 ? 'days that feel like 35°C or hotter' : 'days above 35°C' },
+    bigStat: useHumidStat
+      ? { value: h.hi35, base: h.baseHi35, unit: 'days/yr', label: `that feel at least 35°C by ${year}`, what: 'days that feel like 35°C or hotter' }
+      : useHd40Stat
+      ? { value: h.hd40, base: h.baseHd40, unit: 'days/yr', label: `above 40°C by ${year}`, what: 'days above 40°C' }
+      : { value: h.hd30, base: h.baseHd30, unit: 'days/yr', label: `above 30°C by ${year}`, what: 'days above 30°C' },
     stats: heatStats,
     mechanism: heatMechanism,
-    evidenceNote: p.heat.low !== null ? `CMIP6 multi-model spread: ${fmtNum(p.heat.low)}–${fmtNum(p.heat.high)}/100 for this hazard. Based on daily maximum temperature, heat index and overnight minimums.` : null,
+    evidenceNote: p.heat.low !== null ? `CMIP6 multi-model spread: ${fmtNum(p.heat.low)}–${fmtNum(p.heat.high)}/100 for this hazard. Based on daily maximum temperature, heat index and overnight minimums. Median projections are 20-year averages, not single-year forecasts.` : null,
   };
 
   // ----- DRY -----
@@ -544,7 +562,7 @@ function buildSummary({ meta, p, hazards, bundle, migration }) {
 
   // Verdict line for the hero.
   const verdictShort = {
-    'mostly-fine': 'Not a climate hotspot — yet. The data says the bigger risks here are elsewhere, or still avoidable.',
+    'mostly-fine': 'A lower local hazard score — not a clean bill of health. Even here, medians hide hot tails, local extremes and distant shocks.',
     'heating-up': 'Uncomfortable, not unlivable. The trend bends upward in every scenario.',
     'in-trouble': 'This place is in for real disruption. The bill arrives through heat, water and floods.',
     'deep-trouble': 'Multiple systems come under real strain. This is a place to plan around, not wing it.',
@@ -622,42 +640,86 @@ function interpolationInfo(year) {
 
 function buildThresholds(bundle, scenario, year, p) {
   const sc = scenario;
-  const cv = (name, y) => climateValue(bundle, name, 'median', sc, y);
+  const cv = (name, y, pct = 'median') => climateValue(bundle, name, pct, sc, y);
   const basePr = climateBase(bundle, 'pr', 'median');
   const pts = [];
-  const addSeries = (key, pillar, metricLabel, unit, decimals, thresholds, cmp, titleFn, becauseFn) => {
+
+  const scan = (key, th, cmp, pct) => {
+    for (let y = 2025; y <= 2100; y++) {
+      const val = cv(key, y, pct);
+      if (val === null || val === undefined || Number.isNaN(Number(val))) continue;
+      if (cmp === 'lte' ? val <= th : val >= th) return { y, val };
+    }
+    return null;
+  };
+  const tailLabelFor = (pct) => (pct === 'p90' ? 'Hot-tail model (90th pct)' : pct === 'p10' ? 'Risk-tail model (10th pct)' : null);
+
+  const addSeries = (key, pillar, metricLabel, unit, decimals, thresholds, cmp, titleFn, becauseFn, tailPct = null, allowTailOnly = false) => {
     for (const th of thresholds) {
-      let cross = null;
-      for (let y = 2025; y <= 2100; y++) {
-        const val = cv(key, y);
-        if (val === null || val === undefined) continue;
-        const ok = cmp === 'lte' ? val <= th : val >= th;
-        if (ok) { cross = { y, val }; break; }
+      const cross = scan(key, th, cmp, 'median');
+      const tail = tailPct ? scan(key, th, cmp, tailPct) : null;
+      const tailLabel = tailLabelFor(tailPct);
+      if (cross) {
+        const already = cross.y === 2025;
+        const yUse = already ? 2026 : cross.y;
+        const ev = {
+          id: `${key}-${th}`, group: key, pillar, year: cross.y, already,
+          title: titleFn(th), metric: metricLabel, threshold: th, value: round2(cross.val), unit, decimals,
+          thresholdText: `${cmp === 'lte' ? '≤' : '≥'} ${th}${unit ? ' ' + unit : ''}`,
+          because: becauseFn(yUse, cross.val, 'median'),
+        };
+        if (tailPct) {
+          ev.tailPct = tailPct;
+          ev.tailYear = tail ? tail.y : null;
+          ev.tailValue = tail ? round2(tail.val) : null;
+          ev.tailLabel = tailLabel;
+        }
+        pts.push(ev);
+      } else if (tail && allowTailOnly) {
+        const already = tail.y === 2025;
+        const yUse = already ? 2026 : tail.y;
+        pts.push({
+          id: `tail-${key}-${th}-${tailPct}`, group: key, pillar, year: tail.y, already, tailOnly: true,
+          title: `Hot-tail only: ${titleFn(th)}`, metric: metricLabel, threshold: th, value: round2(tail.val), unit, decimals,
+          thresholdText: `${cmp === 'lte' ? '≤' : '≥'} ${th}${unit ? ' ' + unit : ''}`,
+          because: `${becauseFn(yUse, tail.val, tailPct)} (Median path reaches ${fmtNum(cv(key, 2100), decimals)}${unit ? ' ' + unit : ''} by 2100 and never crosses this threshold.)`,
+          tailPct, tailYear: tail.y, tailValue: round2(tail.val), tailLabel,
+        });
       }
-      if (!cross) continue;
-      const already = cross.y === 2025;
-      const yUse = already ? 2026 : cross.y;
-      pts.push({
-        id: `${key}-${th}`, pillar, year: cross.y, already,
-        title: titleFn(th), metric: metricLabel, threshold: th, value: round2(cross.val), unit, decimals,
-        thresholdText: `${cmp === 'lte' ? '≤' : '≥'} ${th}${unit ? ' ' + unit : ''}`,
-        because: becauseFn(yUse, cross.val),
-      });
     }
   };
-  const heatBecause = (y) => {
-    const dt = (cv('tas', y) ?? 0) - (climateBase(bundle, 'tas', 'median') ?? 0);
-    return `Because the local average warms ${dt >= 0 ? '+' : ''}${fmtNum(dt, 1)}°C vs. 1995–2014 and heatwaves intensify: ${fmtNum(cv('hd35', y))} days above 35°C, ${fmtNum(cv('hd40', y))} above 40°C, and ${fmtNum(cv('hi39', y))} days that feel like 39°C or hotter.`;
+
+  const heatBecause = (y, _val, pct = 'median') => {
+    const c = (v) => {
+      const x = cv(v, y, pct);
+      return x === null || x === undefined ? cv(v, y, 'median') : x;
+    };
+    const dt = (c('tas') ?? 0) - (climateBase(bundle, 'tas', 'median') ?? 0);
+    const tailNote = pct === 'p90' ? ' (90th-percentile model path for heat indices; warming shown is the median path)' : '';
+    const hi39N = Math.round(Number(c('hi39')) || 0);
+    return `Because the local average warms ${dt >= 0 ? '+' : ''}${fmtNum(dt, 1)}°C vs. 1995–2014 and heatwaves intensify${tailNote}: ${fmtNum(c('hd30'))} days above 30°C, ${fmtNum(c('hd35'))} above 35°C, ${fmtNum(c('hd40'))} above 40°C, and ${fmtNum(c('hi39'))} ${hi39N === 1 ? 'day' : 'days'} that feel like 39°C or hotter.`;
   };
-  const humidBecause = (y) => `Because humidity stacks on top of warming: ${fmtNum(cv('hi35', y))} days a year feel like 35°C or hotter and ${fmtNum(cv('hi39', y))} feel like 39°C or hotter, with ${fmtNum(cv('tr', y))} nights staying above 20°C.`;
-  addSeries('hd35', 'heat', 'Days above 35°C', 'days/yr', 0, [10, 30, 60, 100], 'gte', (t) => `Days above 35°C pass ${t} a year`, heatBecause);
-  addSeries('hd40', 'heat', 'Days above 40°C', 'days/yr', 0, [1, 10, 30, 60], 'gte', (t) => `Days above 40°C pass ${t} a year`, heatBecause);
-  addSeries('hi39', 'heat', 'Days that feel ≥39°C', 'days/yr', 0, [10, 30, 60], 'gte', (t) => `Humid heat: days that feel like 39°C+ pass ${t} a year`, humidBecause);
+  const humidBecause = (y, _val, pct = 'median') => {
+    const c = (v) => {
+      const x = cv(v, y, pct);
+      return x === null || x === undefined ? cv(v, y, 'median') : x;
+    };
+    const tailNote = pct === 'p90' ? ' (90th-percentile model path)' : '';
+    return `Because humidity stacks on top of warming${tailNote}: ${fmtNum(c('hi35'))} days a year feel like 35°C or hotter and ${fmtNum(c('hi39'))} feel like 39°C or hotter, with ${fmtNum(c('tr'))} nights staying above 20°C.`;
+  };
+  const heatTail = 'p90';
+
+  addSeries('hd30', 'heat', 'Days above 30°C', 'days/yr', 0, [30, 60, 90, 120, 180, 240], 'gte', (t) => `Days above 30°C pass ${t} a year`, heatBecause, heatTail, true);
+  addSeries('hd35', 'heat', 'Days above 35°C', 'days/yr', 0, [10, 30, 60, 100], 'gte', (t) => `Days above 35°C pass ${t} a year`, heatBecause, heatTail, true);
+  addSeries('hd40', 'heat', 'Days above 40°C', 'days/yr', 0, [1, 10, 30, 60], 'gte', (t) => `Days above 40°C pass ${t} a year`, heatBecause, heatTail, true);
+  addSeries('hi39', 'heat', 'Days that feel ≥39°C', 'days/yr', 0, [10, 30, 60], 'gte', (t) => `Humid heat: days that feel like 39°C+ pass ${t} a year`, humidBecause, heatTail, true);
+
   addSeries('spei12', 'dry', 'SPEI-12 drought index', '', 2, [-1.0, -1.5, -2.0], 'lte', (t) => `SPEI-12 crosses ${t} (${t <= -2 ? 'extreme' : t <= -1.5 ? 'severe' : 'moderate'} drought)`, (y) => {
     const pr = cv('pr', y) ?? 0; const pc = basePr ? ((pr - basePr) / basePr) * 100 : 0;
     return `Because rainfall moves ${pc >= 0 ? '+' : ''}${fmtNum(pc, 0)}% (${fmtNum(basePr)} → ${fmtNum(pr)} mm) while heat raises evaporation demand; SPEI-12 reaches ${fmtNum(cv('spei12', y), 2)} (below −1 is drought, −1.5 severe, −2 extreme).`;
-  });
-  addSeries('cdd', 'dry', 'Longest dry spell', 'days/yr', 0, [60, 100, 150], 'gte', (t) => `Longest dry spell passes ${t} days`, (y) => `Because rainfall becomes less reliable and evaporation rises: the longest annual run of days with under 1 mm of rain stretches to ${fmtNum(cv('cdd', y))} days.`);
+  }, 'p10', false);
+  addSeries('cdd', 'dry', 'Longest dry spell', 'days/yr', 0, [60, 100, 150], 'gte', (t) => `Longest dry spell passes ${t} days`, (y) => `Because rainfall becomes less reliable and evaporation rises: the longest annual run of days with under 1 mm of rain stretches to ${fmtNum(cv('cdd', y))} days.`, 'p90', false);
+
   // Rainfall decline thresholds
   for (const pctTh of [-10, -20, -30]) {
     let cross = null;
@@ -668,11 +730,19 @@ function buildThresholds(bundle, scenario, year, p) {
       if (pc <= pctTh) { cross = { y, pc, pr }; break; }
     }
     if (cross) {
+      let tailPr = null;
+      for (let y = 2025; y <= 2100; y++) {
+        const pr = cv('pr', y, 'p10');
+        if (pr === null || pr === undefined || !basePr) continue;
+        const pc = ((pr - basePr) / basePr) * 100;
+        if (pc <= pctTh) { tailPr = { y, pc }; break; }
+      }
       pts.push({
-        id: `prdecl-${pctTh}`, pillar: 'dry', year: cross.y, already: cross.y === 2025,
+        id: `prdecl-${pctTh}`, group: 'prdecl', pillar: 'dry', year: cross.y, already: cross.y === 2025,
         title: `Annual rainfall falls ${Math.abs(pctTh)}% below 1995–2014`,
         metric: 'Annual rainfall', threshold: pctTh, value: round2(cross.pc), unit: '%', decimals: 0,
         thresholdText: `≤ ${pctTh}%`, because: `Because annual rainfall drops ${fmtNum(cross.pc, 0)}% (${fmtNum(basePr)} → ${fmtNum(cross.pr)} mm) as warming shifts rain patterns and dries soils.`,
+        tailPct: 'p10', tailYear: tailPr ? tailPr.y : null, tailValue: tailPr ? round2(tailPr.pc) : null, tailLabel: tailLabelFor('p10'),
       });
     }
   }
@@ -687,11 +757,19 @@ function buildThresholds(bundle, scenario, year, p) {
         if (pc >= pctTh) { cross = { y, pc, rx }; break; }
       }
       if (cross) {
+        let tailRx = null;
+        for (let y = 2025; y <= 2100; y++) {
+          const rx = cv('rx5day', y, 'p90');
+          if (rx === null || rx === undefined) continue;
+          const pc = ((rx - rx5Base) / rx5Base) * 100;
+          if (pc >= pctTh) { tailRx = { y, pc }; break; }
+        }
         pts.push({
-          id: `rx5-${pctTh}`, pillar: 'wet', year: cross.y, already: cross.y === 2025,
+          id: `rx5-${pctTh}`, group: 'rx5', pillar: 'wet', year: cross.y, already: cross.y === 2025,
           title: `Heaviest 5-day rain rises ${pctTh}% above 1995–2014`,
           metric: 'Heaviest 5-day rain', threshold: pctTh, value: round2(cross.pc), unit: '%', decimals: 0,
           thresholdText: `+${pctTh}%`, because: `Because a warmer atmosphere holds about 7% more moisture per °C: the heaviest 5-day rain climbs to ${fmtNum(cross.rx)} mm (heaviest day ${fmtNum(cv('rx1day', cross.y))} mm), so storms have more water to dump.`,
+          tailPct: 'p90', tailYear: tailRx ? tailRx.y : null, tailValue: tailRx ? round2(tailRx.pc) : null, tailLabel: tailLabelFor('p90'),
         });
       }
     }
@@ -706,7 +784,7 @@ function buildThresholds(bundle, scenario, year, p) {
       }
       if (cross) {
         pts.push({
-          id: `bws-${th}`, pillar: 'water', year: cross.y, already: cross.y === 2025,
+          id: `bws-${th}`, group: 'bws', pillar: 'water', year: cross.y, already: cross.y === 2025,
           title: th < 0.5 ? 'Water withdrawals pass 40% of renewable supply (High stress)' : 'Water withdrawals pass 80% of renewable supply (Extremely high)',
           metric: 'Withdrawals vs. renewable supply', threshold: th * 100, value: round2(cross.ratio * 100), unit: '%', decimals: 0,
           thresholdText: `≥ ${th * 100}%`, because: `Because demand keeps growing while renewable supply is flat or shrinking: WRI Aqueduct projects withdrawals equal to ${fmtNum(cross.ratio * 100)}% of renewable surface and groundwater in this sub-basin under its ${MIGRATION_STYLE_WRI[sc] || 'selected'} pathway.`,
@@ -724,7 +802,7 @@ function buildThresholds(bundle, scenario, year, p) {
       }
       if (cross) {
         pts.push({
-          id: `slr-${th}`, pillar: 'coastal', year: cross.y, already: cross.y === 2025,
+          id: `slr-${th}`, group: 'slr', pillar: 'coastal', year: cross.y, already: cross.y === 2025,
           title: `Global sea level rise passes +${th.toFixed(2)} m`,
           metric: 'Global mean sea level', threshold: th, value: round2(cross.s), unit: 'm', decimals: 2,
           thresholdText: `≥ ${th} m`, because: `Because ocean warming and land-ice melt are raising global mean sea level (vs. 1995–2014). At this point (~${fmtNum(geoElev(bundle), 0)} m elevation, ~${fmtNum(bundle.geo.coastDistKm, 1)} km from the coast), every centimetre lifts the baseline for tides and storm surge; local subsidence can make it worse.`,
@@ -732,26 +810,97 @@ function buildThresholds(bundle, scenario, year, p) {
       }
     }
   }
-  // Collapse redundant "already crossed" thresholds: if 100 days >35°C is already true, 30 and 60 add nothing.
+  // Collapse redundant "already crossed" thresholds: keep only the highest already-met threshold per metric group.
   const alreadyBest = new Map();
   for (const e of pts) {
     if (!e.already) continue;
-    const g = e.id.split('-')[0];
+    const g = e.group || e.id.split('-')[0];
     const cur = alreadyBest.get(g);
     if (!cur || Math.abs(e.threshold) > Math.abs(cur.threshold)) alreadyBest.set(g, e);
   }
-  const pruned = pts.filter((e) => !e.already || alreadyBest.get(e.id.split('-')[0]) === e);
+  const pruned = pts.filter((e) => !e.already || alreadyBest.get(e.group || e.id.split('-')[0]) === e);
   const order = { heat: 0, dry: 1, wet: 2, water: 3, coastal: 4 };
-  pruned.sort((a, b) => a.year - b.year || (a.already === b.already ? 0 : a.already ? -1 : 1) || order[a.pillar] - order[b.pillar] || b.threshold - a.threshold);
-  pts.length = 0;
-  pts.push(...pruned);
+  pruned.sort((a, b) => a.year - b.year || (a.already === b.already ? 0 : a.already ? -1 : 1) || order[a.pillar] - order[b.pillar] || (a.tailOnly ? 1 : 0) - (b.tailOnly ? 1 : 0) || b.threshold - a.threshold);
   return {
     scenario: sc, scenarioCode: SCENARIO_META[sc].code, scenarioName: SCENARIO_META[sc].name, year,
-    events: pts,
+    events: pruned,
   };
 }
 const MIGRATION_STYLE_WRI = { ssp126: 'optimistic', ssp245: 'midpoint', ssp370: 'business-as-usual', ssp585: 'pessimistic' };
 function geoElev(bundle) { return bundle.geo.elevationM; }
+
+function buildObserved(bundle, p, meta) {
+  const obs = bundle.observed;
+  if (!obs?.ok) {
+    return {
+      ok: false,
+      source: obs?.source || 'Open-Meteo Historical Weather API (ERA5 / best-match reanalysis)',
+      url: obs?.url || 'https://open-meteo.com/en/docs/historical-weather-api',
+      error: obs?.error || 'not available',
+      note: 'Recent observed heat check unavailable for this point — the projection is shown without a reality check.',
+    };
+  }
+  const latest = obs.latest;
+  const completeYears = (obs.years || []).filter((r) => !r.ytd && r.days >= 330);
+  const compare = latest && latest.days >= 200 ? latest : completeYears[completeYears.length - 1] || latest;
+  const med = (v) => p.heat.raw?.[v] ?? null;
+  const p90 = (v) => p.heat.range?.[v]?.[1] ?? null;
+  const rows = [
+    { key: 'hd30', label: 'Days ≥30°C', observed: compare?.days30 ?? null, projectedMedian: med('hd30'), projectedHotTail: p90('hd30') },
+    { key: 'hd33', label: 'Days ≥33°C', observed: compare?.days33 ?? null, projectedMedian: null, projectedHotTail: null, observedOnly: true },
+    { key: 'hd35', label: 'Days ≥35°C', observed: compare?.days35 ?? null, projectedMedian: med('hd35'), projectedHotTail: p90('hd35') },
+    { key: 'hd40', label: 'Days ≥40°C', observed: compare?.days40 ?? null, projectedMedian: med('hd40'), projectedHotTail: p90('hd40') },
+  ].map((r) => ({
+    ...r,
+    projectedMedian: r.projectedMedian === null || r.projectedMedian === undefined ? null : round1(r.projectedMedian),
+    projectedHotTail: r.projectedHotTail === null || r.projectedHotTail === undefined ? null : round1(r.projectedHotTail),
+  }));
+  const exceeds = rows.filter((r) => r.projectedMedian !== null && r.observed !== null && r.observed > r.projectedMedian + 0.001);
+  const when = compare ? `${compare.year}${compare.ytd ? ` (to ${compare.lastDate})` : ''}` : 'recent years';
+  let alert = null;
+  let alertLevel = 'ok';
+  if (exceeds.length) {
+    alertLevel = 'warn';
+    const h35 = exceeds.find((r) => r.key === 'hd35') || exceeds.find((r) => r.key === 'hd40') || exceeds[0];
+    const verb = compare?.ytd ? 'has already recorded' : 'recorded';
+    const against = h35.projectedMedian !== null ? ` — above the ${meta.year} ${meta.scenarioCode} median projection of ${fmtNum(h35.projectedMedian, 0)}` : '';
+    alert = `${compare?.year ?? 'Recent years'} ${verb} ${h35.observed} ${h35.label.replace('Days ', 'days ')}${against}. The median is not a ceiling.`;
+  } else if (compare) {
+    const h35 = rows.find((r) => r.key === 'hd35');
+    const top = rows.find((r) => r.key === 'hd30');
+    alert = `Recent observed heat (${when}) is still within the ${meta.year} median path — but the median is not a ceiling: the 90th-percentile model path reaches ${fmtNum(h35.projectedHotTail, 0)} days ≥35°C${top.projectedHotTail !== null ? ` and ${fmtNum(top.projectedHotTail, 0)} days ≥30°C` : ''}.`;
+  }
+  return {
+    ok: true,
+    source: obs.source,
+    url: obs.url,
+    fetchedAt: obs.fetchedAt,
+    gridNote: obs.gridNote,
+    years: obs.years || [],
+    latest: compare || latest,
+    compareYear: compare?.year ?? null,
+    compareYtd: Boolean(compare?.ytd),
+    compareLastDate: compare?.lastDate ?? null,
+    recentAvg: obs.recentAvg || null,
+    rows,
+    exceedsKeys: exceeds.map((r) => r.key),
+    alert,
+    alertLevel,
+    projected: {
+      year: meta.year, scenarioCode: meta.scenarioCode,
+      hd30: med('hd30'), hd30P90: p90('hd30'),
+      hd35: med('hd35'), hd35P90: p90('hd35'),
+      hd40: med('hd40'), hd40P90: p90('hd40'),
+    },
+    why: [
+      'Projection numbers are 20-year multi-model medians, not a forecast for one summer.',
+      'The 0.5° grid smooths away city heat islands, valleys and foehn winds, so local thermometers often run hotter.',
+      'The median hides the hotter half of model spread — look at the 90th-percentile (p90) hot tail.',
+      'A 35°C cut-off misses many uncomfortably hot days; we also show ≥30°C and recent observed ≥33°C.',
+    ],
+    note: 'Observed counts are from the Open-Meteo Historical Weather API (ERA5 / best-match reanalysis, ~9–25 km grid), not a city-centre weather station. A single year is weather, not climate; compare it with the 20-year projection and the model range.',
+  };
+}
 
 export function synthesizeReport(bundle, { year, scenario, name, workflow = [] }) {
   const y = Math.max(2025, Math.min(2100, Math.round(Number(year) || 2050)));
@@ -768,15 +917,17 @@ export function synthesizeReport(bundle, { year, scenario, name, workflow = [] }
     lat: geo.lat, lon: geo.lon,
   };
   const tier = scoreTier(p.overall);
+  const observed = buildObserved(bundle, p, meta);
   const hazards = buildHazards(p, bundle, sc, y, sm.name);
   const migration = lookupMigration({ lat: geo.lat, lon: geo.lon, iso3: geo.iso3, countryName: geo.countryOfficial || geo.country, year: y, scenario: sc });
+  migration.crossBorder = lookupCrossBorder({ iso3: geo.iso3, countryName: geo.countryOfficial || geo.country, year: y, scenario: sc });
   const extreme = lookupExtreme({ bundle, geo, year: y, scenario: sc });
   const thresholds = buildThresholds(bundle, sc, y, p);
   const summary = buildSummary({ meta, p, hazards, bundle, migration });
   const timeline = buildTimeline(bundle, sc, y);
   const scenarios = buildScenarios(bundle, y, sc);
   const breakdown = buildBreakdown(p);
-  const actions = buildActions({ p, hazards, summary, meta, bundle, migration });
+  const actions = buildActions({ p, hazards, summary, meta, bundle, migration, extreme });
   const receipts = buildReceipts(bundle, p, meta, migration);
 
   return {
@@ -805,6 +956,7 @@ export function synthesizeReport(bundle, { year, scenario, name, workflow = [] }
     timeline,
     scenarios,
     gap: summary.gap,
+    observed,
     migration,
     extreme,
     thresholds,
@@ -818,7 +970,7 @@ export function synthesizeReport(bundle, { year, scenario, name, workflow = [] }
   };
 }
 
-function buildActions({ p, hazards, summary, meta, bundle, migration }) {
+function buildActions({ p, hazards, summary, meta, bundle, migration, extreme }) {
   const actions = [];
   const place = meta.place;
   const H = hazards.heat.score, D = hazards.dry.score, W = hazards.wet.score, WS = hazards.water.score ?? 0, C = p.coastal.applicable ? p.coastal.score : 0;
@@ -843,8 +995,8 @@ function buildActions({ p, hazards, summary, meta, bundle, migration }) {
       body: `Heat is rising here too: about ${hv} ${hw} a year by ${meta.year}${hb.value > hb.base ? ` (up from ${hb0})` : ''}. Shade, insulation and access to cooling matter more each decade; support street trees and cool public spaces before the first bad heatwave.`,
     },
     Low: {
-      title: 'Keep heat on the radar',
-      body: `Heat is not the main threat at this point by ${meta.year}, though average temperature still rises about ${signed(p.heat.raw.tas - p.heat.raw.baseTas, 1)}°C. Make sure your home and workplace have a plan for the next record-breaking week.`,
+      title: 'Keep heat on the radar — records will still break',
+      body: `Heat is not the dominant score here by ${meta.year}, but the median still projects about ${hv} ${hw} a year${hb.value > hb.base ? ` (up from ${hb0})` : ''} and average temperature rises about ${signed(p.heat.raw.tas - p.heat.raw.baseTas, 1)}°C. A single hot summer can run well above the median: make sure your home and workplace have a plan for the next record-breaking week, and check the reality-check panel for recent observed heat.`,
     },
   };
   actions.push({ id: 'heat', kind: 'self', icon: 'thermometer', ...heatCards[hazards.heat.level] || heatCards.Moderate });
@@ -903,15 +1055,47 @@ function buildActions({ p, hazards, summary, meta, bundle, migration }) {
 
   // Rich-country coverage gap: do not let "outside Groundswell" read as "no migration pressure"
   if (migration && !migration.covered) {
+    const cbIn = migration.crossBorder?.inbound;
+    const cbLine = cbIn?.found
+      ? ` A corridor-weighted ceiling built from UN DESA diaspora shares puts inbound potential from Groundswell origin countries at about ${fmtM(cbIn.migrants)} by ${cbIn.dataYear}${cbIn.shareOfPopulationPct !== null ? ` (≈${cbIn.shareOfPopulationPct.toFixed(1)}% of today's population)` : ''} under the selected pathway${cbIn.topOrigins?.length ? `, concentrated along existing corridors from ${cbIn.topOrigins.slice(0, 3).map((o) => o.name).join(', ')}` : ''}. That is an upper-bound thought experiment, not a forecast — but it is not zero.`
+      : '';
     actions.push({
       id: 'migration-gap', kind: 'system', icon: 'users',
       title: 'Rich countries don’t get a pass on migration',
-      body: `Groundswell does not count cross-border climate migration — and most high-income countries are outside its 112-country model. That is a blind spot, not a clean bill of health. High-income countries host roughly 64% of the world's 281 million international migrants (UN DESA, 2020), while climate-driven displacement falls hardest on low- and middle-income countries. Back loss-and-damage finance and adaptation funding, open safe and legal migration pathways, and cut emissions at home.`,
+      body: `Groundswell does not count cross-border climate migration — and most high-income countries are outside its 112-country model. That is a blind spot, not a clean bill of health. High-income countries host about 65% of the world's 304 million international migrants (UN DESA, 2024), while climate-driven displacement falls hardest on low- and middle-income countries.${cbLine} Back loss-and-damage finance and adaptation funding, open safe and legal migration pathways, and cut emissions at home.`,
       links: [
-        { label: 'UN DESA International Migrant Stock 2020', url: 'https://www.un.org/development/desa/pd/content/international-migrant-stock' },
+        { label: 'UN DESA International Migrant Stock 2024', url: 'https://www.un.org/development/desa/pd/content/international-migrant-stock' },
         { label: 'Groundswell Part II: Acting on Internal Climate Migration', url: 'https://openknowledge.worldbank.org/entities/publication/2c9150df-52c3-58ed-9075-d78ea56c3267' },
       ],
     });
+  }
+
+  // Extreme-weather & tipping-point actions
+  if (extreme) {
+    const amoc = extreme.components?.find((c) => c.key === 'amoc' && c.active);
+    const topEv = extreme.events?.[0];
+    if (amoc && amoc.score >= 38) {
+      actions.push({
+        id: 'amoc', kind: 'system', icon: 'zap',
+        title: 'Treat AMOC collapse as a tail risk worth planning for',
+        body: `This point is inside the North Atlantic AMOC footprint. The circulation is very likely to weaken this century; IPCC AR6 judges an abrupt collapse before 2100 unlikely but not ruled out, while some recent studies argue the risk is higher. Collapse would reshuffle European weather, shift tropical rain belts, raise sea level along the US Northeast coast and disrupt fisheries. That is a reason to cut emissions faster, fund ocean observing (RAPID/OSNAP) and stress-test infrastructure for abrupt shifts — not a deterministic doomsday forecast. The watch score here is ${Math.round(amoc.score)}/100 (Extreme Weather Index ${Math.round(extreme.index)}/100).`,
+        links: [
+          { label: 'IPCC AR6 WGI — Ocean, cryosphere and sea level (Ch. 9)', url: 'https://www.ipcc.ch/report/ar6/wg1/chapter/chapter-9/' },
+          { label: 'RAPID — Atlantic Meridional Overturning Circulation monitoring', url: 'https://rapid.ac.uk/rapidmoc' },
+        ],
+      });
+    } else if (topEv || extreme.index >= 38) {
+      const evTxt = topEv ? `${topEv.label} scores ${Math.round(topEv.score)}/100` : `the index scores ${Math.round(extreme.index)}/100`;
+      actions.push({
+        id: 'extreme', kind: 'self', icon: 'zap',
+        title: 'Prepare for the extreme-weather season, not the average',
+        body: `${evTxt} here under ${meta.scenarioCode} in ${meta.year}. Extreme weather is acute: heatwaves, wildfire weather, downpours and (where applicable) tropical cyclones arrive as events, not annual averages. Know your local warning system, evacuation route and insurance terms; keep an emergency kit; check on neighbours during heat and storms; and support local heat, flood and fire plans.`,
+        links: [
+          { label: 'IPCC AR6 WGI — Weather and climate extreme events', url: 'https://www.ipcc.ch/report/ar6/wg1/chapter/chapter-11/' },
+          { label: 'World Bank CCKP — country climate profiles', url: 'https://climateknowledgeportal.worldbank.org/' },
+        ],
+      });
+    }
   }
 
   // System action with the exact gap numbers.
@@ -959,8 +1143,25 @@ function buildReceipts(bundle, p, meta, migration) {
   r.push({
     name: 'CMIP6 downscaled projections (0.25°)', org: 'World Bank Climate Change Knowledge Portal / NASA NEX-GDDP-CMIP6',
     url: 'https://climateknowledgeportal.worldbank.org/', status: 'ok',
-    detail: `Multi-model median, 10th and 90th percentile for ${meta.scenarioCode} and 1995–2014 baseline. Heat, heat-index, SPEI-12, dry-spell and rainfall-extreme indices sampled from the 0.5° lattice around ${g.lat.toFixed(2)}°, ${g.lon.toFixed(2)}°. Projection windows: 2020–2039, 2040–2059, 2060–2079, 2080–2099.`,
+    detail: `Multi-model median, 10th and 90th percentile for ${meta.scenarioCode} and 1995–2014 baseline. Heat (including days >30°C), heat-index, SPEI-12, dry-spell and rainfall-extreme indices sampled from the 0.5° lattice around ${g.lat.toFixed(2)}°, ${g.lon.toFixed(2)}°${bundle.climate?.meta?.fallbackToLand ? ` — nearest land cell (${bundle.climate.meta.fallbackDeg} km away; the nearest 0.5° cell was water)` : ''}. Projection windows: 2020–2039, 2040–2059, 2060–2079, 2080–2099.`,
   });
+  const obs = bundle.observed;
+  if (obs?.ok) {
+    const ol = obs.latest;
+    const proj35 = p.heat.raw.hd35;
+    const warnObs = ol && proj35 !== null && ol.days >= 200 && ol.days35 > proj35;
+    r.push({
+      name: 'Recent observed heat (reality check)', org: 'Open-Meteo Historical Weather API (ERA5 / best-match reanalysis)',
+      url: 'https://open-meteo.com/en/docs/historical-weather-api', status: 'ok',
+      detail: `Daily maximum temperature at this point, ${obs.startDate} to ${obs.endDate}: ${ol.year}${ol.ytd ? ` (to ${ol.lastDate})` : ''} recorded ${ol.days30} days ≥30°C, ${ol.days33} ≥33°C, ${ol.days35} ≥35°C and ${ol.days40} ≥40°C; hottest day ${ol.max.toFixed(1)}°C.${obs.recentAvg ? ` ${obs.recentAvg.period} average: ${obs.recentAvg.days30} days ≥30°C, ${obs.recentAvg.days35} ≥35°C.` : ''}${warnObs ? ` Observed ${ol.year} days ≥35°C already exceed the ${meta.year} ${meta.scenarioCode} median projection (${fmtNum(proj35)}).` : ''} Reanalysis grid (~9–25 km), not a city-centre station; a single year is weather, not climate.`,
+    });
+  } else {
+    r.push({
+      name: 'Recent observed heat (reality check)', org: 'Open-Meteo Historical Weather API (ERA5 / best-match reanalysis)',
+      url: 'https://open-meteo.com/en/docs/historical-weather-api', status: 'warn',
+      detail: `Observed heat lookup unavailable at query time (${obs?.error || 'no data'}); the report is shown without a reality check.`,
+    });
+  }
   r.push({
     name: 'Aqueduct 4.0 water risk', org: 'World Resources Institute (via Esri Living Atlas)',
     url: 'https://www.wri.org/aqueduct', status: bundle.aqueduct?.ok ? 'ok' : 'warn',
@@ -984,8 +1185,19 @@ function buildReceipts(bundle, p, meta, migration) {
     url: 'https://sedac.ciesin.columbia.edu/data/set/climmig-groundswell-pop-mig-proj-1-8-ssps-rcps-2010-2050', status: migration?.covered ? 'ok' : 'warn',
     detail: migration?.covered
       ? `Groundswell internal climate-migration projections for ${migration.iso3}: ${migration.local?.found ? `local 1/8° cell (${migration.local.cellLat}, ${migration.local.cellLon}) = ${migration.local.label.toLowerCase()} (${signed(migration.local.net, 0)} people vs. no-climate world by ${migration.dataYear}); ` : ''}country total ${fmtNum(migration.country.migrants)} internal climate migrants by ${migration.dataYear} (${fmtNum(migration.country.sharePct, 1)}% of projected population; four-model range ${fmtNum(migration.country.min)}–${fmtNum(migration.country.max)}), under ${migration.scenario.mixLabel}. Internal migration only; horizon 2050.${migration.scenario.proxy ? ' The low-emissions slot uses the Climate-friendly scenario as a proxy because this region\'s release did not model the optimistic scenario.' : ''}`
-      : `No Groundswell cell for ${g.country || 'this country'}: the 112-country model does not cover it. Global context only; no local migration estimate is invented.`,
+      : `No Groundswell internal-migration estimate for ${g.country || 'this country'}: the 112-country model does not cover it. No local internal number is invented; cross-border corridor proxy below uses UN DESA diaspora shares.`,
   });
+  const cb = migration?.crossBorder;
+  if (cb?.available) {
+    const cbBits = [];
+    if (cb.inbound?.found) cbBits.push(`inbound corridor-weighted ceiling ${fmtNum(cb.inbound.migrants)} people by ${cb.inbound.dataYear}${cb.inbound.shareOfPopulationPct !== null ? ` (≈${fmtNum(cb.inbound.shareOfPopulationPct, 1)}% of 2024 population)` : ''}${cb.inbound.topOrigins?.length ? `, top origin corridors: ${cb.inbound.topOrigins.slice(0, 4).map((o) => o.name).join(', ')}` : ''}`);
+    if (cb.outbound?.found) cbBits.push(`outbound corridors from ${cb.outbound.internalTotal.migrants ? fmtNum(cb.outbound.internalTotal.migrants) + ' projected internal climate migrants' : 'this origin'}: ${cb.outbound.corridors.slice(0, 4).map((c) => `${c.name} (${fmtNum(c.corridorSharePct ?? c.sharePct, 1)}% share → ${fmtNum(c.potential)})`).join(', ') || '—'}`);
+    r.push({
+      name: 'Cross-border migration corridor proxy', org: 'UN DESA International Migrant Stock 2024 + World Bank Groundswell',
+      url: 'https://www.un.org/development/desa/pd/content/international-migrant-stock', status: 'ok',
+      detail: `${cbBits.join('; ')}. Method: project each Groundswell origin country's internal climate migrants along existing 2024 diaspora shares (UN DESA bilateral matrix). Shared corridor weights are stored in server/data/crossborder_manifest.json. This is an upper-bound corridor-weighted thought experiment, not a forecast or a border-crossing estimate; Groundswell only covers internal movement in 112 low/middle-income countries to 2050.`,
+    });
+  }
   r.push({
     name: 'IPCC AR6 sea-level projections', org: 'IPCC WGI / NASA Sea Level Change Portal',
     url: 'https://sealevel.nasa.gov/ipcc-ar6-sea-level-projection-tool', status: 'ok',

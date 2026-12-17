@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { Dices, Loader2, MapPin, Search, X } from 'lucide-react';
+import { Dices, Loader2, MapPin, Pause, Play, Search, X } from 'lucide-react';
 import type { Meta, PlaceResult, ScenarioKey } from '../types';
 
 const SHORT: Record<ScenarioKey, string> = {
@@ -15,7 +15,9 @@ interface Props {
   scenario: ScenarioKey;
   poolSize?: number;
   spinning: boolean;
+  playing: boolean;
   onSpin: () => void;
+  onTogglePlay: () => void;
   onYearChange: (y: number) => void;
   onScenarioChange: (s: ScenarioKey) => void;
   onSelectPlace: (p: { name: string; lat: number; lon: number; country?: string }) => void;
@@ -28,7 +30,7 @@ function fmtPop(n: number): string {
   return String(n);
 }
 
-export function ControlDeck({ meta, year, scenario, poolSize, spinning, onSpin, onYearChange, onScenarioChange, onSelectPlace }: Props) {
+export function ControlDeck({ meta, year, scenario, poolSize, spinning, playing, onSpin, onTogglePlay, onYearChange, onScenarioChange, onSelectPlace }: Props) {
   const [query, setQuery] = useState('');
   const [results, setResults] = useState<PlaceResult[] | null>(null);
   const [searching, setSearching] = useState(false);
@@ -210,6 +212,14 @@ export function ControlDeck({ meta, year, scenario, poolSize, spinning, onSpin, 
             <span>2100</span>
           </div>
         </div>
+        <button
+          className={`year-play-btn ${playing ? 'playing' : ''}`}
+          onClick={onTogglePlay}
+          aria-label={playing ? 'Pause timeline movie' : 'Play timeline movie'}
+          title={playing ? 'Pause timeline movie' : 'Play timeline movie on the map'}
+        >
+          {playing ? <Pause size={14} fill="currentColor" /> : <Play size={14} fill="currentColor" />}
+        </button>
       </div>
 
       <div className="scenario-control" role="group" aria-label="Emissions pathway">

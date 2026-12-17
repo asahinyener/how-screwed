@@ -8,6 +8,7 @@ import { fetchRiver } from './river.js';
 import { synthesizeReport, slrAt } from './synthesize.js';
 import { migrationStepDetail } from './migration.js';
 import { extremeStepDetail } from './extreme.js';
+import { fetchObservedHeat, observedStepDetail } from './observed.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const CACHE_DIR = path.join(__dirname, 'cache');
@@ -18,6 +19,7 @@ const TTL_MS = 30 * 24 * 3600 * 1000;
 export const STEP_DEFS = [
   { id: 'locate', title: 'Pinpoint the place' },
   { id: 'climate', title: 'Pull local CMIP6 projections' },
+  { id: 'observed', title: 'Reality-check recent observed heat' },
   { id: 'water', title: 'Check the water basin' },
   { id: 'river', title: 'Read the river record' },
   { id: 'migration', title: 'Check climate migration (Groundswell)' },
@@ -70,6 +72,14 @@ function writeCache(lat, lon, bundle) {
   if (memory.size > 500) memory.delete(memory.keys().next().value);
 }
 
+function climateStepDetail(climate) {
+  const meta = climate.meta;
+  const fb = meta?.fallbackToLand
+    ? ` · nearest land cell sampled (${meta.fallbackDeg} km; the nearest 0.5° cell was water, common for coastal cities)`
+    : '';
+  return `Sampled 13 indicators × 4 emissions futures × 4 time windows (median + 10th/90th percentile where available) from the 0.25° CMIP6 multi-model grid — cell ${meta.row}:${meta.col} on the 0.5° lattice (${meta.sampledLat}°, ${meta.sampledLon}°)${fb}.`;
+}
+
 function sleep(ms) {
   return new Promise((r) => setTimeout(r, ms));
 }
@@ -92,7 +102,23 @@ export async function getBundle({ lat, lon, name, year, scenario, onEvent = () =
     const partial = cached.aqueduct?.ok === false || cached.river?.ok === false;
     if (!partial || Date.now() - cached._cachedAt < 60 * 60 * 1000) {
       if (name) cached.geo.name = String(name).trim();
+      let dirty = false;
+      // Bundles cached before hd30 or before nearest-land coastal sampling existed: refresh climate.
+      if (!cached.climate?.hd30 || cached.climate?.meta?.sampleVersion !== 2) {
+        cached.climate = extractLocation(la, lo);
+        dirty = true;
+      }
+      // Bundles cached before the observed-heat reality check existed: fetch and attach once.
+      if (cached.observed === undefined) {
+        cached.observed = await fetchObservedHeat(la, lo);
+        dirty = true;
+      }
       let wf = (cached.workflow || []).filter((s) => s.id !== 'verdict');
+      // Keep climate detail aligned with the 13-indicator sample and nearest-land note.
+      const newClimateDetail = climateStepDetail(cached.climate);
+      const oldClimateDetail = wf.find((s) => s.id === 'climate')?.detail;
+      if (oldClimateDetail && oldClimateDetail !== newClimateDetail) dirty = true;
+      wf = wf.map((s) => s.id === 'climate' ? { ...s, detail: newClimateDetail } : s);
       // Bundles cached before the migration feature existed: replay/inject the new step.
       if (!wf.some((s) => s.id === 'migration')) {
         const md = migrationStepDetail(cached, Number(year) || 2060, scenario || 'ssp370');
@@ -101,12 +127,29 @@ export async function getBundle({ lat, lon, name, year, scenario, onEvent = () =
         if (coastIdx >= 0) wf = [...wf.slice(0, coastIdx), migStep, ...wf.slice(coastIdx)];
         else wf = [...wf, migStep];
         cached.workflow = wf;
+        dirty = true;
+      }
+      if (!wf.some((s) => s.id === 'observed')) {
+        const od = observedStepDetail(cached.observed);
+        const obsStep = { id: 'observed', title: titleOf('observed'), status: od.status, detail: od.detail, ms: 1, cached: true };
+        const climateIdx = wf.findIndex((s) => s.id === 'climate');
+        if (climateIdx >= 0) wf = [...wf.slice(0, climateIdx + 1), obsStep, ...wf.slice(climateIdx + 1)];
+        else wf = [obsStep, ...wf];
+        cached.workflow = wf;
+        dirty = true;
       }
       if (!wf.some((s) => s.id === 'extreme')) {
         const ed = extremeStepDetail(cached, Number(year) || 2060, scenario || 'ssp370');
         const extStep = { id: 'extreme', title: titleOf('extreme'), status: ed.status, detail: ed.detail, ms: 1, cached: true };
-        wf = [...wf, extStep];
+        const coastIdx = wf.findIndex((s) => s.id === 'coast');
+        const insertAt = coastIdx >= 0 ? coastIdx + 1 : wf.length;
+        wf = [...wf.slice(0, insertAt), extStep, ...wf.slice(insertAt)];
         cached.workflow = wf;
+        dirty = true;
+      }
+      if (dirty) {
+        cached.workflow = wf;
+        writeCache(la, lo, cached);
       }
       for (const s of wf) {
         onEvent({ type: 'step', id: s.id, title: titleOf(s.id), status: 'running', detail: '', cached: true });
@@ -158,10 +201,14 @@ export async function getBundle({ lat, lon, name, year, scenario, onEvent = () =
   let climate;
   await step('climate', async () => {
     climate = extractLocation(la, lo);
-    const meta = climate.meta;
-    return {
-      detail: `Sampled 12 indicators × 4 emissions futures × 4 time windows (median + 10th/90th percentile where available) from the 0.25° CMIP6 multi-model grid — cell ${meta.row}:${meta.col} on the 0.5° lattice.`,
-    };
+    return { detail: climateStepDetail(climate) };
+  });
+
+  // 2b. Recent observed heat (reality check)
+  let observed;
+  await step('observed', async () => {
+    observed = await fetchObservedHeat(la, lo);
+    return observedStepDetail(observed);
   });
 
   // 3. WRI Aqueduct
@@ -224,6 +271,7 @@ export async function getBundle({ lat, lon, name, year, scenario, onEvent = () =
     createdAt: new Date().toISOString(),
     geo,
     climate,
+    observed,
     aqueduct,
     river,
     workflow,
@@ -246,7 +294,7 @@ export async function researchAndSynthesize({ lat, lon, name, year, scenario, on
   // persist latest workflow with verdict
   const wf = [
     ...(bundle.workflow || []).filter((s) => s.id !== 'verdict'),
-    { id: 'verdict', title, status: 'done', detail: `Built ${Math.round(report.score.value)}/100 from ${report.score.breakdown.length} weighted pillars; added Extreme Weather Index ${Math.round(report.extreme.index)}/100, Groundswell migration read-out and ${report.thresholds.events.length} threshold crossings; attached ${report.receipts.length} receipts.`, ms: Date.now() - t0 },
+    { id: 'verdict', title, status: 'done', detail: `Built ${Math.round(report.score.value)}/100 from ${report.score.breakdown.length} weighted pillars; added Extreme Weather Index ${Math.round(report.extreme.index)}/100, Groundswell migration read-out + cross-border corridor proxy, ${report.thresholds.events.length} threshold crossings and a recent-observed-heat reality check; attached ${report.receipts.length} receipts.`, ms: Date.now() - t0 },
   ];
   report.workflow = wf.map(({ id, title, status, detail, ms, cached }) => ({ id, title, status, detail, ms, cached: Boolean(cached) }));
   onEvent({ type: 'step', id: 'verdict', title, status: 'done', detail: report.workflow[report.workflow.length - 1].detail, ms: Date.now() - t0 });

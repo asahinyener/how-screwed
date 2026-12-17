@@ -4,7 +4,7 @@ import workerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?url';
 import 'maplibre-gl/dist/maplibre-gl.css';
 
 setWorkerUrl(workerUrl);
-import { Crosshair, Globe2, Layers, Minus, Plus } from 'lucide-react';
+import { Crosshair, Globe2, Layers, Minus, Pause, Play, Plus } from 'lucide-react';
 import type { MapMode, Report, ScenarioKey, VisitedPin } from '../types';
 import { scoreRounded, tierColor } from '../lib/format';
 
@@ -20,7 +20,7 @@ const MODE_COPY: Record<MapMode, { tab: string; title: string; sub: string; lege
     tab: 'Screwed index',
     title: 'Land climate stress',
     sub: 'heat + drying + rain-flood, on land',
-    legend: ['Mostly fine', 'In trouble', 'Existential'],
+    legend: ['Lower hazard', 'In trouble', 'Existential'],
   },
   heat: {
     tab: 'Heat',
@@ -40,6 +40,12 @@ const MODE_COPY: Record<MapMode, { tab: string; title: string; sub: string; lege
     sub: 'heaviest 5-day & 1-day rain · amplification',
     legend: ['Low', 'High', 'Extreme'],
   },
+  extreme: {
+    tab: 'Extreme',
+    title: 'Extreme weather index',
+    sub: 'heat · wildfire weather · extreme rain · cyclones · AMOC watch',
+    legend: ['Low', 'High', 'Extreme'],
+  },
   migration: {
     tab: 'Migration',
     title: 'Climate migration',
@@ -53,9 +59,11 @@ const LEGEND_GRADIENTS: Record<MapMode, string> = {
   heat: 'linear-gradient(90deg, rgba(255,228,110,0.1) 0%, rgba(255,214,80,1) 22%, rgba(255,166,56,1) 42%, rgba(255,94,46,1) 62%, rgba(255,44,86,1) 82%, rgba(255,228,240,1) 100%)',
   dry: 'linear-gradient(90deg, rgba(240,210,130,0.1) 0%, rgba(238,190,96,1) 22%, rgba(224,152,72,1) 42%, rgba(198,98,52,1) 62%, rgba(150,56,56,1) 82%, rgba(120,30,96,1) 100%)',
   wet: 'linear-gradient(90deg, rgba(88,220,225,0.1) 0%, rgba(66,200,236,1) 22%, rgba(52,156,250,1) 42%, rgba(52,108,255,1) 62%, rgba(102,84,255,1) 82%, rgba(204,128,255,1) 100%)',
+  extreme: 'linear-gradient(90deg, rgba(96,224,196,0.15) 0%, rgba(255,228,84,1) 20%, rgba(255,164,54,1) 34%, rgba(255,86,58,1) 48%, rgba(255,46,118,1) 62%, rgba(214,74,246,1) 78%, rgba(255,238,255,1) 92%)',
   migration: 'linear-gradient(90deg, #3e6eff 0%, #459cff 20%, #4ec6fa 38%, rgba(11,17,20,0.85) 50%, #ff7068 62%, #ff4c78 80%, #ff40aa 100%)',
 };
 
+const SCENARIO_CODES: Record<ScenarioKey, string> = { ssp126: 'SSP1-2.6', ssp245: 'SSP2-4.5', ssp370: 'SSP3-7.0', ssp585: 'SSP5-8.5' };
 const STYLE_URL = 'https://tiles.openfreemap.org/styles/dark';
 const MAP_ATTRIBUTION = '&copy; <a href="https://openfreemap.org/" target="_blank" rel="noreferrer">OpenFreeMap</a> &copy; <a href="https://openmaptiles.org/" target="_blank" rel="noreferrer">OpenMapTiles</a> &copy; OpenStreetMap contributors';
 
@@ -148,6 +156,9 @@ interface Props {
   visited: VisitedPin[];
   focus: { lat: number; lon: number; nonce: number } | null;
   picking: boolean;
+  playing: boolean;
+  onTogglePlay: () => void;
+  onYearChange: (y: number) => void;
   onModeChange: (m: MapMode) => void;
   onPick: (lat: number, lon: number) => void;
   onVisitedClick: (pin: VisitedPin) => void;
@@ -199,7 +210,7 @@ function makeVisitedPin(pin: VisitedPin, onClick: () => void): HTMLElement {
   return el;
 }
 
-export function MapCanvas({ scenario, year, mode, metaLabel, report, visited, focus, picking, onModeChange, onPick, onVisitedClick }: Props) {
+export function MapCanvas({ scenario, year, mode, metaLabel, report, visited, focus, picking, playing, onTogglePlay, onYearChange, onModeChange, onPick, onVisitedClick }: Props) {
   const containerRef = useRef<HTMLDivElement>(null);
   const mapRef = useRef<MlMap | null>(null);
   const [ready, setReady] = useState(false);
@@ -336,8 +347,11 @@ export function MapCanvas({ scenario, year, mode, metaLabel, report, visited, fo
   }, [focus]);
 
   const copy = MODE_COPY[mode];
-  const modes: MapMode[] = ['land', 'heat', 'dry', 'wet', 'migration'];
-  const layerYear = mode === 'migration' ? Math.max(2030, Math.min(2050, year)) : year;
+  const modes: MapMode[] = ['land', 'heat', 'dry', 'wet', 'extreme', 'migration'];
+  const layerYear = mode === 'migration' ? Math.max(2030, Math.min(2050, year)) : Math.max(2025, Math.min(2100, year));
+  const playerMin = mode === 'migration' ? 2030 : 2025;
+  const playerMax = mode === 'migration' ? 2050 : 2100;
+  const playerPct = ((layerYear - playerMin) / (playerMax - playerMin)) * 100;
   const zoomBy = (delta: number) => {
     const map = mapRef.current;
     if (!map) return;
@@ -384,7 +398,7 @@ export function MapCanvas({ scenario, year, mode, metaLabel, report, visited, fo
       </div>
 
       <div className="map-overlay map-legend">
-        <div className="legend-title">{mode === 'migration' ? 'Climate migration · net change' : `${copy.title} · 0–100`}</div>
+        <div className="legend-title">{mode === 'migration' ? 'Climate migration · net change' : mode === 'extreme' ? 'Extreme weather index · 0–100' : `${copy.title} · 0–100`}</div>
         <div className="legend-bar" style={{ background: LEGEND_GRADIENTS[mode] }} />
         {mode === 'migration' ? (
           <>
@@ -393,7 +407,16 @@ export function MapCanvas({ scenario, year, mode, metaLabel, report, visited, fo
               <span>Low signal</span>
               <span>Arriving →</span>
             </div>
-            <div className="legend-note">Groundswell 1/8° data binned to 0.5°: blue = projected population loss, pink = gain vs. a no-climate world. Horizon 2050; 112 countries covered.</div>
+            <div className="legend-note">Groundswell 1/8° data binned to 0.5°: blue = projected population loss, pink = gain vs. a no-climate world. Horizon 2050; 112 countries covered. Cross-border corridor pressure is in the place report.</div>
+          </>
+        ) : mode === 'extreme' ? (
+          <>
+            <div className="legend-labels">
+              <span>0 · Low</span>
+              <span>50 · High</span>
+              <span>100 · Extreme</span>
+            </div>
+            <div className="legend-note">65% weighted blend + 35% worst component: heat, wildfire-weather proxy, extreme rain, CHAZ tropical cyclones and regional AMOC watch (Europe &amp; US Northeast coast, approximate on the map). Screening only — place reports add detail.</div>
           </>
         ) : (
           <>
@@ -405,6 +428,41 @@ export function MapCanvas({ scenario, year, mode, metaLabel, report, visited, fo
             <div className="legend-note">Global raster is model-median land stress; place reports add water stress &amp; coastal exposure.</div>
           </>
         )}
+      </div>
+
+      <div className="map-player" role="group" aria-label="Timeline movie player">
+        <button
+          className={`player-play ${playing ? 'playing' : ''}`}
+          onClick={onTogglePlay}
+          aria-label={playing ? 'Pause timeline movie' : 'Play timeline movie'}
+          title={playing ? 'Pause timeline movie' : `Play ${copy.tab} from ${playerMin} to ${playerMax}`}
+        >
+          {playing ? <Pause size={16} fill="currentColor" /> : <Play size={16} fill="currentColor" />}
+        </button>
+        <div className="player-body">
+          <div className="player-head">
+            <span className="player-kicker">{playing ? 'PLAYING TIMELINE MOVIE' : 'TIMELINE MOVIE'} · {copy.tab.toUpperCase()}</span>
+            <span className="player-year">{layerYear}</span>
+            <span className="player-sc">{SCENARIO_CODES[scenario]} · {mode === 'migration' ? 'Groundswell horizon' : 'selected pathway'}</span>
+          </div>
+          <div className="player-slider-wrap" style={{ ['--ppct' as string]: `${playerPct}%` }}>
+            <input
+              type="range"
+              className="player-slider"
+              min={playerMin}
+              max={playerMax}
+              step={1}
+              value={layerYear}
+              onChange={(e) => onYearChange(Number(e.target.value))}
+              aria-label="Timeline year"
+            />
+          </div>
+          <div className="player-ticks">
+            <span>{playerMin}</span>
+            <span>{playing ? 'danger spots spreading…' : mode === 'migration' ? '2030 → 2050 · Groundswell data ends 2050' : 'press play · watch the index shift and danger spots spread'}</span>
+            <span>{playerMax}</span>
+          </div>
+        </div>
       </div>
 
       {!mapFailed && (

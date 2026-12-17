@@ -60,7 +60,7 @@ def load_var_pct(var, ds, pct, period):
 # Storage
 fout = open(os.path.join(OUT, "cckp_0p5.bin"), "wb")
 manifest = {
-    "grid": {"nlat": 360, "nlon": 720, "lat_min": -89.75, "lon_min": -179.875, "res": 0.5},
+    "grid": {"nlat": 360, "nlon": 720, "lat_min": -89.75, "lon_min": -179.75, "res": 0.5},
     "scenarios": SCENARIOS,
     "periods": PERIODS,
     "baseline": BASE_PERIOD,

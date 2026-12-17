@@ -1,5 +1,5 @@
-import { Info, Minus, TrendingDown, TrendingUp, Users } from 'lucide-react';
-import type { MigrationData, ScenarioKey } from '../types';
+import { Earth, Info, Minus, TrendingDown, TrendingUp, Users } from 'lucide-react';
+import type { CrossBorderData, MigrationData, ScenarioKey } from '../types';
 import { levelColor, scoreRounded } from '../lib/format';
 
 const DIR_COLOR: Record<string, string> = { in: '#ff6f8e', out: '#5b9cff', low: '#9aa69f' };
@@ -27,6 +27,128 @@ function fmtRel(n: number | null | undefined): string {
   return `${n > 0 ? '+' : n < 0 ? '−' : ''}${Math.abs(n) < 1 ? Math.abs(n).toFixed(2) : Math.abs(n).toFixed(1)}%`;
 }
 
+function CrossBorderPanel({ cb, countryName, onOpenMethod }: { cb: CrossBorderData | null | undefined; countryName: string; onOpenMethod: () => void }) {
+  if (!cb || !cb.available) {
+    return (
+      <div className="cb-wrap">
+        <div className="mig-panel-label">CROSS-BORDER CORRIDORS · UN DESA 2024 × GROUNDSWELL</div>
+        <p className="cb-empty">{cb?.reason || 'No UN DESA 2024 bilateral corridor data for this country.'}</p>
+      </div>
+    );
+  }
+  const inbound = cb.inbound?.found ? cb.inbound : null;
+  const outbound = cb.outbound?.found ? cb.outbound : null;
+  if (!inbound && !outbound) {
+    return (
+      <div className="cb-wrap">
+        <div className="mig-panel-label">CROSS-BORDER CORRIDORS · UN DESA 2024 × GROUNDSWELL</div>
+        <p className="cb-empty">{cb.reason || `No bilateral corridor flows recorded for ${countryName}.`}</p>
+      </div>
+    );
+  }
+  const maxOrigin = inbound ? Math.max(1, ...inbound.topOrigins.map((o) => o.potential)) : 1;
+  const maxCorr = outbound ? Math.max(1, ...outbound.corridors.map((c) => c.potential)) : 1;
+
+  return (
+    <div className="cb-wrap">
+      <div className="cb-head">
+        <div>
+          <div className="mig-panel-label">CROSS-BORDER CORRIDORS · UN DESA 2024 × GROUNDSWELL</div>
+          <h4 className="cb-title">Who would cross a border — and along which existing corridor?</h4>
+        </div>
+        <span className="cb-ceiling-tag">Upper-bound ceiling · not a forecast</span>
+      </div>
+      <p className="cb-intro">
+        Groundswell stops at internal movement. To make cross-border pressure visible without inventing a forecast, we take each Groundswell origin country&apos;s projected internal climate migrants and route them along <b>existing 2024 diaspora shares</b> from UN DESA&apos;s bilateral migrant-stock matrix. Country-level view — not city-specific.
+      </p>
+
+      <div className={`cb-grid ${inbound && outbound ? 'two' : 'one'}`}>
+        {inbound && (
+          <div className="cb-panel inbound">
+            <div className="cb-panel-label">INBOUND · CORRIDOR-WEIGHTED CEILING</div>
+            <div className="cb-big">
+              {fmtCompact(inbound.migrants)}
+              <small>people by {inbound.dataYear}{inbound.clampedToHorizon ? ' (Groundswell horizon)' : ''}</small>
+            </div>
+            <div className="cb-sub">
+              {inbound.shareOfPopulationPct !== null && (
+                <><b>≈{inbound.shareOfPopulationPct.toFixed(1)}%</b> of the 2024 population</>
+              )}
+              {inbound.per1000Residents !== null && <> · {inbound.per1000Residents.toFixed(0)} per 1,000 residents</>}
+            </div>
+            {inbound.stock2024 !== null && (
+              <div className="cb-context">
+                For scale: {countryName} already hosts {fmtCompact(inbound.stock2024)} international migrants{inbound.stockPctPopulation !== null ? ` (${inbound.stockPctPopulation.toFixed(1)}% of population)` : ''} (UN DESA, 2024).
+              </div>
+            )}
+            <div className="cb-years">
+              {inbound.byYear.map((y) => (
+                <span key={y.year}><b>{fmtCompact(y.migrants)}</b> by {y.year}</span>
+              ))}
+            </div>
+            {inbound.topOrigins.length > 0 && (
+              <div className="cb-list">
+                <div className="cb-list-title">TOP ORIGIN CORRIDORS · POTENTIAL BY {inbound.dataYear}</div>
+                {inbound.topOrigins.map((o) => (
+                  <div className="cb-row" key={o.code}>
+                    <div className="cb-row-head">
+                      <b>{o.name}</b>
+                      <span>{fmtCompact(o.potential)}</span>
+                    </div>
+                    <div className="cb-row-track"><i style={{ width: `${Math.max(2, (o.potential / maxOrigin) * 100)}%` }} /></div>
+                    <div className="cb-row-sub">{o.corridorSharePct.toFixed(1)}% of that origin&apos;s emigrants already live here · {fmtCompact(o.stock2024)} stock in 2024</div>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+        )}
+
+        {outbound && (
+          <div className="cb-panel outbound">
+            <div className="cb-panel-label">OUTBOUND · EXISTING DIASPORA CORRIDORS</div>
+            <div className="cb-big">
+              {fmtCompact(outbound.internalTotal?.migrants)}
+              <small>internal climate migrants by {outbound.dataYear} (Groundswell)</small>
+            </div>
+            <div className="cb-sub">
+              If projected internal migrants moved abroad along existing diaspora ties, the main corridors point to:
+            </div>
+            {outbound.corridors.length > 0 ? (
+              <div className="cb-list">
+                <div className="cb-list-title">WHERE EXISTING DIASPORA CORRIDORS LEAD · CEILING BY {outbound.dataYear}</div>
+                {outbound.corridors.map((c) => (
+                  <div className="cb-row" key={c.code}>
+                    <div className="cb-row-head">
+                      <b>{c.name}</b>
+                      <span>{fmtCompact(c.potential)}</span>
+                    </div>
+                    <div className="cb-row-track"><i style={{ width: `${Math.max(2, (c.potential / maxCorr) * 100)}%` }} /></div>
+                    <div className="cb-row-sub">{c.sharePct.toFixed(1)}% of {cb.countryName || countryName}&apos;s emigrants live in {c.name} · {fmtCompact(c.stock2024)} in 2024</div>
+                  </div>
+                ))}
+              </div>
+            ) : (
+              <p className="cb-empty">No major mapped diaspora corridors in the 2024 matrix.</p>
+            )}
+          </div>
+        )}
+      </div>
+
+      {!outbound && (
+        <div className="cb-context cb-no-outbound">
+          Note: {countryName} is not one of Groundswell&apos;s 112 origin countries, so no outbound corridor ceiling is computed for its own residents. The inbound figure covers only modelled origins with existing diaspora ties here; it is not a full migration forecast.
+        </div>
+      )}
+
+      <div className="cb-method">
+        <b>How honest is this number?</b> It is a deliberately generous ceiling, not a prediction of border crossings. Most climate displacement is internal; this proxy assumes every projected internal climate migrant could move abroad and that diaspora shares stay frozen at 2024 levels. It ignores future corridor formation, policy, cost, return migration and transit. The value is in showing <i>where existing ties concentrate pressure</i> — including in rich countries that Groundswell&apos;s internal-only model leaves unrated.
+        <button className="text-link inline" onClick={onOpenMethod}>Method &amp; limits</button>
+      </div>
+    </div>
+  );
+}
+
 interface Props {
   migration: MigrationData;
   scenario: ScenarioKey;
@@ -40,7 +162,7 @@ export function MigrationView({ migration, scenario, onScenarioChange, onOpenMet
     const g = m.global || { upTo: 216000000, lowEnd: 44000000, countriesModelled: 112 };
     return (
       <section className="block migration-section" aria-label="Climate migration">
-        <div className="eyebrow">CLIMATE MIGRATION · GROUNDSWELL (WORLD BANK)</div>
+        <div className="eyebrow">CLIMATE MIGRATION · GROUNDSWELL (WORLD BANK) + UN DESA CORRIDORS</div>
         <h3 className="section-title">Who moves in — and who leaves?</h3>
         <div className="migration-card uncovered">
           <div className="mig-uncovered-head">
@@ -48,7 +170,7 @@ export function MigrationView({ migration, scenario, onScenarioChange, onOpenMet
               <Users size={20} strokeWidth={2.2} />
             </div>
             <div>
-              <div className="mig-panel-label">{m.iso3 ? `${m.iso3} · ` : ''}UNRATED — RICH-COUNTRY BLIND SPOT</div>
+              <div className="mig-panel-label">{m.iso3 ? `${m.iso3} · ` : ''}UNRATED FOR INTERNAL MIGRATION — RICH-COUNTRY BLIND SPOT</div>
               <h4>{m.countryName} is outside Groundswell&apos;s 112-country model. That is not a clean bill of health.</h4>
             </div>
           </div>
@@ -63,14 +185,26 @@ export function MigrationView({ migration, scenario, onScenarioChange, onOpenMet
               <span>low end with rapid, inclusive development — an 80% reduction inside those countries</span>
             </div>
             <div>
-              <b>{g.destinationSharePct ?? 64}%</b>
-              <span>of the world&apos;s 281M international migrants live in high-income countries (UN DESA, 2020)</span>
+              <b>{Math.round(g.destinationSharePct ?? 65.5)}%</b>
+              <span>of the world&apos;s {g.internationalMigrants ? (g.internationalMigrants / 1e6).toFixed(0) : 304}M international migrants live in high-income countries (UN DESA, {g.unDesaYear ?? 2024})</span>
             </div>
             <div>
               <b>0</b>
               <span>Groundswell scenarios count cross-border climate movement — rich countries are insulated in the data, not in reality</span>
             </div>
           </div>
+
+          <div className="mig-uncovered-cb">
+            <div className="mig-uncovered-cb-head">
+              <Earth size={16} />
+              <div>
+                <div className="mig-panel-label">SO WE MODELLED THE CROSS-BORDER PRESSURE WE CAN MEASURE</div>
+                <p>Inbound corridor-weighted ceiling for {m.countryName} from the countries Groundswell does model — using existing UN DESA diaspora ties.</p>
+              </div>
+            </div>
+            <CrossBorderPanel cb={m.crossBorder} countryName={m.countryName} onOpenMethod={onOpenMethod} />
+          </div>
+
           <div className="evidence-note">
             <Info size={13} />
             <span>{m.evidenceNote}</span>
@@ -90,10 +224,10 @@ export function MigrationView({ migration, scenario, onScenarioChange, onOpenMet
 
   return (
     <section className="block migration-section" aria-label="Climate migration">
-      <div className="eyebrow">CLIMATE MIGRATION · GROUNDSWELL (WORLD BANK)</div>
+      <div className="eyebrow">CLIMATE MIGRATION · GROUNDSWELL (WORLD BANK) + UN DESA CORRIDORS</div>
       <h3 className="section-title">Will people move in here — or leave?</h3>
       <p className="section-desc">
-        Groundswell projects where climate impacts make places more or less attractive than a no-climate world. Positive = a receiving area for climate-driven internal movement; negative = people leaving sooner or arriving less.
+        Groundswell projects where climate impacts make places more or less attractive than a no-climate world. Positive = a receiving area for climate-driven internal movement; negative = people leaving sooner or arriving less. A separate cross-border corridor proxy below uses UN DESA diaspora data to show where international pressure would concentrate.
       </p>
 
       <div className="migration-card">
@@ -195,6 +329,8 @@ export function MigrationView({ migration, scenario, onScenarioChange, onOpenMet
           </div>
           <p className="mechanism">{m.mechanism}</p>
         </div>
+
+        <CrossBorderPanel cb={m.crossBorder} countryName={m.countryName} onOpenMethod={onOpenMethod} />
 
         <div className="evidence-note">
           <Info size={13} />

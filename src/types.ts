@@ -1,5 +1,5 @@
 export type ScenarioKey = 'ssp126' | 'ssp245' | 'ssp370' | 'ssp585';
-export type MapMode = 'land' | 'heat' | 'dry' | 'wet' | 'migration';
+export type MapMode = 'land' | 'heat' | 'dry' | 'wet' | 'extreme' | 'migration';
 
 export interface Tier {
   key: string;
@@ -160,12 +160,69 @@ export interface MigrationData {
   headline: string;
   mechanism: string;
   evidenceNote: string;
-  global?: { upTo: number; lowEnd: number; countriesModelled: number; destinationSharePct?: number; internationalMigrants?: number; regions?: { name: string; upTo: number }[] };
+  global?: { upTo: number; lowEnd: number; countriesModelled: number; destinationSharePct?: number; internationalMigrants?: number; unDesaYear?: number; regions?: { name: string; upTo: number }[] };
+  crossBorder?: CrossBorderData | null;
+}
+
+export interface CrossBorderOrigin {
+  code: string;
+  name: string;
+  stock2024: number;
+  corridorSharePct: number;
+  potential: number;
+}
+export interface CrossBorderCorridor {
+  code: string;
+  name: string;
+  stock2024: number;
+  sharePct: number;
+  destStock2024?: number | null;
+  destPopulation2024?: number | null;
+  potential: number;
+}
+export interface CrossBorderData {
+  available: boolean;
+  iso3?: string | null;
+  countryName?: string | null;
+  scenario?: ScenarioKey;
+  mixLabel?: string;
+  dataYear?: number;
+  requestYear?: number;
+  clampedToHorizon?: boolean;
+  reason?: string;
+  inbound?: {
+    found: boolean;
+    countryName: string;
+    dataYear: number;
+    clampedToHorizon: boolean;
+    migrants: number;
+    byYear: { year: number; migrants: number }[];
+    shareOfPopulationPct: number | null;
+    per1000Residents: number | null;
+    population2024: number | null;
+    stock2024: number | null;
+    stockPctPopulation: number | null;
+    topOrigins: CrossBorderOrigin[];
+    p2050: number;
+  } | null;
+  outbound?: {
+    found: boolean;
+    countryName: string;
+    dataYear: number;
+    clampedToHorizon: boolean;
+    internalTotal: { migrants: number; min: number; max: number; population: number; sharePct: number } | null;
+    corridors: CrossBorderCorridor[];
+  } | null;
+  world?: { stock2024: number; population2024: number; highIncomeStock2024: number; highIncomeSharePct: number };
+  source?: string;
+  method?: string;
+  caveats?: string[];
 }
 
 export interface ThresholdEvent {
-  id: string; pillar: string; year: number; already: boolean; title: string; metric: string;
+  id: string; group?: string; pillar: string; year: number; already: boolean; title: string; metric: string;
   threshold: number; value: number; unit: string; decimals: number; thresholdText: string; because: string;
+  tailPct?: string; tailYear?: number | null; tailValue?: number | null; tailLabel?: string | null; tailOnly?: boolean;
 }
 export interface ThresholdsData {
   scenario: ScenarioKey; scenarioCode: string; scenarioName: string; year: number; events: ThresholdEvent[];
@@ -180,6 +237,34 @@ export interface ExtremeData {
   components: ExtremeComponent[];
   events: { key: string; label: string; score: number; level: string }[];
   scenario: ScenarioKey; source: string; note: string; evidenceNote: string;
+}
+export interface ObservedYear {
+  year: number; days: number; lastDate: string; ytd: boolean; max: number;
+  days30: number; days33: number; days35: number; days40: number;
+}
+export interface ObservedRow {
+  key: string; label: string; observed: number | null; projectedMedian: number | null; projectedHotTail: number | null; observedOnly?: boolean;
+}
+export interface ObservedData {
+  ok: boolean;
+  source?: string;
+  url?: string;
+  fetchedAt?: string;
+  gridNote?: string;
+  error?: string;
+  note?: string;
+  years?: ObservedYear[];
+  latest?: ObservedYear;
+  compareYear?: number | null;
+  compareYtd?: boolean;
+  compareLastDate?: string | null;
+  recentAvg?: { years: number; period: string; days30: number; days33: number; days35: number; days40: number } | null;
+  rows?: ObservedRow[];
+  exceedsKeys?: string[];
+  alert?: string | null;
+  alertLevel?: 'warn' | 'ok';
+  projected?: { year: number; scenarioCode: string; hd30: number | null; hd30P90: number | null; hd35: number | null; hd35P90: number | null; hd40: number | null; hd40P90: number | null };
+  why?: string[];
 }
 export interface Report {
   meta: {
@@ -250,6 +335,7 @@ export interface Report {
   timeline: TimelineData;
   scenarios: ScenarioComparison[];
   gap: Report['summary']['gap'];
+  observed: ObservedData;
   migration: MigrationData;
   extreme: ExtremeData;
   thresholds: ThresholdsData;
