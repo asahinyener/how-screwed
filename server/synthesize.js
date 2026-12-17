@@ -100,9 +100,21 @@ export function aqueductStressAt(aqueduct, scenario, year) {
   };
 }
 
-/** Compute every hazard pillar and raw metric for one (scenario, year). */
+const pillarsCache = new WeakMap();
+/** Compute every hazard pillar and raw metric for one (scenario, year), memoized per research bundle. */
 export function computePillars(bundle, scenario, year, { withUncertainty = false } = {}) {
-  const y = Number(year);
+  const yy = Number(year);
+  let byBundle = pillarsCache.get(bundle);
+  if (!byBundle) { byBundle = new Map(); pillarsCache.set(bundle, byBundle); }
+  const key = `${scenario}|${yy}|${withUncertainty ? 1 : 0}`;
+  if (byBundle.has(key)) return byBundle.get(key);
+  const res = computePillarsRaw(bundle, scenario, yy, withUncertainty);
+  if (byBundle.size > 1200) byBundle.delete(byBundle.keys().next().value);
+  byBundle.set(key, res);
+  return res;
+}
+
+function computePillarsRaw(bundle, scenario, y, withUncertainty) {
   const med = (v) => climateValue(bundle, v, 'median', scenario, y);
   const base = (v) => climateBase(bundle, v, 'median');
   const pct = (v, p) => climateValue(bundle, v, p, scenario, y);

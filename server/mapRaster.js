@@ -3,6 +3,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { PNG } from 'pngjs';
 import { readGrid, periodBlend, GRID, SCENARIOS } from './grid.js';
+import { crossBorderMapData } from './crossborder.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const LAND = fs.readFileSync(path.join(__dirname, 'data', 'land_0p5.bin')); // 360*720, row 0 = south
@@ -15,6 +16,11 @@ const MIG_META = JSON.parse(fs.readFileSync(path.join(__dirname, 'data', 'ground
 const MIG_FD = fs.openSync(path.join(__dirname, 'data', 'groundswell_0p5.bin'), 'r');
 const EXTREME_META = JSON.parse(fs.readFileSync(path.join(__dirname, 'data', 'extreme_manifest.json'), 'utf8'));
 const EXTREME_FD = fs.openSync(path.join(__dirname, 'data', 'extreme_0p5.bin'), 'r');
+const COUNTRY_META = JSON.parse(fs.readFileSync(path.join(__dirname, 'data', 'country_grid_0p5.json'), 'utf8'));
+const COUNTRY_FD = fs.openSync(path.join(__dirname, 'data', 'country_grid_0p5.bin'), 'r');
+const COUNTRY_BUF = Buffer.allocUnsafe(360 * 720 * 2);
+fs.readSync(COUNTRY_FD, COUNTRY_BUF, 0, COUNTRY_BUF.length, 0);
+const inboundGridCache = new Map();
 
 const RAMPS = {
   land: [
@@ -64,6 +70,17 @@ const RAMPS = {
     [62, [255, 46, 118, 0.84]],
     [78, [214, 74, 246, 0.90]],
     [92, [255, 238, 255, 0.95]],
+  ],
+  // Inbound corridor-weighted ceiling as % of 2024 population (high-income destinations only; others transparent).
+  inbound: [
+    [0, [255, 190, 210, 0]],
+    [0.25, [255, 190, 210, 0.14]],
+    [0.75, [255, 160, 185, 0.36]],
+    [1.5, [255, 120, 150, 0.56]],
+    [3, [255, 84, 120, 0.72]],
+    [6, [255, 52, 115, 0.84]],
+    [12, [235, 45, 165, 0.90]],
+    [20, [205, 60, 255, 0.95]],
   ],
 };
 // Diverging migration ramp: negative = out-migration (blue), 0 = transparent, positive = in-migration (pink/coral)
@@ -167,9 +184,35 @@ function extremeGrid(scenario, year) {
   for (let i = 0; i < out.length; i++) out[i] = a[i] + (b[i] - a[i]) * t;
   return out;
 }
+function inboundShareGrid(scenario, year) {
+  const key = `${scenario}|${year}`;
+  if (inboundGridCache.has(key)) return inboundGridCache.get(key);
+  const data = crossBorderMapData({ scenario, year });
+  const shareByCode = new Map();
+  for (const d of data.destinations) {
+    if (d.highIncome && d.sharePct !== null && d.sharePct !== undefined) shareByCode.set(d.code, d.sharePct);
+  }
+  const g = new Float32Array(360 * 720);
+  g.fill(NaN);
+  for (let i = 0; i < g.length; i++) {
+    const idx = COUNTRY_BUF.readUInt16LE(i * 2);
+    if (!idx) continue;
+    const code = COUNTRY_META.codes[idx - 1];
+    if (!code) continue;
+    const v = shareByCode.get(code);
+    if (v !== undefined) g[i] = v;
+  }
+  if (inboundGridCache.size > 40) inboundGridCache.delete(inboundGridCache.keys().next().value);
+  inboundGridCache.set(key, g);
+  return g;
+}
 function rasterGrid(md, sc, y) {
   if (md === 'extreme') {
     const g = extremeGrid(sc, y);
+    return { gridA: g, gridB: g, t: 0 };
+  }
+  if (md === 'inbound') {
+    const g = inboundShareGrid(sc, y);
     return { gridA: g, gridB: g, t: 0 };
   }
   const { t, keyA, keyB } = periodBlend(y);
@@ -186,7 +229,7 @@ export function renderMapPng({ scenario, year, mode }) {
   const sc = SCENARIOS.includes(scenario) ? scenario : 'ssp370';
   const md = mode === 'migration' ? 'migration' : RAMPS[mode] ? mode : 'land';
   const yRaw = Math.max(2025, Math.min(2100, Math.round(Number(year) || 2050)));
-  const y = md === 'migration' ? Math.max(2030, Math.min(2050, yRaw)) : yRaw;
+  const y = md === 'migration' || md === 'inbound' ? Math.max(2030, Math.min(2050, yRaw)) : yRaw;
   const key = `${sc}|${y}|${md}`;
   if (cache.has(key)) return cache.get(key);
 
@@ -259,7 +302,7 @@ export function renderMapFlatPng({ scenario, year, mode }) {
   const sc = SCENARIOS.includes(scenario) ? scenario : 'ssp370';
   const md = mode === 'migration' ? 'migration' : RAMPS[mode] ? mode : 'land';
   const yRaw = Math.max(2025, Math.min(2100, Math.round(Number(year) || 2050)));
-  const y = md === 'migration' ? Math.max(2030, Math.min(2050, yRaw)) : yRaw;
+  const y = md === 'migration' || md === 'inbound' ? Math.max(2030, Math.min(2050, yRaw)) : yRaw;
   const key = `${sc}|${y}|${md}`;
   if (flatCache.has(key)) return flatCache.get(key);
   const FW = 720;

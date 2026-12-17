@@ -96,6 +96,8 @@ export default function App() {
   const metaRef = useRef(meta);
   const storyRef = useRef(false);
   const clipRef = useRef(false);
+  const playingRef = useRef(playing);
+  const reportAbortRef = useRef<AbortController | null>(null);
   const abortRef = useRef<AbortController | null>(null);
   const reqSeq = useRef(0);
   const reportSeq = useRef(0);
@@ -107,6 +109,7 @@ export default function App() {
   metaRef.current = meta;
   storyRef.current = storyOpen;
   clipRef.current = clipOpen;
+  playingRef.current = playing;
 
   const syncUrl = useCallback((rep: Report, md: MapMode = modeRef.current) => {
     const p = new URLSearchParams();
@@ -304,11 +307,16 @@ export default function App() {
   const refreshReport = useCallback(
     async (loc: { lat: number; lon: number; name: string }, y: number, sc: ScenarioKey) => {
       const seq = ++reportSeq.current;
-      setUpdating(true);
+      if (reportAbortRef.current) reportAbortRef.current.abort();
+      const ctrl = new AbortController();
+      reportAbortRef.current = ctrl;
+      const live = playingRef.current;
+      if (live) setUpdating(false);
+      else setUpdating(true);
       const params = new URLSearchParams({ lat: String(loc.lat), lon: String(loc.lon), year: String(y), scenario: sc });
       if (loc.name) params.set('name', loc.name);
       try {
-        const res = await fetch(`/api/report?${params.toString()}`);
+        const res = await fetch(`/api/report?${params.toString()}`, { signal: ctrl.signal });
         const data = await res.json();
         if (seq !== reportSeq.current) return;
         if (!res.ok || !data.report) {
@@ -322,7 +330,8 @@ export default function App() {
         setUpdating(false);
         setVisited((prev) => upseyPin(prev, rep));
         syncUrl(rep);
-      } catch {
+      } catch (e: any) {
+        if (e?.name === 'AbortError') return;
         if (seq === reportSeq.current) {
           setUpdating(false);
         }
@@ -332,17 +341,18 @@ export default function App() {
   );
 
   // Recompute when year or scenario changes after a report exists.
-  // Always refresh the location of the report currently on screen (not a failed lookup).
+  // While the timeline movie is playing, refresh live between ticks so the whole report UI follows the map.
   useEffect(() => {
     if (!report || loading || picking) return;
     if (report.meta.year === year && report.meta.scenario === scenario) return;
     const shownLoc = { lat: report.location.lat, lon: report.location.lon, name: report.meta.place };
+    const delay = playing ? 38 : 130;
     const t = setTimeout(() => {
       refreshReport(shownLoc, year, scenario);
-    }, 180);
+    }, delay);
     return () => clearTimeout(t);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [year, scenario, report, loading, picking]);
+  }, [year, scenario, report, loading, picking, playing]);
 
   // Timeline movie playback: drive the global year forward while the map layer animates.
   useEffect(() => {

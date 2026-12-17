@@ -28,7 +28,7 @@ export const CLIP_DURATION = acc;
 
 export interface ClipAssets {
   base: HTMLImageElement;
-  frames: { land: { year: number; img: HTMLImageElement }[]; extreme: { year: number; img: HTMLImageElement }[]; migration: { year: number; img: HTMLImageElement }[] };
+  frames: { land: { year: number; img: HTMLImageElement }[]; extreme: { year: number; img: HTMLImageElement }[]; migration: { year: number; img: HTMLImageElement }[]; inbound: { year: number; img: HTMLImageElement }[] };
   inbound: Record<number, CrossBorderMapData>;
 }
 
@@ -59,15 +59,15 @@ export async function loadClipAssets(report: Report, onProgress?: (done: number,
   const sc = report.meta.scenario;
   const landYears = [2025, 2035, 2045, 2055, 2065, 2075, 2085, 2095, 2100];
   const migYears = [2030, 2035, 2040, 2045, 2050];
-  const inboundYears = [2030, 2040, 2050];
-  const total = 1 + landYears.length * 2 + migYears.length + inboundYears.length;
+  const inboundYears = [2030, 2035, 2040, 2045, 2050];
+  const total = 1 + landYears.length * 2 + migYears.length + inboundYears.length + 1;
   let done = 0;
   const bump = () => { done += 1; onProgress?.(done, total); };
   if (document.fonts?.ready) { try { await document.fonts.ready; } catch { /* ignore */ } }
 
   const assets: ClipAssets = {
     base: null as unknown as HTMLImageElement,
-    frames: { land: [], extreme: [], migration: [] },
+    frames: { land: [], extreme: [], migration: [], inbound: [] },
     inbound: {},
   };
   const tasks: Promise<void>[] = [];
@@ -80,10 +80,11 @@ export async function loadClipAssets(report: Report, onProgress?: (done: number,
     tasks.push(loadImg(`/api/map-flat.png?scenario=${sc}&year=${y}&mode=migration`).then((img) => { assets.frames.migration.push({ year: y, img }); bump(); }));
   }
   for (const y of inboundYears) {
-    tasks.push(loadJson(`/api/crossborder-map?scenario=${sc}&year=${y}`).then((d) => { assets.inbound[y] = d; bump(); }));
+    tasks.push(loadImg(`/api/map-flat.png?scenario=${sc}&year=${y}&mode=inbound`).then((img) => { assets.frames.inbound.push({ year: y, img }); bump(); }));
   }
+  tasks.push(loadJson(`/api/crossborder-map?scenario=${sc}&year=2050`).then((d) => { assets.inbound[2050] = d; bump(); }));
   await Promise.all(tasks);
-  for (const key of ['land', 'extreme', 'migration'] as const) {
+  for (const key of ['land', 'extreme', 'migration', 'inbound'] as const) {
     assets.frames[key].sort((a, b) => a.year - b.year);
   }
   return assets;
@@ -149,29 +150,23 @@ function buildPlan(report: Report, assets: ClipAssets): Plan {
 function sceneCamera(sceneId: ClipScene['id'], lt: number, dur: number, plan: Plan, report: Report): Cam {
   const p = report.location;
   const place: Cam = { lon: normLon(p.lon), lat: clamp(p.lat, -66, 66), zoom: 2.75 };
-  const world: Cam = { lon: 10, lat: 22, zoom: 1.04 };
+  const world: Cam = { lon: 10, lat: 5, zoom: 1.0 };
   const introEnd: Cam = { lon: place.lon, lat: place.lat, zoom: 2.05 };
   const extremeEnd: Cam = { lon: place.lon, lat: place.lat, zoom: 2.35 };
   const migCovered = report.migration.covered && report.migration.local?.found;
   const migEnd: Cam = migCovered ? { lon: place.lon, lat: place.lat, zoom: 2.35 } : { lon: 15, lat: 14, zoom: 1.12 };
-  const inbWorld: Cam = { lon: 10, lat: 22, zoom: 1.13 };
-  const destCam: Cam | null = plan.selDest && plan.selDestIsHighIncome ? { lon: plan.selDest.lon, lat: clamp(plan.selDest.lat, -55, 62), zoom: plan.selDest.code === 'usa' || plan.selDest.code === 'can' || plan.selDest.code === 'aus' ? 1.72 : 2.05 } : null;
+  const inbWorld: Cam = { lon: 10, lat: 5, zoom: 1.0 };
   if (sceneId === 'intro') return cameraBetween(world, introEnd, easeInOut(lt / dur));
   if (sceneId === 'local') return cameraBetween(introEnd, place, easeInOut(lt / dur));
   if (sceneId === 'extreme') return cameraBetween(place, extremeEnd, easeInOut(clamp(lt / 1.5, 0, 1)));
   if (sceneId === 'migration') return cameraBetween(extremeEnd, migEnd, easeInOut(clamp(lt / 1.6, 0, 1)));
   if (sceneId === 'inbound') {
+    // whole-world estimate: same raster map format as the migration layer for the entire scene
     const out = cameraBetween(migEnd, inbWorld, easeInOut(clamp(lt / 1.7, 0, 1)));
-    if (destCam && lt > durationFor('inbound') * 0.42) {
-      const u = easeInOut(clamp((lt - durationFor('inbound') * 0.42) / (durationFor('inbound') * 0.42), 0, 1));
-      return cameraBetween(inbWorld, destCam, u);
-    }
-    // gentle drift while watching flows
-    return { lon: out.lon + lt * 0.15, lat: out.lat, zoom: out.zoom + lt * 0.004 };
+    return { lon: out.lon + lt * 0.02, lat: out.lat, zoom: out.zoom + lt * 0.0008 };
   }
   if (sceneId === 'outro') {
-    const prev = destCam || inbWorld;
-    return cameraBetween(prev, { lon: place.lon, lat: place.lat, zoom: 2.15 }, easeInOut(clamp(lt / (dur * 0.9), 0, 1)));
+    return cameraBetween(inbWorld, { lon: place.lon, lat: place.lat, zoom: 2.15 }, easeInOut(clamp(lt / (dur * 0.9), 0, 1)));
   }
   return world;
 }
@@ -311,24 +306,6 @@ function tailShort(c: ProgressionChapter): string {
   return `${c.tailLabel || 'Tail'}: crosses ${c.tailYear}`;
 }
 
-function inboundSnapshotAt(assets: ClipAssets, year: number) {
-  const ys = [2030, 2040, 2050];
-  const y = clamp(year, 2030, 2050);
-  let a = 2030, b = 2050;
-  if (y <= 2030) { a = 2030; b = 2030; }
-  else if (y >= 2050) { a = 2050; b = 2050; }
-  else if (y <= 2040) { a = 2030; b = 2040; }
-  else { a = 2040; b = 2050; }
-  const da = assets.inbound[a], db = assets.inbound[b];
-  const f = a === b ? 0 : (y - a) / (b - a);
-  const flowPotential = (key: string) => {
-    const fa = da.flows.find((x) => `${x.originCode}>${x.destCode}` === key);
-    const fb = db.flows.find((x) => `${x.originCode}>${x.destCode}` === key);
-    return lerp(fa?.potential || 0, fb?.potential || 0, f);
-  };
-  return { da, db, f, flowPotential };
-}
-
 export function buildClipPlan(report: Report, assets: ClipAssets): Plan {
   return buildPlan(report, assets);
 }
@@ -375,7 +352,7 @@ export function drawClip(ctx: CanvasRenderingContext2D, t: number, report: Repor
     yearFloat = lerp(2025, 2100, u);
     legendKind = 'land';
     const fade = ease(clamp(lt / 0.7, 0, 1));
-    drawRasterAtYear(ctx, cam, assets.frames.land, yearFloat, 0.9 * fade);
+    drawRasterAtYear(ctx, cam, assets.frames.land, yearFloat, 0.9 * (0.6 + 0.4 * fade));
     const ch = CHAPTER_AT(plan.chapters, yearFloat, report.progression.chapters.find((c) => c.kind === 'start') || null);
     const scoreNow = scoreAt(report, yearFloat);
     yearBig = String(Math.round(yearFloat));
@@ -395,7 +372,7 @@ export function drawClip(ctx: CanvasRenderingContext2D, t: number, report: Repor
   } else if (scene.id === 'extreme') {
     yearFloat = lerp(2025, 2100, u);
     legendKind = 'extreme';
-    drawRasterAtYear(ctx, cam, assets.frames.extreme, yearFloat, 0.9 * ease(clamp(lt / 0.6, 0, 1)));
+    drawRasterAtYear(ctx, cam, assets.frames.extreme, yearFloat, 0.9 * (0.6 + 0.4 * ease(clamp(lt / 0.6, 0, 1))));
     yearBig = String(Math.round(yearFloat));
     yearSub = `${sc} · Extreme Weather Index`;
     caption = {
@@ -413,7 +390,7 @@ export function drawClip(ctx: CanvasRenderingContext2D, t: number, report: Repor
   } else if (scene.id === 'migration') {
     yearFloat = lerp(2030, 2050, u);
     legendKind = 'migration';
-    drawRasterAtYear(ctx, cam, assets.frames.migration, yearFloat, 0.92 * ease(clamp(lt / 0.6, 0, 1)));
+    drawRasterAtYear(ctx, cam, assets.frames.migration, yearFloat, 0.92 * (0.6 + 0.4 * ease(clamp(lt / 0.6, 0, 1))));
     yearBig = String(Math.round(yearFloat));
     yearSub = 'Groundswell horizon · ends 2050';
     const m = report.migration;
@@ -446,148 +423,27 @@ export function drawClip(ctx: CanvasRenderingContext2D, t: number, report: Repor
     yearFloat = lerp(2030, 2050, u);
     legendKind = 'inbound';
     const fade = ease(clamp(lt / 0.7, 0, 1));
-    const snap = inboundSnapshotAt(assets, yearFloat);
-    const topFlows = [...snap.db.flows].sort((a, b) => b.potential - a.potential);
-    // arcs
-    for (const f of topFlows) {
-      const key = `${f.originCode}>${f.destCode}`;
-      const pot = snap.flowPotential(key);
-      if (pot <= 0) continue;
-      const a = project(f.originLon, f.originLat, cam);
-      let b = project(f.destLon, f.destLat, cam);
-      if (b.x - a.x > CLIP_W * cam.zoom / 2) b = { x: b.x - CLIP_W * cam.zoom, y: b.y };
-      if (a.x - b.x > CLIP_W * cam.zoom / 2) b = { x: b.x + CLIP_W * cam.zoom, y: b.y };
-      if ((a.x < -200 && b.x < -200) || (a.x > W + 200 && b.x > W + 200) || (a.y > H + 120 && b.y > H + 120) || (a.y < -120 && b.y < -120)) continue;
-      const mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2;
-      const dx = b.x - a.x, dy = b.y - a.y;
-      const len = Math.hypot(dx, dy) || 1;
-      const bow = Math.min(160, len * 0.18);
-      const cx = mx - (dy / len) * bow, cy = my + (dx / len) * bow;
-      const alpha = fade * clamp(0.16 + Math.sqrt(pot / 5e6) * 0.45, 0.18, 0.74);
-      ctx.save();
-      ctx.strokeStyle = `rgba(255, 138, 166, ${alpha})`;
-      ctx.lineWidth = clamp(0.5 + Math.sqrt(pot / 1e5) * 0.42, 0.6, 3.4);
-      ctx.lineCap = 'round';
-      ctx.beginPath();
-      ctx.moveTo(a.x, a.y);
-      ctx.quadraticCurveTo(cx, cy, b.x, b.y);
-      ctx.stroke();
-      ctx.restore();
-    }
-    // moving particles along major corridors — people moving along existing diaspora ties (schematic)
-    const particleFlows = [...topFlows].slice(0, 18);
-    particleFlows.forEach((f, i) => {
-      const key = `${f.originCode}>${f.destCode}`;
-      const pot = snap.flowPotential(key);
-      if (pot <= 0) return;
-      const a = project(f.originLon, f.originLat, cam);
-      let b = project(f.destLon, f.destLat, cam);
-      if (b.x - a.x > CLIP_W * cam.zoom / 2) b = { x: b.x - CLIP_W * cam.zoom, y: b.y };
-      if (a.x - b.x > CLIP_W * cam.zoom / 2) b = { x: b.x + CLIP_W * cam.zoom, y: b.y };
-      if ((a.x < -200 && b.x < -200) || (a.x > W + 200 && b.x > W + 200)) return;
-      const mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2;
-      const dx = b.x - a.x, dy = b.y - a.y;
-      const len = Math.hypot(dx, dy) || 1;
-      const bow = Math.min(160, len * 0.18);
-      const cx = mx - (dy / len) * bow, cy = my + (dx / len) * bow;
-      const r = clamp(1.8 + Math.sqrt(pot / 1e6) * 0.9, 2, 5.5);
-      for (let k = 0; k < 2; k++) {
-        const u = ((t * 0.34 + i * 0.137 + k * 0.5) % 1);
-        const px = (1 - u) * (1 - u) * a.x + 2 * (1 - u) * u * cx + u * u * b.x;
-        const py = (1 - u) * (1 - u) * a.y + 2 * (1 - u) * u * cy + u * u * b.y;
-        if (px < 0 || px > W || py < 0 || py > 512) continue;
-        const al = fade * Math.sin(Math.PI * u) * clamp(0.35 + Math.sqrt(pot / 5e6) * 0.5, 0.35, 0.9);
-        ctx.save();
-        ctx.globalAlpha = al;
-        ctx.fillStyle = '#fff0f5';
-        ctx.beginPath(); ctx.arc(px, py, r, 0, Math.PI * 2); ctx.fill();
-        ctx.restore();
-      }
-    });
-    // destination bubbles: interpolate migrant values from bracket snapshots
-    const destVal = (code: string) => {
-      const dA = snap.da.destinations.find((x) => x.code === code);
-      const dB = snap.db.destinations.find((x) => x.code === code);
-      const mag = lerp(dA?.migrants || 0, dB?.migrants || 0, snap.f);
-      const sh = lerp(dA?.sharePct || 0, dB?.sharePct || 0, snap.f);
-      return { migrants: mag, sharePct: sh };
-    };
-    const dests = [...snap.db.destinations].map((d) => ({ ...d, ...destVal(d.code) })).filter((d) => d.migrants > 0);
-    for (const d of dests.filter((x) => !x.highIncome)) {
-      const p = project(d.lon, d.lat, cam);
-      if (p.x < -30 || p.x > W + 30 || p.y < -30 || p.y > H + 30) continue;
-      const r = Math.max(1.8, Math.min(8, Math.sqrt(d.migrants / 1e5) * 0.55));
-      ctx.save();
-      ctx.globalAlpha = fade * 0.28;
-      ctx.fillStyle = '#63c7f2';
-      ctx.beginPath(); ctx.arc(p.x, p.y, r, 0, Math.PI * 2); ctx.fill();
-      ctx.restore();
-    }
-    const hiDests = dests.filter((x) => x.highIncome).sort((a, b) => b.migrants - a.migrants);
-    for (const d of hiDests) {
-      const p = project(d.lon, d.lat, cam);
-      if (p.x < -40 || p.x > W + 40 || p.y < -40 || p.y > H + 40) continue;
-      const r = Math.max(3, Math.min(22, Math.sqrt(d.migrants / 1e5) * 0.86));
-      const isSel = plan.selDest?.code === d.code;
-      ctx.save();
-      ctx.globalAlpha = fade * 0.82;
-      ctx.fillStyle = '#ff6fa0';
-      ctx.beginPath(); ctx.arc(p.x, p.y, r, 0, Math.PI * 2); ctx.fill();
-      ctx.globalAlpha = fade;
-      ctx.strokeStyle = isSel ? '#d6ff4b' : '#ffe6ee';
-      ctx.lineWidth = isSel ? 3 : 1.2;
-      ctx.beginPath(); ctx.arc(p.x, p.y, r, 0, Math.PI * 2); ctx.stroke();
-      ctx.restore();
-    }
-    // labels for top 4 high-income destinations (offset to limit collisions)
-    const labelSpots = [
-      { dx: 14, dy: -24 }, { dx: -14, dy: -28 }, { dx: 16, dy: 20 }, { dx: -16, dy: 24 }, { dx: 18, dy: -4 }, { dx: -18, dy: 2 },
-    ];
-    const top4 = hiDests.slice(0, 5);
-    ctx.save();
-    ctx.font = '600 13px "IBM Plex Mono", monospace';
-    top4.forEach((d, i) => {
-      const p = project(d.lon, d.lat, cam);
-      if (p.x < 10 || p.x > W - 10 || p.y < 30 || p.y > H - 180) return;
-      const spot = labelSpots[i % labelSpots.length];
-      const txt1 = simplifyName(d.name);
-      const txt2 = `${fmtM(d.migrants)} · ${d.sharePct.toFixed(1)}% of pop.`;
-      const w1 = ctx.measureText(txt1).width;
-      const w2 = ctx.measureText(txt2).width;
-      const w = Math.max(w1, w2) + 16;
-      let x = p.x + spot.dx; let y = p.y + spot.dy;
-      if (x + w > W - 10) x = p.x - w - Math.abs(spot.dx);
-      if (x < 10) x = 10;
-      y = clamp(y, 80, H - 205 - 44);
-      ctx.fillStyle = 'rgba(8, 12, 11, 0.84)';
-      roundRect(ctx, x, y, w, 40, 8); ctx.fill();
-      ctx.strokeStyle = 'rgba(255, 111, 160, 0.45)'; ctx.lineWidth = 1; ctx.stroke();
-      ctx.fillStyle = '#f6f2e7'; ctx.textAlign = 'left';
-      ctx.fillText(txt1, x + 8, y + 16);
-      ctx.fillStyle = '#ffb3c5'; ctx.font = '500 11.5px "IBM Plex Mono", monospace';
-      ctx.fillText(txt2, x + 8, y + 32);
-      ctx.font = '600 13px "IBM Plex Mono", monospace';
-    });
-    ctx.restore();
-    yearBig = String(Math.round(yearFloat));
-    yearSub = 'corridor-weighted ceiling · NOT a forecast';
-    const hiByM = hiDests.slice(0, 4).map((d) => `${simplifyName(d.name)} ${fmtM(d.migrants)}${d.sharePct ? ` (${d.sharePct.toFixed(1)}% pop.)` : ''}`);
+    drawRasterAtYear(ctx, cam, assets.frames.inbound, yearFloat, 0.94 * (0.6 + 0.4 * fade));
+    const inb50 = assets.inbound[2050];
+    const hiDests = [...inb50.destinations].filter((d) => d.highIncome).sort((a, b) => b.migrants - a.migrants);
+    const hiByM = hiDests.slice(0, 4).map((d) => `${simplifyName(d.name)} ${fmtM(d.migrants)}${d.sharePct ? ` (${d.sharePct.toFixed(1)}% of 2024 pop.)` : ''}`);
     let line2: string;
     if (plan.selDest && plan.selDestIsHighIncome) {
-      const d = destVal(plan.selDest.code);
-      const originNames = [...snap.db.flows].filter((f) => f.destCode === plan.selDest!.code).sort((a, b) => b.potential - a.potential).slice(0, 3).map((f) => f.originName).join(', ');
-      line2 = `${plan.selDest.name}: corridor-weighted ceiling ≈ ${fmtM(d.migrants)} (${d.sharePct.toFixed(1)}% of 2024 population)${originNames ? ` — top existing corridors: ${originNames}` : ''}.`;
+      const originNames = [...inb50.flows].filter((f) => f.destCode === plan.selDest!.code).sort((a, b) => b.potential - a.potential).slice(0, 3).map((f) => f.originName).join(', ');
+      line2 = `${plan.selDest.name}: corridor-weighted ceiling ≈ ${fmtM(plan.selDest.migrants)} (${plan.selDest.sharePct?.toFixed(1)}% of 2024 population)${originNames ? ` — top existing corridors: ${originNames}` : ''}.`;
     } else {
-      line2 = `Largest ceilings: ${hiByM.join(' · ')}.`;
+      line2 = `Largest ceilings by 2050: ${hiByM.join(' · ')}.`;
     }
+    yearBig = String(Math.round(yearFloat));
+    yearSub = 'corridor-weighted ceiling · NOT a forecast';
     caption = {
       kicker: 'MIGRATION INTO RICH COUNTRIES · SCIENTIFICALLY HONEST CEILING',
       title: 'What can we honestly say about migration into rich countries?',
       lines: [
-        "Groundswell projects internal migration only. Routing each origin country's projected internal climate migrants along existing 2024 UN DESA diaspora shares gives an upper-bound corridor ceiling — not a forecast.",
+        "Whole-world estimate by 2050: Groundswell projects internal migration only. Routing each origin country's projected internal climate migrants along existing 2024 UN DESA diaspora shares gives an upper-bound corridor ceiling — not a forecast.",
         line2,
       ],
-      tiny: 'Ceiling assumes every projected internal climate migrant could move abroad and fixed 2024 diaspora shares; ignores policy, cost, return and future corridors. Gulf states show high shares because existing migrant stocks are already a large share of population.',
+      tiny: 'Ceiling assumes every projected internal climate migrant could move abroad and fixed 2024 diaspora shares; ignores policy, cost, return and future corridors. High-income destinations only (World Bank FY2024). Gulf states show high shares because existing migrant stocks are already a large share of population.',
     };
     pinLabel = null;
   } else {
@@ -691,28 +547,26 @@ export function drawClip(ctx: CanvasRenderingContext2D, t: number, report: Repor
     let title = 'SCREWED INDEX · LAND STRESS · 0–100';
     if (legendKind === 'extreme') title = 'EXTREME WEATHER INDEX · 0–100';
     if (legendKind === 'migration') title = 'CLIMATE MIGRATION · NET CHANGE';
-    if (legendKind === 'inbound') title = 'INBOUND CEILING · RICH COUNTRIES';
+    if (legendKind === 'inbound') title = 'INBOUND CEILING · % OF 2024 POPULATION';
     ctx.fillText(title, lx + 10, ly + 16);
-    if (legendKind === 'inbound') {
-      ctx.fillStyle = '#ff6fa0'; ctx.beginPath(); ctx.arc(lx + 14, ly + 31, 4, 0, Math.PI * 2); ctx.fill();
-      ctx.fillStyle = '#b9c5be'; ctx.font = '500 8px "IBM Plex Mono", monospace'; ctx.fillText('High-income destination', lx + 23, ly + 34);
-      ctx.strokeStyle = '#ff8aa6'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(lx + 148, ly + 31); ctx.lineTo(lx + 162, ly + 31); ctx.stroke();
-      ctx.fillStyle = '#b9c5be'; ctx.fillText('Corridor flow', lx + 167, ly + 34);
+    const grad = ctx.createLinearGradient(lx + 10, 0, lx + lw - 10, 0);
+    if (legendKind === 'land') {
+      grad.addColorStop(0, 'rgba(120,232,158,0)'); grad.addColorStop(0.25, '#d6ff4b'); grad.addColorStop(0.55, '#ff9536'); grad.addColorStop(0.8, '#ff2e66'); grad.addColorStop(1, '#e440dc');
+    } else if (legendKind === 'extreme') {
+      grad.addColorStop(0, 'rgba(96,224,196,0)'); grad.addColorStop(0.25, '#ffe454'); grad.addColorStop(0.55, '#ff563a'); grad.addColorStop(0.8, '#ff2e76'); grad.addColorStop(1, '#d64af6');
+    } else if (legendKind === 'inbound') {
+      grad.addColorStop(0, 'rgba(255,190,210,0.14)'); grad.addColorStop(0.22, '#ffb7ca'); grad.addColorStop(0.45, '#ff6f8e'); grad.addColorStop(0.72, '#ff3473'); grad.addColorStop(0.88, '#eb2da5'); grad.addColorStop(1, '#cd3cff');
     } else {
-      const grad = ctx.createLinearGradient(lx + 10, 0, lx + lw - 10, 0);
-      if (legendKind === 'land') {
-        grad.addColorStop(0, 'rgba(120,232,158,0)'); grad.addColorStop(0.25, '#d6ff4b'); grad.addColorStop(0.55, '#ff9536'); grad.addColorStop(0.8, '#ff2e66'); grad.addColorStop(1, '#e440dc');
-      } else if (legendKind === 'extreme') {
-        grad.addColorStop(0, 'rgba(96,224,196,0)'); grad.addColorStop(0.25, '#ffe454'); grad.addColorStop(0.55, '#ff563a'); grad.addColorStop(0.8, '#ff2e76'); grad.addColorStop(1, '#d64af6');
-      } else {
-        grad.addColorStop(0, '#3e6eff'); grad.addColorStop(0.35, '#4ec6fa'); grad.addColorStop(0.5, 'rgba(11,17,20,0.6)'); grad.addColorStop(0.65, '#ff7068'); grad.addColorStop(1, '#ff40aa');
-      }
-      ctx.fillStyle = grad;
-      roundRect(ctx, lx + 10, ly + 26, lw - 20, 7, 4); ctx.fill();
-      if (legendKind === 'migration') {
-        ctx.font = '500 7.5px "IBM Plex Mono", monospace'; ctx.fillStyle = 'rgba(244,240,229,0.7)';
-        ctx.fillText('← leaving', lx + 10, ly + 42); ctx.textAlign = 'right'; ctx.fillText('arriving →', lx + lw - 10, ly + 42); ctx.textAlign = 'left';
-      }
+      grad.addColorStop(0, '#3e6eff'); grad.addColorStop(0.35, '#4ec6fa'); grad.addColorStop(0.5, 'rgba(11,17,20,0.6)'); grad.addColorStop(0.65, '#ff7068'); grad.addColorStop(1, '#ff40aa');
+    }
+    ctx.fillStyle = grad;
+    roundRect(ctx, lx + 10, ly + 26, lw - 20, 7, 4); ctx.fill();
+    if (legendKind === 'migration') {
+      ctx.font = '500 7.5px "IBM Plex Mono", monospace'; ctx.fillStyle = 'rgba(244,240,229,0.7)';
+      ctx.fillText('← leaving', lx + 10, ly + 42); ctx.textAlign = 'right'; ctx.fillText('arriving →', lx + lw - 10, ly + 42); ctx.textAlign = 'left';
+    } else if (legendKind === 'inbound') {
+      ctx.font = '500 7.5px "IBM Plex Mono", monospace'; ctx.fillStyle = 'rgba(244,240,229,0.7)';
+      ctx.fillText('0%', lx + 10, ly + 42); ctx.textAlign = 'center'; ctx.fillText('5%', lx + lw / 2, ly + 42); ctx.textAlign = 'right'; ctx.fillText('20%+', lx + lw - 10, ly + 42); ctx.textAlign = 'left';
     }
     ctx.restore();
   }

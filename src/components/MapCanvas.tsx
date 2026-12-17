@@ -55,7 +55,7 @@ const MODE_COPY: Record<MapMode, { tab: string; title: string; sub: string; lege
   inbound: {
     tab: 'Into rich countries',
     title: 'Migration into rich countries',
-    sub: 'corridor-weighted inbound ceiling via 2024 diaspora ties · NOT a forecast',
+    sub: 'high-income destinations · corridor-weighted ceiling · whole world · NOT a forecast',
     legend: ['Low', 'High', 'Ceiling'],
   },
 };
@@ -67,10 +67,9 @@ const LEGEND_GRADIENTS: Record<MapMode, string> = {
   wet: 'linear-gradient(90deg, rgba(88,220,225,0.1) 0%, rgba(66,200,236,1) 22%, rgba(52,156,250,1) 42%, rgba(52,108,255,1) 62%, rgba(102,84,255,1) 82%, rgba(204,128,255,1) 100%)',
   extreme: 'linear-gradient(90deg, rgba(96,224,196,0.15) 0%, rgba(255,228,84,1) 20%, rgba(255,164,54,1) 34%, rgba(255,86,58,1) 48%, rgba(255,46,118,1) 62%, rgba(214,74,246,1) 78%, rgba(255,238,255,1) 92%)',
   migration: 'linear-gradient(90deg, #3e6eff 0%, #459cff 20%, #4ec6fa 38%, rgba(11,17,20,0.85) 50%, #ff7068 62%, #ff4c78 80%, #ff40aa 100%)',
-  inbound: 'linear-gradient(90deg, rgba(99,199,242,0.25) 0%, #ff9db2 45%, #ff4c86 78%, #ffe6ee 100%)',
+  inbound: 'linear-gradient(90deg, rgba(255,190,210,0.14) 0%, #ffb7ca 22%, #ff6f8e 45%, #ff3473 72%, #eb2da5 88%, #cd3cff 100%)',
 };
 
-const EMPTY_FC = { type: 'FeatureCollection' as const, features: [] as unknown[] };
 function fmtPeopleShort(n: number | null | undefined): string {
   if (n === null || n === undefined) return '—';
   const a = Math.abs(n);
@@ -78,33 +77,15 @@ function fmtPeopleShort(n: number | null | undefined): string {
   if (a >= 1e3) return `${Math.round(n / 1e3)}k`;
   return String(Math.round(n));
 }
-function inboundFlowPath(f: CrossBorderMapData['flows'][number]): string {
-  // SVG viewBox 720x360 equirectangular; unwrap longitude to the nearest copy for a shorter arc.
-  const x1 = (f.originLon + 180) * 2;
-  let x2 = (f.destLon + 180) * 2;
-  const y1 = (90 - f.originLat) * 2;
-  const y2 = (90 - f.destLat) * 2;
-  let dx = x2 - x1;
-  if (Math.abs(dx) > 360) x2 += dx > 0 ? -720 : 720;
-  dx = x2 - x1;
-  const dy = y2 - y1;
-  const len = Math.hypot(dx, dy) || 1;
-  const bow = Math.min(36, len * 0.16);
-  const cx = (x1 + x2) / 2 - (dy / len) * bow * 0.35;
-  const cy = (y1 + y2) / 2 + (dx / len) * bow * 0.35;
-  return `M${x1.toFixed(1)} ${y1.toFixed(1)} Q${cx.toFixed(1)} ${cy.toFixed(1)} ${x2.toFixed(1)} ${y2.toFixed(1)}`;
-}
-
 const SCENARIO_CODES: Record<ScenarioKey, string> = { ssp126: 'SSP1-2.6', ssp245: 'SSP2-4.5', ssp370: 'SSP3-7.0', ssp585: 'SSP5-8.5' };
 const STYLE_URL = 'https://tiles.openfreemap.org/styles/dark';
 const MAP_ATTRIBUTION = '&copy; <a href="https://openfreemap.org/" target="_blank" rel="noreferrer">OpenFreeMap</a> &copy; <a href="https://openmaptiles.org/" target="_blank" rel="noreferrer">OpenMapTiles</a> &copy; OpenStreetMap contributors';
 
 /** No-WebGL fallback: a 2:1 equirectangular map built from a static country basemap + baked risk PNGs. */
 function FlatMap({
-  scenario, year, mode, report, visited, inbound, onPick, onVisitedClick,
+  scenario, year, mode, report, visited, onPick, onVisitedClick,
 }: {
   scenario: ScenarioKey; year: number; mode: MapMode; report: Report | null; visited: VisitedPin[];
-  inbound: CrossBorderMapData | null;
   onPick: (lat: number, lon: number) => void; onVisitedClick: (pin: VisitedPin) => void;
 }) {
   const wrapRef = useRef<HTMLDivElement>(null);
@@ -142,42 +123,7 @@ function FlatMap({
       {stageW > 0 && (
         <div className="flat-stage" style={{ width: stageW, height: stageH }} onClick={handleClick}>
           <img className="flat-base" src="/world-fallback.png" alt="" draggable={false} />
-          {mode !== 'inbound' && (
-            <img className="flat-overlay" src={`/api/map-flat.png?scenario=${scenario}&year=${year}&mode=${mode}`} alt="" draggable={false} />
-          )}
-          {mode === 'inbound' && inbound && (
-            <svg className="flat-inbound" viewBox="0 0 720 360" preserveAspectRatio="none" aria-hidden="true">
-              {inbound.flows.map((f, i) => (
-                <path
-                  key={`f${i}`}
-                  d={inboundFlowPath(f)}
-                  fill="none"
-                  stroke="#ff6f8e"
-                  strokeOpacity={Math.max(0.16, Math.min(0.7, Math.sqrt(f.potential / 3e6) * 0.55))}
-                  strokeWidth={Math.max(0.4, Math.min(2.8, Math.sqrt(f.potential / 1e5) * 0.42))}
-                  strokeLinecap="round"
-                />
-              ))}
-              {inbound.destinations.map((d) => {
-                const cx = (d.lon + 180) * 2;
-                const cy = (90 - d.lat) * 2;
-                const r = Math.max(1.4, Math.min(12, Math.sqrt(d.migrants / 1e5) * 0.85));
-                const sel = Boolean(report?.location.iso3 && report.location.iso3.toLowerCase() === d.code);
-                return (
-                  <circle
-                    key={d.code}
-                    cx={cx}
-                    cy={cy}
-                    r={r}
-                    fill={d.highIncome ? '#ff6fa0' : '#63c7f2'}
-                    fillOpacity={d.highIncome ? 0.72 : 0.3}
-                    stroke={sel ? '#d6ff4b' : d.highIncome ? '#ffe6ee' : 'none'}
-                    strokeWidth={sel ? 2 : 0.7}
-                  />
-                );
-              })}
-            </svg>
-          )}
+          <img className="flat-overlay" src={`/api/map-flat.png?scenario=${scenario}&year=${year}&mode=${mode}`} alt="" draggable={false} />
           {visited.filter((p) => locKeyFrom(p.lat, p.lon) !== currentKey).map((pin) => (
             <div
               key={pin.key}
@@ -332,7 +278,6 @@ export function MapCanvas({ scenario, year, mode, metaLabel, report, visited, fo
           id: 'risk-layer',
           type: 'raster',
           source: 'risk',
-          layout: { visibility: init.mode === 'inbound' ? 'none' : 'visible' },
           paint: {
             'raster-opacity': 0.82,
             'raster-resampling': 'linear',
@@ -342,44 +287,6 @@ export function MapCanvas({ scenario, year, mode, metaLabel, report, visited, fo
         };
         if (firstSymbol) map.addLayer(riskLayer, firstSymbol);
         else map.addLayer(riskLayer);
-        map.addSource('cb-flows', { type: 'geojson', data: EMPTY_FC as any });
-        map.addSource('cb-dests', { type: 'geojson', data: EMPTY_FC as any });
-        const cbVis = init.mode === 'inbound' ? 'visible' : 'none';
-        const cbLayers: any[] = [
-          {
-            id: 'cb-flows-glow', type: 'line', source: 'cb-flows',
-            layout: { 'line-cap': 'round', 'line-join': 'round', visibility: cbVis },
-            paint: {
-              'line-color': ['case', ['get', 'highIncome'], '#ff6f8e', '#63c7f2'],
-              'line-width': ['interpolate', ['linear'], ['get', 'potential'], 0, 1.5, 1000000, 4, 5000000, 8, 20000000, 13],
-              'line-opacity': 0.22, 'line-blur': 2,
-            },
-          },
-          {
-            id: 'cb-flows', type: 'line', source: 'cb-flows',
-            layout: { 'line-cap': 'round', 'line-join': 'round', visibility: cbVis },
-            paint: {
-              'line-color': ['case', ['get', 'highIncome'], '#ff8aa6', '#63c7f2'],
-              'line-width': ['interpolate', ['linear'], ['get', 'potential'], 0, 0.5, 1000000, 1.4, 5000000, 2.8, 20000000, 4.6],
-              'line-opacity': 0.74,
-            },
-          },
-          {
-            id: 'cb-dests', type: 'circle', source: 'cb-dests', layout: { visibility: cbVis },
-            paint: {
-              'circle-radius': ['interpolate', ['linear'], ['get', 'mag'], 0, 2.5, 5, 5, 15, 9, 30, 15, 60, 24],
-              'circle-color': '#ff6fa0',
-              'circle-opacity': ['case', ['get', 'highIncome'], 0.78, 0.32],
-              'circle-stroke-color': ['case', ['get', 'selected'], '#d6ff4b', ['case', ['get', 'highIncome'], '#ffe6ee', '#63c7f2']],
-              'circle-stroke-width': ['case', ['get', 'selected'], 2.6, ['case', ['get', 'highIncome'], 1.2, 0.5]],
-              'circle-stroke-opacity': 0.95,
-            },
-          },
-        ];
-        for (const layer of cbLayers) {
-          if (firstSymbol) map.addLayer(layer, firstSymbol);
-          else map.addLayer(layer);
-        }
         map.setPaintProperty('background', 'background-color', '#080b0a');
       } catch (e) {
         console.error('overlay failed', e);
@@ -402,12 +309,10 @@ export function MapCanvas({ scenario, year, mode, metaLabel, report, visited, fo
     };
   }, []);
 
-  // Update raster overlay when scenario/year/mode changes (hidden for the vector inbound layer)
+  // Update raster overlay when scenario/year/mode changes (inbound is now a raster layer too)
   useEffect(() => {
     if (!ready || !mapRef.current) return;
     const map = mapRef.current;
-    try { map.setLayoutProperty('risk-layer', 'visibility', mode === 'inbound' ? 'none' : 'visible'); } catch { /* layer not ready */ }
-    if (mode === 'inbound') return;
     const url = `/api/map.png?scenario=${scenario}&year=${year}&mode=${mode}`;
     const src = map.getSource('risk') as ImageSource | undefined;
     if (src && typeof src.updateImage === 'function') {
@@ -419,7 +324,7 @@ export function MapCanvas({ scenario, year, mode, metaLabel, report, visited, fo
     }
   }, [ready, scenario, year, mode]);
 
-  // Fetch corridor ceiling + flow data for the inbound layer
+  // Fetch corridor ceiling summary for the inbound legend text (map raster itself comes from /api/map.png?mode=inbound)
   useEffect(() => {
     if (mode !== 'inbound') return;
     const ctrl = new AbortController();
@@ -430,37 +335,6 @@ export function MapCanvas({ scenario, year, mode, metaLabel, report, visited, fo
       .catch((e) => { if (e?.name !== 'AbortError') console.warn('inbound map data:', e?.message || e); });
     return () => ctrl.abort();
   }, [mode, scenario, year]);
-
-  // Update corridor flow + destination bubble layers
-  useEffect(() => {
-    if (!ready || !mapRef.current) return;
-    const map = mapRef.current;
-    const visible = mode === 'inbound' && Boolean(inbound);
-    for (const id of ['cb-flows-glow', 'cb-flows', 'cb-dests']) {
-      try { map.setLayoutProperty(id, 'visibility', visible ? 'visible' : 'none'); } catch { /* layer not ready */ }
-    }
-    if (!visible || !inbound) return;
-    try {
-      const destFeatures = inbound.destinations.map((d) => ({
-        type: 'Feature',
-        geometry: { type: 'Point', coordinates: [d.lon, d.lat] },
-        properties: {
-          code: d.code, name: d.name, highIncome: d.highIncome, migrants: d.migrants,
-          sharePct: d.sharePct ?? 0, mag: Math.sqrt(Math.max(0, d.migrants) / 1e5),
-          selected: Boolean(report?.location.iso3 && report.location.iso3.toLowerCase() === d.code),
-        },
-      }));
-      const flowFeatures = inbound.flows.map((f, i) => ({
-        type: 'Feature',
-        geometry: { type: 'LineString', coordinates: [[f.originLon, f.originLat], [f.destLon, f.destLat]] },
-        properties: { id: i, potential: f.potential, highIncome: f.highIncome, o: f.originName, d: f.destName },
-      }));
-      (map.getSource('cb-dests') as any)?.setData({ type: 'FeatureCollection', features: destFeatures });
-      (map.getSource('cb-flows') as any)?.setData({ type: 'FeatureCollection', features: flowFeatures });
-    } catch (e) {
-      console.warn('inbound layer update:', e);
-    }
-  }, [ready, mode, inbound, report]);
 
   // Render markers
   useEffect(() => {
@@ -483,10 +357,14 @@ export function MapCanvas({ scenario, year, mode, metaLabel, report, visited, fo
     }
   }, [ready, report, visited]);
 
-  // Fly to focused location
+  // Fly to focused location (inbound layer stays on the whole-world view)
   useEffect(() => {
     if (!focus || !mapRef.current) return;
     const map = mapRef.current;
+    if (mode === 'inbound') {
+      map.flyTo({ center: [10, 12], zoom: 0.82, speed: 1.05, essential: true });
+      return;
+    }
     const small = window.innerWidth < 900;
     const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches;
     const opts = {
@@ -499,6 +377,15 @@ export function MapCanvas({ scenario, year, mode, metaLabel, report, visited, fo
     if (reduced) map.jumpTo({ center: opts.center, zoom: opts.zoom });
     else map.flyTo(opts);
   }, [focus]);
+
+  // Switching to the inbound layer resets the map to the whole-world view (it is a world-scale estimate)
+  useEffect(() => {
+    if (mode !== 'inbound' || !ready || !mapRef.current) return;
+    const map = mapRef.current;
+    const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches;
+    if (reduced) map.jumpTo({ center: [10, 12], zoom: 0.82 });
+    else map.flyTo({ center: [10, 12], zoom: 0.82, speed: 1.0, essential: true });
+  }, [mode, ready]);
 
   const copy = MODE_COPY[mode];
   const modes: MapMode[] = ['land', 'heat', 'dry', 'wet', 'extreme', 'migration', 'inbound'];
@@ -531,7 +418,6 @@ export function MapCanvas({ scenario, year, mode, metaLabel, report, visited, fo
           mode={mode}
           report={report}
           visited={visited}
-          inbound={inbound}
           onPick={onPick}
           onVisitedClick={onVisitedClick}
         />
@@ -563,13 +449,14 @@ export function MapCanvas({ scenario, year, mode, metaLabel, report, visited, fo
         </div>
         {mode === 'inbound' ? (
           <>
-            <div className="legend-inb-key">
-              <span><i className="inb-swatch hi" /> High-income destination</span>
-              <span><i className="inb-swatch other" /> Other destination</span>
-              <span><i className="inb-line" /> Corridor flow</span>
+            <div className="legend-bar" style={{ background: LEGEND_GRADIENTS.inbound }} />
+            <div className="legend-labels">
+              <span>0% · none</span>
+              <span>5% · ceiling</span>
+              <span>20%+ · high</span>
             </div>
             <div className="legend-note legend-note-inb">
-              <b>Upper-bound ceiling, not a forecast.</b> Groundswell models only <i>internal</i> climate migration in 112 low- and middle-income countries to 2050. Each origin&apos;s projected internal climate migrants are routed along existing 2024 UN DESA diaspora shares. It assumes every projected internal migrant could move abroad and fixed diaspora shares; it ignores policy, cost, return and future corridors. Dots show all destinations for context; flows target high-income destinations. Gulf states &amp; Hong Kong show high shares because existing migrant stocks are already a large share of their population.
+              <b>Upper-bound ceiling, not a forecast.</b> Whole-world estimate for high-income destinations: each Groundswell origin country&apos;s projected internal climate migrants × existing 2024 UN DESA diaspora share in the destination. Assumes every projected internal migrant could move abroad and fixed diaspora shares; ignores policy, cost, return and future corridors. Gulf states &amp; Hong Kong show high shares because existing migrant stocks are already a large share of their population.
             </div>
             {topInboundHi.length > 0 && (
               <div className="legend-note legend-top-inb">

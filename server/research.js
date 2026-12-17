@@ -89,7 +89,7 @@ function sleep(ms) {
  * onEvent receives: {type:'step', id, title, status:'running'|'done'|'warn', detail, ms, cached}
  * Returns { bundle, cached }.
  */
-export async function getBundle({ lat, lon, name, year, scenario, onEvent = () => {} }) {
+export async function getBundle({ lat, lon, name, year, scenario, onEvent = () => {}, replay = true } = {}) {
   const la = Number(lat);
   const lo = Number(lon);
   if (!Number.isFinite(la) || !Number.isFinite(lo) || Math.abs(la) > 90 || Math.abs(lo) > 180) {
@@ -151,10 +151,12 @@ export async function getBundle({ lat, lon, name, year, scenario, onEvent = () =
         cached.workflow = wf;
         writeCache(la, lo, cached);
       }
-      for (const s of wf) {
-        onEvent({ type: 'step', id: s.id, title: titleOf(s.id), status: 'running', detail: '', cached: true });
-        await sleep(45);
-        onEvent({ type: 'step', id: s.id, title: titleOf(s.id), status: s.status, detail: s.detail, ms: s.ms, cached: true });
+      if (replay) {
+        for (const s of wf) {
+          onEvent({ type: 'step', id: s.id, title: titleOf(s.id), status: 'running', detail: '', cached: true });
+          await sleep(45);
+          onEvent({ type: 'step', id: s.id, title: titleOf(s.id), status: s.status, detail: s.detail, ms: s.ms, cached: true });
+        }
       }
       return { bundle: cached, cached: true };
     }
@@ -303,7 +305,7 @@ export async function researchAndSynthesize({ lat, lon, name, year, scenario, on
 
 /** Non-streaming report (used for year/scenario changes on a cached location). */
 export async function reportFor({ lat, lon, name, year, scenario }) {
-  const { bundle, cached } = await getBundle({ lat, lon, name, year, scenario });
+  const { bundle, cached } = await getBundle({ lat, lon, name, year, scenario, replay: false });
   const report = synthesizeReport(bundle, { year, scenario, name: name || bundle.geo.name });
   const wf = (bundle.workflow || []).map((s) => ({ ...s, cached }));
   wf.push({
