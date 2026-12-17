@@ -7,10 +7,11 @@ import { Workflow } from './components/Workflow';
 import { ReportView } from './components/ReportView';
 import { MethodModal } from './components/MethodModal';
 import { StoryModal } from './components/StoryModal';
+import { ClipModal } from './components/ClipModal';
 import type { MapMode, Meta, RandomCity, Report, ScenarioKey, VisitedPin, WorkflowStep } from './types';
 
 const SCENARIO_KEYS: ScenarioKey[] = ['ssp126', 'ssp245', 'ssp370', 'ssp585'];
-const MAP_MODES: MapMode[] = ['land', 'heat', 'dry', 'wet', 'extreme', 'migration'];
+const MAP_MODES: MapMode[] = ['land', 'heat', 'dry', 'wet', 'extreme', 'migration', 'inbound'];
 
 const DEFAULT_STEPS = [
   { id: 'locate', title: 'Pinpoint the place' },
@@ -86,6 +87,7 @@ export default function App() {
   const [updating, setUpdating] = useState(false);
   const [playing, setPlaying] = useState(false);
   const [storyOpen, setStoryOpen] = useState(false);
+  const [clipOpen, setClipOpen] = useState(false);
 
   const yearRef = useRef(year);
   const scenarioRef = useRef(scenario);
@@ -93,6 +95,7 @@ export default function App() {
   const reportRef = useRef<Report | null>(null);
   const metaRef = useRef(meta);
   const storyRef = useRef(false);
+  const clipRef = useRef(false);
   const abortRef = useRef<AbortController | null>(null);
   const reqSeq = useRef(0);
   const reportSeq = useRef(0);
@@ -103,6 +106,7 @@ export default function App() {
   reportRef.current = report;
   metaRef.current = meta;
   storyRef.current = storyOpen;
+  clipRef.current = clipOpen;
 
   const syncUrl = useCallback((rep: Report, md: MapMode = modeRef.current) => {
     const p = new URLSearchParams();
@@ -113,6 +117,7 @@ export default function App() {
     p.set('scenario', rep.meta.scenario);
     if (md !== 'land') p.set('mode', md);
     if (storyRef.current) p.set('story', '1');
+    if (clipRef.current) p.set('clip', '1');
     window.history.replaceState(null, '', `?${p.toString()}`);
   }, []);
 
@@ -269,7 +274,8 @@ export default function App() {
         setScenario(sc);
         yearRef.current = y;
         scenarioRef.current = sc;
-        if (p.get('story') === '1') { setStoryOpen(true); storyRef.current = true; }
+        if (p.get('clip') === '1') { setClipOpen(true); clipRef.current = true; }
+        else if (p.get('story') === '1') { setStoryOpen(true); storyRef.current = true; }
         setPicking(false);
         startResearch({ lat, lon, name: p.get('name') || '' }, { year: y, scenario: sc });
         return;
@@ -341,7 +347,7 @@ export default function App() {
   // Timeline movie playback: drive the global year forward while the map layer animates.
   useEffect(() => {
     if (!playing) return;
-    const isMig = mode === 'migration';
+    const isMig = mode === 'migration' || mode === 'inbound';
     const step = isMig ? 1 : 2;
     const max = isMig ? 2050 : 2100;
     const id = window.setInterval(() => {
@@ -355,7 +361,7 @@ export default function App() {
 
   useEffect(() => {
     if (!playing) return;
-    const isMig = mode === 'migration';
+    const isMig = mode === 'migration' || mode === 'inbound';
     const min = isMig ? 2030 : 2025;
     const max = isMig ? 2050 : 2100;
     if (isMig && year > max) {
@@ -375,7 +381,7 @@ export default function App() {
       setPlaying(false);
       return;
     }
-    const isMig = modeRef.current === 'migration';
+    const isMig = modeRef.current === 'migration' || modeRef.current === 'inbound';
     const min = isMig ? 2030 : 2025;
     const max = isMig ? 2050 : 2100;
     if (yearRef.current >= max || yearRef.current < min) {
@@ -408,6 +414,22 @@ export default function App() {
     storyRef.current = false;
     setPlaying(false);
     setYear(y);
+    if (reportRef.current) syncUrl(reportRef.current);
+  }, [syncUrl]);
+
+  const onOpenClip = useCallback(() => {
+    if (!reportRef.current) return;
+    setStoryOpen(false);
+    storyRef.current = false;
+    setPlaying(false);
+    setClipOpen(true);
+    clipRef.current = true;
+    syncUrl(reportRef.current);
+  }, [syncUrl]);
+
+  const onCloseClip = useCallback(() => {
+    setClipOpen(false);
+    clipRef.current = false;
     if (reportRef.current) syncUrl(reportRef.current);
   }, [syncUrl]);
 
@@ -556,6 +578,7 @@ export default function App() {
                   onScenarioChange={onScenarioChange}
                   onShowExtreme={() => onModeChange('extreme')}
                   onOpenStory={onOpenStory}
+                  onOpenClip={onOpenClip}
                 />
               </div>
             ) : (
@@ -580,6 +603,7 @@ export default function App() {
             playing={playing}
             onTogglePlay={togglePlay}
             onYearChange={handleManualYear}
+            onOpenClip={onOpenClip}
             onModeChange={onModeChange}
             onPick={onPick}
             onVisitedClick={onVisitedClick}
@@ -596,7 +620,11 @@ export default function App() {
           onClose={onCloseStory}
           onShare={onShare}
           onExplore={onExploreStoryYear}
+          onOpenClip={onOpenClip}
         />
+      )}
+      {report && (
+        <ClipModal open={clipOpen} report={report} onClose={onCloseClip} />
       )}
     </div>
   );

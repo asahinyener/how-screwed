@@ -187,6 +187,90 @@ export function lookupCrossBorder({ iso3, countryName, year, scenario }) {
   };
 }
 
+const mapCache = new Map();
+/**
+ * Country-level inbound ceiling + top corridor flows for the global map layer and clip.
+ * Explicitly an upper-bound corridor-weighted ceiling, not a forecast.
+ */
+export function crossBorderMapData({ scenario, year, flowLimit = 100 } = {}) {
+  const sc = SCENARIOS.includes(scenario) ? scenario : 'ssp370';
+  const yReq = Number(year) || 2050;
+  const dataYear = Math.max(2030, Math.min(2050, yReq));
+  const limit = Math.max(10, Math.min(200, Number(flowLimit) || 100));
+  const key = `${sc}|${dataYear}|${limit}`;
+  if (mapCache.has(key)) return mapCache.get(key);
+
+  const destinations = [];
+  for (const [code, dest] of Object.entries(DATA.destinations)) {
+    if (dest.lat === null || dest.lat === undefined || dest.lon === null || dest.lon === undefined) continue;
+    const migrants = Math.round(mixPressure(dest, sc, dataYear));
+    if (migrants <= 0) continue;
+    const pop = dest.population2024 || null;
+    destinations.push({
+      code,
+      name: dest.name,
+      lat: dest.lat,
+      lon: dest.lon,
+      highIncome: Boolean(dest.highIncome),
+      migrants,
+      sharePct: pop ? round2((migrants / pop) * 100) : null,
+      per1000: pop ? round2((migrants / pop) * 1000) : null,
+      population2024: pop,
+      stock2024: dest.stock2024 ?? null,
+    });
+  }
+  destinations.sort((a, b) => b.migrants - a.migrants);
+
+  const allFlows = [];
+  for (const [dcode, dest] of Object.entries(DATA.destinations)) {
+    if (dest.lat === null || dest.lat === undefined || dest.lon === null || dest.lon === undefined) continue;
+    if (!dest.highIncome) continue; // flows layer is specifically migration into high-income destinations
+    for (const o of dest.topOrigins || []) {
+      const origin = DATA.origins[o.code];
+      if (!origin || origin.lat === null || origin.lat === undefined || origin.lon === null || origin.lon === undefined) continue;
+      const gv = countryValue(o.code, sc, dataYear);
+      if (!gv) continue;
+      const potential = Math.round(gv.migrants * ((o.corridorSharePct || 0) / 100));
+      if (potential <= 0) continue;
+      allFlows.push({
+        originCode: o.code,
+        originName: o.name,
+        originLat: origin.lat,
+        originLon: origin.lon,
+        destCode: dcode,
+        destName: dest.name,
+        destLat: dest.lat,
+        destLon: dest.lon,
+        highIncome: Boolean(dest.highIncome),
+        potential,
+        corridorSharePct: round2(o.corridorSharePct || 0),
+      });
+    }
+  }
+  allFlows.sort((a, b) => b.potential - a.potential);
+  const flows = allFlows.slice(0, limit);
+
+  const out = {
+    scenario: sc,
+    year: yReq,
+    dataYear: Math.round(dataYear),
+    clampedToHorizon: yReq > 2050,
+    mixLabel: MIX_LABEL[sc],
+    incomeSource: DATA.incomeSource || 'World Bank country income classification',
+    world: DATA.world,
+    destinations,
+    flows,
+    flowCountTotal: allFlows.length,
+    source: DATA.source,
+    method: DATA.method,
+    caveats: DATA.caveats,
+    note: 'Inbound corridor-weighted ceiling along existing 2024 diaspora shares: each Groundswell origin country’s projected internal climate migrants are multiplied by the share of that origin’s 2024 emigrants already living in the destination. This is a deliberately generous upper bound, NOT a forecast of border crossings. Groundswell covers internal movement in 112 low- and middle-income countries only, to 2050. Flows target World Bank high-income destinations; destination dots include all countries for context. Gulf states and Hong Kong show very high ceilings because existing migrant stocks are already a huge share of their population — an exposure heuristic, not a prediction that those shares will grow.',
+  };
+  if (mapCache.size > 60) mapCache.delete(mapCache.keys().next().value);
+  mapCache.set(key, out);
+  return out;
+}
+
 /** Compact one-line summary for workflow logs, receipts and action copy. */
 export function crossBorderSummary(cb, yearLabelMode = 'inbound') {
   if (!cb?.available) return null;

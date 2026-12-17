@@ -19,6 +19,8 @@ import json
 import os
 from collections import defaultdict
 
+import requests
+
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 RAW = os.path.join(ROOT, "data", "raw", "unmig")
 GS = ["optimistic", "climate_friendly", "inclusive", "pessimistic"]
@@ -46,6 +48,47 @@ with open(os.path.join(RAW, "iso.csv"), newline="", encoding="utf-8") as f:
         iso_by_num[num] = a3
         iso_by_name[r["name"].strip().lower()] = a3
         name_by_iso[a3] = r["name"].strip()
+
+# --- Country label points (Natural Earth 1:50m, LABEL_X/LABEL_Y) and World Bank income group ---
+geo_pts = {}
+try:
+    gj = json.load(open(os.path.join(ROOT, "server", "data", "countries50.geojson"), encoding="utf-8"))
+    for feat in gj.get("features", []):
+        p = feat.get("properties", {})
+        code = (p.get("ISO_A3") or p.get("ADM0_A3") or "").strip().lower()
+        if len(code) != 3 or code == "-99":
+            continue
+        lx, ly = p.get("LABEL_X"), p.get("LABEL_Y")
+        if lx is None or ly is None:
+            geom = feat.get("geometry", {})
+            def walk(c):
+                if isinstance(c, (list, tuple)) and c and isinstance(c[0], (int, float)):
+                    yield c
+                elif isinstance(c, (list, tuple)):
+                    for x in c:
+                        yield from walk(x)
+            pts = list(walk(geom.get("coordinates", [])))
+            if pts:
+                lx = sum(x[0] for x in pts) / len(pts)
+                ly = sum(x[1] for x in pts) / len(pts)
+        if lx is not None and ly is not None:
+            geo_pts[code] = (round(float(lx), 3), round(float(ly), 3))
+except Exception as e:
+    print("warning: country label points unavailable:", e)
+
+income_cache = os.path.join(RAW, "wb_income_2024.json")
+hic = set()
+try:
+    if not os.path.exists(income_cache):
+        r = requests.get("https://api.worldbank.org/v2/country?format=json&per_page=400&date=2024", timeout=30)
+        r.raise_for_status()
+        open(income_cache, "wb").write(r.content)
+    wb = json.load(open(income_cache, encoding="utf-8"))
+    rows = wb[1] if isinstance(wb, list) and len(wb) > 1 else []
+    hic = {str(row.get("id", "")).lower() for row in rows if (row.get("incomeLevel") or {}).get("id") == "HIC"}
+    print("World Bank high-income economies loaded:", len(hic))
+except Exception as e:
+    print("warning: World Bank income classification unavailable:", e)
 
 ground = json.load(open(os.path.join(ROOT, "server", "data", "groundswell_manifest.json")))
 gs = ground["countries"]  # keys are lowercase ISO3
@@ -147,18 +190,22 @@ for d, corridor in bilateral.items():
             "potential2050": pots,
         })
     top.sort(key=lambda x: -x["potential2050"]["pessimistic"])
+    pt = geo_pts.get(d)
     out_dest[d] = {
         "name": dest_names.get(d, d.upper()),
         "population2024": dest_pop.get(d) or None,
         "stock2024": dest_stock.get(d),
+        "lat": pt[1] if pt else None,
+        "lon": pt[0] if pt else None,
+        "highIncome": d in hic,
         "pressures": pressures,
-        "topOrigins": top[:12],
+        "topOrigins": top[:15],
     }
 
 out_origins = {}
 for o in gs:
     corridors = []
-    for d, stock, share in shares_for_origin(o)[:10]:
+    for d, stock, share in shares_for_origin(o)[:12]:
         corridors.append({
             "code": d,
             "name": dest_names.get(d, d.upper()),
@@ -167,14 +214,20 @@ for o in gs:
             "destStock2024": dest_stock.get(d),
             "destPopulation2024": dest_pop.get(d),
         })
+    pt = geo_pts.get(o)
     out_origins[o] = {
         "name": name_by_iso.get(o, o.upper()),
+        "lat": pt[1] if pt else None,
+        "lon": pt[0] if pt else None,
+        "highIncome": o in hic,
         "corridors": corridors,
     }
 
 manifest = {
     "source": "UN DESA International Migrant Stock 2024 (destination-origin matrix, DataHub reshape) + World Bank Groundswell country totals",
     "matrixYear": 2024,
+    "incomeSource": "World Bank country income classification (FY2024; high-income = HIC)",
+    "incomeHighIncomeCount": len(hic),
     "world": world,
     "method": (
         "Corridor-weighted potential = sum over Groundswell origin countries of "

@@ -142,7 +142,7 @@ function CrossBorderPanel({ cb, countryName, onOpenMethod }: { cb: CrossBorderDa
       )}
 
       <div className="cb-method">
-        <b>How honest is this number?</b> It is a deliberately generous ceiling, not a prediction of border crossings. Most climate displacement is internal; this proxy assumes every projected internal climate migrant could move abroad and that diaspora shares stay frozen at 2024 levels. It ignores future corridor formation, policy, cost, return migration and transit. The value is in showing <i>where existing ties concentrate pressure</i> — including in rich countries that Groundswell&apos;s internal-only model leaves unrated.
+        <b>How honest is this number?</b> It is a deliberately generous ceiling, not a prediction of border crossings. Most climate displacement is internal; this proxy assumes every projected internal climate migrant could move abroad and that diaspora shares stay frozen at 2024 levels. It ignores future corridor formation, policy, cost, return migration and transit. The value is in showing <i>where existing ties concentrate pressure</i> — including in rich countries that Groundswell&apos;s internal-only model leaves unrated. The map&apos;s <b>Into rich countries</b> layer and the story clip show this corridor ceiling globally; Gulf states &amp; Hong Kong show high shares because existing migrant stocks already make up a large share of their population.
         <button className="text-link inline" onClick={onOpenMethod}>Method &amp; limits</button>
       </div>
     </div>

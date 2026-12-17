@@ -1,5 +1,5 @@
 import type { ComponentType } from 'react';
-import { BookOpen, Check, CloudRain, Droplets, Share2, Sparkles, Sun, ThermometerSun, Users, Waves, Wind } from 'lucide-react';
+import { BookOpen, Check, CloudRain, Droplets, Film, Share2, Sparkles, Sun, ThermometerSun, Users, Waves, Wind } from 'lucide-react';
 import type { ProgressionChapter, ProgressionData } from '../types';
 
 const PILLAR_LABEL: Record<string, string> = {
@@ -97,9 +97,10 @@ interface Props {
   onYearChange: (y: number) => void;
   onShare: () => void;
   onOpenStory: () => void;
+  onOpenClip?: () => void;
 }
 
-export function ProgressionView({ progression, selectedYear, shared, onYearChange, onShare, onOpenStory }: Props) {
+export function ProgressionView({ progression, selectedYear, shared, onYearChange, onShare, onOpenStory, onOpenClip }: Props) {
   const p = progression;
   return (
     <section className="block progression-block" aria-label="How this place fares over time">
@@ -117,6 +118,11 @@ export function ProgressionView({ progression, selectedYear, shared, onYearChang
         <button className="prog-action" onClick={onOpenStory}>
           <BookOpen size={13} /> Open story view
         </button>
+        {onOpenClip && (
+          <button className="prog-action" onClick={onOpenClip}>
+            <Film size={13} /> Watch the clip
+          </button>
+        )}
         <span className="prog-actions-hint">The link restores this place, your selected year and the full 2025–2100 progression.</span>
       </div>
       <ProgressionList progression={p} selectedYear={selectedYear} onYearChange={onYearChange} />

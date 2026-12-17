@@ -24,6 +24,7 @@ interface Props {
   onScenarioChange: (s: ScenarioKey) => void;
   onShowExtreme?: () => void;
   onOpenStory?: () => void;
+  onOpenClip?: () => void;
 }
 
 const ACTION_ICONS: Record<string, React.ComponentType<{ size?: number; strokeWidth?: number }>> = {
@@ -61,7 +62,7 @@ function ActionCard({ action }: { action: ActionItem }) {
   );
 }
 
-export function ReportView({ report, shared, onShare, onOpenMethod, onYearChange, onScenarioChange, onShowExtreme, onOpenStory }: Props) {
+export function ReportView({ report, shared, onShare, onOpenMethod, onYearChange, onScenarioChange, onShowExtreme, onOpenStory, onOpenClip }: Props) {
   const r = report;
   const tier = r.score.tier;
   const color = tierColor(tier);
@@ -173,6 +174,7 @@ export function ReportView({ report, shared, onShare, onOpenMethod, onYearChange
           onYearChange={onYearChange}
           onShare={onShare}
           onOpenStory={onOpenStory || (() => {})}
+          onOpenClip={onOpenClip}
         />
       )}
 

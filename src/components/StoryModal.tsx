@@ -1,16 +1,17 @@
 import { useEffect } from 'react';
-import { ArrowRight, Check, MapPin, Share2, X } from 'lucide-react';
+import { ArrowRight, Check, Film, MapPin, Share2, X } from 'lucide-react';
 import type { Report } from '../types';
 import { ProgressionList } from './ProgressionView';
 import { scoreRounded, tierColor } from '../lib/format';
 
-export function StoryModal({ open, report, shared, onClose, onShare, onExplore }: {
+export function StoryModal({ open, report, shared, onClose, onShare, onExplore, onOpenClip }: {
   open: boolean;
   report: Report;
   shared: boolean;
   onClose: () => void;
   onShare: () => void;
   onExplore: (y: number) => void;
+  onOpenClip?: () => void;
 }) {
   useEffect(() => {
     if (!open) return;
@@ -72,6 +73,11 @@ export function StoryModal({ open, report, shared, onClose, onShare, onExplore }
               {shared ? <Check size={15} /> : <Share2 size={15} />}
               {shared ? 'Link copied' : 'Share this progression'}
             </button>
+            {onOpenClip && (
+              <button className="btn-outline" onClick={onOpenClip}>
+                <Film size={15} /> Watch the clip
+              </button>
+            )}
             <button className="btn-outline" onClick={onClose}>
               Open full report <ArrowRight size={15} />
             </button>

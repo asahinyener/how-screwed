@@ -1203,7 +1203,7 @@ export function synthesizeReport(bundle, { year, scenario, name, workflow = [] }
     meta,
     location: {
       name: place, country: geo.country || '', officialCountry: geo.countryOfficial || geo.country || '',
-      iso2: geo.iso2 || null, continent: geo.continent || null, subregion: geo.subregion || null,
+      iso3: geo.iso3 || null, iso2: geo.iso2 || null, continent: geo.continent || null, subregion: geo.subregion || null,
       lat: geo.lat, lon: geo.lon, elevationM: geo.elevationM, coastDistKm: geo.coastDistKm,
       nearestPlace: geo.nearestPlace || null,
     },

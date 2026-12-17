@@ -1,5 +1,5 @@
 export type ScenarioKey = 'ssp126' | 'ssp245' | 'ssp370' | 'ssp585';
-export type MapMode = 'land' | 'heat' | 'dry' | 'wet' | 'extreme' | 'migration';
+export type MapMode = 'land' | 'heat' | 'dry' | 'wet' | 'extreme' | 'migration' | 'inbound';
 
 export interface Tier {
   key: string;
@@ -299,6 +299,47 @@ export interface ProgressionData {
   chapters: ProgressionChapter[];
   summary: string;
 }
+export interface InboundDestination {
+  code: string;
+  name: string;
+  lat: number;
+  lon: number;
+  highIncome: boolean;
+  migrants: number;
+  sharePct: number | null;
+  per1000: number | null;
+  population2024: number | null;
+  stock2024: number | null;
+}
+export interface InboundFlow {
+  originCode: string;
+  originName: string;
+  originLat: number;
+  originLon: number;
+  destCode: string;
+  destName: string;
+  destLat: number;
+  destLon: number;
+  highIncome: boolean;
+  potential: number;
+  corridorSharePct: number;
+}
+export interface CrossBorderMapData {
+  scenario: ScenarioKey;
+  year: number;
+  dataYear: number;
+  clampedToHorizon: boolean;
+  mixLabel: string;
+  incomeSource: string;
+  world: { stock2024: number; population2024: number; highIncomeStock2024: number; highIncomeSharePct: number };
+  destinations: InboundDestination[];
+  flows: InboundFlow[];
+  flowCountTotal: number;
+  source: string;
+  method: string;
+  caveats: string[];
+  note: string;
+}
 export interface Report {
   meta: {
     place: string;
@@ -320,6 +361,7 @@ export interface Report {
     name: string;
     country: string;
     officialCountry: string;
+    iso3?: string | null;
     iso2: string | null;
     continent: string | null;
     subregion: string | null;

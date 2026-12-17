@@ -6,6 +6,7 @@ import { SCENARIO_META, SCENARIOS, PERIODS, manifest } from './grid.js';
 import { randomCity, poolStats, searchPlaces } from './geo.js';
 import { researchAndSynthesize, reportFor, STEP_DEFS } from './research.js';
 import { renderMapPng, renderMapFlatPng, MAP_CORNERS } from './mapRaster.js';
+import { crossBorderMapData } from './crossborder.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.join(__dirname, '..');
@@ -139,6 +140,20 @@ app.get('/api/map-flat.png', (req, res) => {
 });
 
 app.get('/api/map-corners', (_req, res) => res.json({ corners: MAP_CORNERS }));
+
+app.get('/api/crossborder-map', (req, res) => {
+  try {
+    const scenario = SCENARIOS.includes(String(req.query.scenario)) ? String(req.query.scenario) : 'ssp370';
+    const year = Math.max(2030, Math.min(2050, Number(req.query.year) || 2050));
+    const flowLimit = Math.max(10, Math.min(200, Number(req.query.flows) || 100));
+    const data = crossBorderMapData({ scenario, year, flowLimit });
+    res.set('Cache-Control', 'public, max-age=3600');
+    res.json(data);
+  } catch (e) {
+    console.error('crossborder map error', e);
+    res.status(500).json({ error: 'crossborder_map_failed', message: e.message });
+  }
+});
 
 // Static frontend (production build)
 const DIST = path.join(ROOT, 'dist');
