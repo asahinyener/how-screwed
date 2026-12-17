@@ -1,0 +1,450 @@
+{
+ "afg": {
+  "key": "data/Groundswell/climmig-groundswell-pop-mig-proj-1-8-ssps-rcps-2010-2050-afg-gpkg.zip",
+  "size": 7002907
+ },
+ "ago": {
+  "key": "data/Groundswell/climmig-groundswell-pop-mig-proj-1-8-ssps-rcps-2010-2050-ago-gpkg.zip",
+  "size": 10462203
+ },
+ "alb": {
+  "key": "data/Groundswell/climmig-groundswell-pop-mig-proj-1-8-ssps-rcps-2010-2050-alb-gpkg.zip",
+  "size": 1167241
+ },
+ "arg": {
+  "key": "data/Groundswell/climmig-groundswell-pop-mig-proj-1-8-ssps-rcps-2010-2050-arg-gpkg.zip",
+  "size": 27934875
+ },
+ "arm": {
+  "key": "data/Groundswell/climmig-groundswell-pop-mig-proj-1-8-ssps-rcps-2010-2050-arm-gpkg.zip",
+  "size": 1184182
+ },
+ "aze": {
+  "key": "data/Groundswell/climmig-groundswell-pop-mig-proj-1-8-ssps-rcps-2010-2050-aze-gpkg.zip",
+  "size": 1892488
+ },
+ "bdi": {
+  "key": "data/Groundswell/climmig-groundswell-africa-pop-mig-proj-1-8-ssps-rcps-2010-2050-bdi-gpkg.zip",
+  "size": 3894569
+ },
+ "ben": {
+  "key": "data/Groundswell/climmig-groundswell-africa-pop-mig-proj-1-8-ssps-rcps-2010-2050-ben-gpkg.zip",
+  "size": 4628966
+ },
+ "bfa": {
+  "key": "data/Groundswell/climmig-groundswell-africa-pop-mig-proj-1-8-ssps-rcps-2010-2050-bfa-gpkg.zip",
+  "size": 5905342
+ },
+ "bgd": {
+  "key": "data/Groundswell/climmig-groundswell-pop-mig-proj-1-8-ssps-rcps-2010-2050-bgd-gpkg.zip",
+  "size": 2272113
+ },
+ "bgr": {
+  "key": "data/Groundswell/climmig-groundswell-pop-mig-proj-1-8-ssps-rcps-2010-2050-bgr-gpkg.zip",
+  "size": 2173432
+ },
+ "bih": {
+  "key": "data/Groundswell/climmig-groundswell-pop-mig-proj-1-8-ssps-rcps-2010-2050-bih-gpkg.zip",
+  "size": 1456187
+ },
+ "blz": {
+  "key": "data/Groundswell/climmig-groundswell-pop-mig-proj-1-8-ssps-rcps-2010-2050-blz-gpkg.zip",
+  "size": 1052529
+ },
+ "bol": {
+  "key": "data/Groundswell/climmig-groundswell-pop-mig-proj-1-8-ssps-rcps-2010-2050-bol-gpkg.zip",
+  "size": 9732856
+ },
+ "bra": {
+  "key": "data/Groundswell/climmig-groundswell-pop-mig-proj-1-8-ssps-rcps-2010-2050-bra-gpkg.zip",
+  "size": 68905950
+ },
+ "btn": {
+  "key": "data/Groundswell/climmig-groundswell-pop-mig-proj-1-8-ssps-rcps-2010-2050-btn-gpkg.zip",
+  "size": 1200020
+ },
+ "bwa": {
+  "key": "data/Groundswell/climmig-groundswell-pop-mig-proj-1-8-ssps-rcps-2010-2050-bwa-gpkg.zip",
+  "size": 5399684
+ },
+ "caf": {
+  "key": "data/Groundswell/climmig-groundswell-pop-mig-proj-1-8-ssps-rcps-2010-2050-caf-gpkg.zip",
+  "size": 5668059
+ },
+ "chl": {
+  "key": "data/Groundswell/climmig-groundswell-pop-mig-proj-1-8-ssps-rcps-2010-2050-chl-gpkg.zip",
+  "size": 10295191
+ },
+ "chn": {
+  "key": "data/Groundswell/climmig-groundswell-pop-mig-proj-1-8-ssps-rcps-2010-2050-chn-gpkg.zip",
+  "size": 86237780
+ },
+ "civ": {
+  "key": "data/Groundswell/climmig-groundswell-africa-pop-mig-proj-1-8-ssps-rcps-2010-2050-civ-gpkg.zip",
+  "size": 6282070
+ },
+ "cmr": {
+  "key": "data/Groundswell/climmig-groundswell-pop-mig-proj-1-8-ssps-rcps-2010-2050-cmr-gpkg.zip",
+  "size": 4629019
+ },
+ "cod": {
+  "key": "data/Groundswell/climmig-groundswell-pop-mig-proj-1-8-ssps-rcps-2010-2050-cod-gpkg.zip",
+  "size": 17699551
+ },
+ "cog": {
+  "key": "data/Groundswell/climmig-groundswell-pop-mig-proj-1-8-ssps-rcps-2010-2050-cog-gpkg.zip",
+  "size": 3547094
+ },
+ "col": {
+  "key": "data/Groundswell/climmig-groundswell-pop-mig-proj-1-8-ssps-rcps-2010-2050-col-gpkg.zip",
+  "size": 10079224
+ },
+ "com": {
+  "key": "data/Groundswell/climmig-groundswell-pop-mig-proj-1-8-ssps-rcps-2010-2050-com-gpkg.zip",
+  "size": 828325
+ },
+ "cpv": {
+  "key": "data/Groundswell/climmig-groundswell-africa-pop-mig-proj-1-8-ssps-rcps-2010-2050-cpv-gpkg.zip",
+  "size": 3730037
+ },
+ "cri": {
+  "key": "data/Groundswell/climmig-groundswell-pop-mig-proj-1-8-ssps-rcps-2010-2050-cri-gpkg.zip",
+  "size": 1324491
+ },
+ "dji": {
+  "key": "data/Groundswell/climmig-groundswell-pop-mig-proj-1-8-ssps-rcps-2010-2050-dji-gpkg.zip",
+  "size": 1014049
+ },
+ "dza": {
+  "key": "data/Groundswell/climmig-groundswell-pop-mig-proj-1-8-ssps-rcps-2010-2050-dza-gpkg.zip",
+  "size": 22602954
+ },
+ "ecu": {
+  "key": "data/Groundswell/climmig-groundswell-pop-mig-proj-1-8-ssps-rcps-2010-2050-ecu-gpkg.zip",
+  "size": 3122906
+ },
+ "egy": {
+  "key": "data/Groundswell/climmig-groundswell-pop-mig-proj-1-8-ssps-rcps-2010-2050-egy-gpkg.zip",
+  "size": 3652660
+ },
+ "eri": {
+  "key": "data/Groundswell/climmig-groundswell-pop-mig-proj-1-8-ssps-rcps-2010-2050-eri-gpkg.zip",
+  "size": 1953944
+ },
+ "eth": {
+  "key": "data/Groundswell/climmig-groundswell-pop-mig-proj-1-8-ssps-rcps-2010-2050-eth-gpkg.zip",
+  "size": 9824639
+ },
+ "gab": {
+  "key": "data/Groundswell/climmig-groundswell-pop-mig-proj-1-8-ssps-rcps-2010-2050-gab-gpkg.zip",
+  "size": 3041928
+ },
+ "geo": {
+  "key": "data/Groundswell/climmig-groundswell-pop-mig-proj-1-8-ssps-rcps-2010-2050-geo-gpkg.zip",
+  "size": 1676893
+ },
+ "gha": {
+  "key": "data/Groundswell/climmig-groundswell-africa-pop-mig-proj-1-8-ssps-rcps-2010-2050-gha-gpkg.zip",
+  "size": 5621450
+ },
+ "gin": {
+  "key": "data/Groundswell/climmig-groundswell-africa-pop-mig-proj-1-8-ssps-rcps-2010-2050-gin-gpkg.zip",
+  "size": 5765083
+ },
+ "gmb": {
+  "key": "data/Groundswell/climmig-groundswell-africa-pop-mig-proj-1-8-ssps-rcps-2010-2050-gmb-gpkg.zip",
+  "size": 3783406
+ },
+ "gnb": {
+  "key": "data/Groundswell/climmig-groundswell-africa-pop-mig-proj-1-8-ssps-rcps-2010-2050-gnb-gpkg.zip",
+  "size": 4017695
+ },
+ "gnq": {
+  "key": "data/Groundswell/climmig-groundswell-pop-mig-proj-1-8-ssps-rcps-2010-2050-gnq-gpkg.zip",
+  "size": 1068514
+ },
+ "gtm": {
+  "key": "data/Groundswell/climmig-groundswell-pop-mig-proj-1-8-ssps-rcps-2010-2050-gtm-gpkg.zip",
+  "size": 1794934
+ },
+ "guf": {
+  "key": "data/Groundswell/climmig-groundswell-pop-mig-proj-1-8-ssps-rcps-2010-2050-guf-gpkg.zip",
+  "size": 1496305
+ },
+ "guy": {
+  "key": "data/Groundswell/climmig-groundswell-pop-mig-proj-1-8-ssps-rcps-2010-2050-guy-gpkg.zip",
+  "size": 2608405
+ },
+ "hnd": {
+  "key": "data/Groundswell/climmig-groundswell-pop-mig-proj-1-8-ssps-rcps-2010-2050-hnd-gpkg.zip",
+  "size": 1882250
+ },
+ "hrv": {
+  "key": "data/Groundswell/climmig-groundswell-pop-mig-proj-1-8-ssps-rcps-2010-2050-hrv-gpkg.zip",
+  "size": 1771831
+ },
+ "idn": {
+  "key": "data/Groundswell/climmig-groundswell-pop-mig-proj-1-8-ssps-rcps-2010-2050-idn-gpkg.zip",
+  "size": 20925191
+ },
+ "ind": {
+  "key": "data/Groundswell/climmig-groundswell-pop-mig-proj-1-8-ssps-rcps-2010-2050-ind-gpkg.zip",
+  "size": 29009114
+ },
+ "kaz": {
+  "key": "data/Groundswell/climmig-groundswell-pop-mig-proj-1-8-ssps-rcps-2010-2050-kaz-gpkg.zip",
+  "size": 34957252
+ },
+ "ken": {
+  "key": "data/Groundswell/climmig-groundswell-africa-pop-mig-proj-1-8-ssps-rcps-2010-2050-ken-gpkg.zip",
+  "size": 8365760
+ },
+ "kgz": {
+  "key": "data/Groundswell/climmig-groundswell-pop-mig-proj-1-8-ssps-rcps-2010-2050-kgz-gpkg.zip",
+  "size": 3154141
+ },
+ "khm": {
+  "key": "data/Groundswell/climmig-groundswell-pop-mig-proj-1-8-ssps-rcps-2010-2050-khm-gpkg.zip",
+  "size": 2473571
+ },
+ "kos": {
+  "key": "data/Groundswell/climmig-groundswell-pop-mig-proj-1-8-ssps-rcps-2010-2050-kos-gpkg.zip",
+  "size": 958629
+ },
+ "lao": {
+  "key": "data/Groundswell/climmig-groundswell-pop-mig-proj-1-8-ssps-rcps-2010-2050-lao-gpkg.zip",
+  "size": 3033485
+ },
+ "lbr": {
+  "key": "data/Groundswell/climmig-groundswell-africa-pop-mig-proj-1-8-ssps-rcps-2010-2050-lbr-gpkg.zip",
+  "size": 4503207
+ },
+ "lby": {
+  "key": "data/Groundswell/climmig-groundswell-pop-mig-proj-1-8-ssps-rcps-2010-2050-lby-gpkg.zip",
+  "size": 15887246
+ },
+ "lka": {
+  "key": "data/Groundswell/climmig-groundswell-pop-mig-proj-1-8-ssps-rcps-2010-2050-lka-gpkg.zip",
+  "size": 1417681
+ },
+ "lso": {
+  "key": "data/Groundswell/climmig-groundswell-pop-mig-proj-1-8-ssps-rcps-2010-2050-lso-gpkg.zip",
+  "size": 1122493
+ },
+ "mar": {
+  "key": "data/Groundswell/climmig-groundswell-pop-mig-proj-1-8-ssps-rcps-2010-2050-mar-gpkg.zip",
+  "size": 5020597
+ },
+ "mdg": {
+  "key": "data/Groundswell/climmig-groundswell-pop-mig-proj-1-8-ssps-rcps-2010-2050-mdg-gpkg.zip",
+  "size": 6094320
+ },
+ "mdv": {
+  "key": "data/Groundswell/climmig-groundswell-pop-mig-proj-1-8-ssps-rcps-2010-2050-mdv-gpkg.zip",
+  "size": 989346
+ },
+ "mex": {
+  "key": "data/Groundswell/climmig-groundswell-pop-mig-proj-1-8-ssps-rcps-2010-2050-mex-gpkg.zip",
+  "size": 18270217
+ },
+ "mkd": {
+  "key": "data/Groundswell/climmig-groundswell-pop-mig-proj-1-8-ssps-rcps-2010-2050-mkd-gpkg.zip",
+  "size": 1109414
+ },
+ "mli": {
+  "key": "data/Groundswell/climmig-groundswell-africa-pop-mig-proj-1-8-ssps-rcps-2010-2050-mli-gpkg.zip",
+  "size": 13875896
+ },
+ "mmr": {
+  "key": "data/Groundswell/climmig-groundswell-pop-mig-proj-1-8-ssps-rcps-2010-2050-mmr-gpkg.zip",
+  "size": 7441714
+ },
+ "mne": {
+  "key": "data/Groundswell/climmig-groundswell-pop-mig-proj-1-8-ssps-rcps-2010-2050-mne-gpkg.zip",
+  "size": 989366
+ },
+ "mng": {
+  "key": "data/Groundswell/climmig-groundswell-pop-mig-proj-1-8-ssps-rcps-2010-2050-mng-gpkg.zip",
+  "size": 19600552
+ },
+ "moz": {
+  "key": "data/Groundswell/climmig-groundswell-pop-mig-proj-1-8-ssps-rcps-2010-2050-moz-gpkg.zip",
+  "size": 7576920
+ },
+ "mrt": {
+  "key": "data/Groundswell/climmig-groundswell-africa-pop-mig-proj-1-8-ssps-rcps-2010-2050-mrt-gpkg.zip",
+  "size": 11958053
+ },
+ "mus": {
+  "key": "data/Groundswell/climmig-groundswell-pop-mig-proj-1-8-ssps-rcps-2010-2050-mus-gpkg.zip",
+  "size": 825097
+ },
+ "mwi": {
+  "key": "data/Groundswell/climmig-groundswell-pop-mig-proj-1-8-ssps-rcps-2010-2050-mwi-gpkg.zip",
+  "size": 1789549
+ },
+ "mys": {
+  "key": "data/Groundswell/climmig-groundswell-pop-mig-proj-1-8-ssps-rcps-2010-2050-mys-gpkg.zip",
+  "size": 4035003
+ },
+ "nam": {
+  "key": "data/Groundswell/climmig-groundswell-pop-mig-proj-1-8-ssps-rcps-2010-2050-nam-gpkg.zip",
+  "size": 7851980
+ },
+ "ner": {
+  "key": "data/Groundswell/climmig-groundswell-africa-pop-mig-proj-1-8-ssps-rcps-2010-2050-ner-gpkg.zip",
+  "size": 12134216
+ },
+ "nga": {
+  "key": "data/Groundswell/climmig-groundswell-africa-pop-mig-proj-1-8-ssps-rcps-2010-2050-nga-gpkg.zip",
+  "size": 11028943
+ },
+ "nic": {
+  "key": "data/Groundswell/climmig-groundswell-pop-mig-proj-1-8-ssps-rcps-2010-2050-nic-gpkg.zip",
+  "size": 1947951
+ },
+ "npl": {
+  "key": "data/Groundswell/climmig-groundswell-pop-mig-proj-1-8-ssps-rcps-2010-2050-npl-gpkg.zip",
+  "size": 2237148
+ },
+ "pak": {
+  "key": "data/Groundswell/climmig-groundswell-pop-mig-proj-1-8-ssps-rcps-2010-2050-pak-gpkg.zip",
+  "size": 9041655
+ },
+ "pan": {
+  "key": "data/Groundswell/climmig-groundswell-pop-mig-proj-1-8-ssps-rcps-2010-2050-pan-gpkg.zip",
+  "size": 1640921
+ },
+ "per": {
+  "key": "data/Groundswell/climmig-groundswell-pop-mig-proj-1-8-ssps-rcps-2010-2050-per-gpkg.zip",
+  "size": 11537713
+ },
+ "phl": {
+  "key": "data/Groundswell/climmig-groundswell-pop-mig-proj-1-8-ssps-rcps-2010-2050-phl-gpkg.zip",
+  "size": 4756690
+ },
+ "png": {
+  "key": "data/Groundswell/climmig-groundswell-pop-mig-proj-1-8-ssps-rcps-2010-2050-png-gpkg.zip",
+  "size": 5700951
+ },
+ "pry": {
+  "key": "data/Groundswell/climmig-groundswell-pop-mig-proj-1-8-ssps-rcps-2010-2050-pry-gpkg.zip",
+  "size": 4157011
+ },
+ "rou": {
+  "key": "data/Groundswell/climmig-groundswell-pop-mig-proj-1-8-ssps-rcps-2010-2050-rou-gpkg.zip",
+  "size": 3733207
+ },
+ "rwa": {
+  "key": "data/Groundswell/climmig-groundswell-africa-pop-mig-proj-1-8-ssps-rcps-2010-2050-rwa-gpkg.zip",
+  "size": 3882091
+ },
+ "sdn": {
+  "key": "data/Groundswell/climmig-groundswell-pop-mig-proj-1-8-ssps-rcps-2010-2050-sdn-gpkg.zip",
+  "size": 14770748
+ },
+ "sen": {
+  "key": "data/Groundswell/climmig-groundswell-africa-pop-mig-proj-1-8-ssps-rcps-2010-2050-sen-gpkg.zip",
+  "size": 5246467
+ },
+ "sle": {
+  "key": "data/Groundswell/climmig-groundswell-africa-pop-mig-proj-1-8-ssps-rcps-2010-2050-sle-gpkg.zip",
+  "size": 4295384
+ },
+ "slv": {
+  "key": "data/Groundswell/climmig-groundswell-pop-mig-proj-1-8-ssps-rcps-2010-2050-slv-gpkg.zip",
+  "size": 1009190
+ },
+ "som": {
+  "key": "data/Groundswell/climmig-groundswell-pop-mig-proj-1-8-ssps-rcps-2010-2050-som-gpkg.zip",
+  "size": 5776708
+ },
+ "srb": {
+  "key": "data/Groundswell/climmig-groundswell-pop-mig-proj-1-8-ssps-rcps-2010-2050-srb-gpkg.zip",
+  "size": 1805698
+ },
+ "ssd": {
+  "key": "data/Groundswell/climmig-groundswell-pop-mig-proj-1-8-ssps-rcps-2010-2050-ssd-gpkg.zip",
+  "size": 5678253
+ },
+ "stp": {
+  "key": "data/Groundswell/climmig-groundswell-africa-pop-mig-proj-1-8-ssps-rcps-2010-2050-stp-gpkg.zip",
+  "size": 3665001
+ },
+ "sur": {
+  "key": "data/Groundswell/climmig-groundswell-pop-mig-proj-1-8-ssps-rcps-2010-2050-sur-gpkg.zip",
+  "size": 2041903
+ },
+ "swz": {
+  "key": "data/Groundswell/climmig-groundswell-pop-mig-proj-1-8-ssps-rcps-2010-2050-swz-gpkg.zip",
+  "size": 977473
+ },
+ "tcd": {
+  "key": "data/Groundswell/climmig-groundswell-pop-mig-proj-1-8-ssps-rcps-2010-2050-tcd-gpkg.zip",
+  "size": 9824516
+ },
+ "tgo": {
+  "key": "data/Groundswell/climmig-groundswell-africa-pop-mig-proj-1-8-ssps-rcps-2010-2050-tgo-gpkg.zip",
+  "size": 4192609
+ },
+ "tha": {
+  "key": "data/Groundswell/climmig-groundswell-pop-mig-proj-1-8-ssps-rcps-2010-2050-tha-gpkg.zip",
+  "size": 5721137
+ },
+ "tjk": {
+  "key": "data/Groundswell/climmig-groundswell-pop-mig-proj-1-8-ssps-rcps-2010-2050-tjk-gpkg.zip",
+  "size": 2501736
+ },
+ "tkm": {
+  "key": "data/Groundswell/climmig-groundswell-pop-mig-proj-1-8-ssps-rcps-2010-2050-tkm-gpkg.zip",
+  "size": 6026524
+ },
+ "tls": {
+  "key": "data/Groundswell/climmig-groundswell-pop-mig-proj-1-8-ssps-rcps-2010-2050-tls-gpkg.zip",
+  "size": 973510
+ },
+ "tun": {
+  "key": "data/Groundswell/climmig-groundswell-pop-mig-proj-1-8-ssps-rcps-2010-2050-tun-gpkg.zip",
+  "size": 2495031
+ },
+ "tur": {
+  "key": "data/Groundswell/climmig-groundswell-pop-mig-proj-1-8-ssps-rcps-2010-2050-tur-gpkg.zip",
+  "size": 9504788
+ },
+ "tza": {
+  "key": "data/Groundswell/climmig-groundswell-africa-pop-mig-proj-1-8-ssps-rcps-2010-2050-tza-gpkg.zip",
+  "size": 10492620
+ },
+ "uga": {
+  "key": "data/Groundswell/climmig-groundswell-africa-pop-mig-proj-1-8-ssps-rcps-2010-2050-uga-gpkg.zip",
+  "size": 5488152
+ },
+ "ury": {
+  "key": "data/Groundswell/climmig-groundswell-pop-mig-proj-1-8-ssps-rcps-2010-2050-ury-gpkg.zip",
+  "size": 2626636
+ },
+ "uzb": {
+  "key": "data/Groundswell/climmig-groundswell-pop-mig-proj-1-8-ssps-rcps-2010-2050-uzb-gpkg.zip",
+  "size": 5901128
+ },
+ "ven": {
+  "key": "data/Groundswell/climmig-groundswell-pop-mig-proj-1-8-ssps-rcps-2010-2050-ven-gpkg.zip",
+  "size": 8414221
+ },
+ "vnm": {
+  "key": "data/Groundswell/climmig-groundswell-pop-mig-proj-1-8-ssps-rcps-2010-2050-vnm-gpkg.zip",
+  "size": 4137057
+ },
+ "zaf": {
+  "key": "data/Groundswell/climmig-groundswell-pop-mig-proj-1-8-ssps-rcps-2010-2050-zaf-gpkg.zip",
+  "size": 12353816
+ },
+ "zmb": {
+  "key": "data/Groundswell/climmig-groundswell-pop-mig-proj-1-8-ssps-rcps-2010-2050-zmb-gpkg.zip",
+  "size": 6756345
+ },
+ "zwe": {
+  "key": "data/Groundswell/climmig-groundswell-pop-mig-proj-1-8-ssps-rcps-2010-2050-zwe-gpkg.zip",
+  "size": 4166919
+ }
+}

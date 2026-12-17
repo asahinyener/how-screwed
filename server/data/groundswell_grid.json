@@ -1,0 +1,108 @@
+{
+ "grid": {
+  "nlat": 360,
+  "nlon": 720,
+  "lat_min": -89.75,
+  "lon_min": -179.75,
+  "res": 0.5
+ },
+ "note": "Relative net climate-attributable population change (%) per 0.5\u00b0 cell; Groundswell horizon 2050; 0 = low signal; missing = -32768",
+ "slices": {
+  "ssp126|2030": {
+   "offset": 0,
+   "bytes": 518400,
+   "scale": 0.01,
+   "min": -40.0,
+   "max": 40.0,
+   "missing": -32768
+  },
+  "ssp126|2040": {
+   "offset": 518400,
+   "bytes": 518400,
+   "scale": 0.01,
+   "min": -40.0,
+   "max": 40.0,
+   "missing": -32768
+  },
+  "ssp126|2050": {
+   "offset": 1036800,
+   "bytes": 518400,
+   "scale": 0.01,
+   "min": -40.0,
+   "max": 40.0,
+   "missing": -32768
+  },
+  "ssp245|2030": {
+   "offset": 1555200,
+   "bytes": 518400,
+   "scale": 0.01,
+   "min": -40.0,
+   "max": 40.0,
+   "missing": -32768
+  },
+  "ssp245|2040": {
+   "offset": 2073600,
+   "bytes": 518400,
+   "scale": 0.01,
+   "min": -40.0,
+   "max": 40.0,
+   "missing": -32768
+  },
+  "ssp245|2050": {
+   "offset": 2592000,
+   "bytes": 518400,
+   "scale": 0.01,
+   "min": -40.0,
+   "max": 40.0,
+   "missing": -32768
+  },
+  "ssp370|2030": {
+   "offset": 3110400,
+   "bytes": 518400,
+   "scale": 0.01,
+   "min": -40.0,
+   "max": 40.0,
+   "missing": -32768
+  },
+  "ssp370|2040": {
+   "offset": 3628800,
+   "bytes": 518400,
+   "scale": 0.01,
+   "min": -40.0,
+   "max": 40.0,
+   "missing": -32768
+  },
+  "ssp370|2050": {
+   "offset": 4147200,
+   "bytes": 518400,
+   "scale": 0.01,
+   "min": -40.0,
+   "max": 40.0,
+   "missing": -32768
+  },
+  "ssp585|2030": {
+   "offset": 4665600,
+   "bytes": 518400,
+   "scale": 0.01,
+   "min": -40.0,
+   "max": 40.0,
+   "missing": -32768
+  },
+  "ssp585|2040": {
+   "offset": 5184000,
+   "bytes": 518400,
+   "scale": 0.01,
+   "min": -40.0,
+   "max": 40.0,
+   "missing": -32768
+  },
+  "ssp585|2050": {
+   "offset": 5702400,
+   "bytes": 518400,
+   "scale": 0.01,
+   "min": -40.0,
+   "max": 40.0,
+   "missing": -32768
+  }
+ }
+}
