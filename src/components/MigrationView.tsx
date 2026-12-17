@@ -48,23 +48,27 @@ export function MigrationView({ migration, scenario, onScenarioChange, onOpenMet
               <Users size={20} strokeWidth={2.2} />
             </div>
             <div>
-              <div className="mig-panel-label">{m.iso3 ? `${m.iso3} · ` : ''}OUTSIDE THE GROUNDSWELL MODEL</div>
-              <h4>{m.countryName} is not one of the 112 countries modelled.</h4>
+              <div className="mig-panel-label">{m.iso3 ? `${m.iso3} · ` : ''}UNRATED — RICH-COUNTRY BLIND SPOT</div>
+              <h4>{m.countryName} is outside Groundswell&apos;s 112-country model. That is not a clean bill of health.</h4>
             </div>
           </div>
           <p className="migration-mechanism">{m.mechanism}</p>
           <div className="mig-global-stats">
             <div>
               <b>{(g.upTo / 1e6).toFixed(0)}M</b>
-              <span>internal climate migrants by 2050 across modelled countries under the pessimistic scenario</span>
+              <span>internal climate migrants by 2050 across the 112 modelled countries (pessimistic scenario)</span>
             </div>
             <div>
               <b>{(g.lowEnd / 1e6).toFixed(0)}M</b>
-              <span>low end with rapid, inclusive development — an 80% reduction</span>
+              <span>low end with rapid, inclusive development — an 80% reduction inside those countries</span>
             </div>
             <div>
-              <b>{g.countriesModelled}</b>
-              <span>low- and middle-income countries modelled; most high-income countries, the Middle East and many small island states are not</span>
+              <b>{g.destinationSharePct ?? 64}%</b>
+              <span>of the world&apos;s 281M international migrants live in high-income countries (UN DESA, 2020)</span>
+            </div>
+            <div>
+              <b>0</b>
+              <span>Groundswell scenarios count cross-border climate movement — rich countries are insulated in the data, not in reality</span>
             </div>
           </div>
           <div className="evidence-note">

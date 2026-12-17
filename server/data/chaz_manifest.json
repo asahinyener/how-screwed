@@ -1,0 +1,84 @@
+{
+ "grid": {
+  "nlat": 360,
+  "nlon": 720,
+  "lat_min": -89.75,
+  "lon_min": -179.75,
+  "res": 0.5
+ },
+ "note": "CHAZ annual exceedance probability (median) of tropical-cyclone categories; hist=1951-2014, fut=SSP2-4.5 2035-2064. Missing cells = below threshold / no cyclones.",
+ "slices": {
+  "tccat1|hist": {
+   "offset": 0,
+   "bytes": 518400,
+   "scale": 0.0001,
+   "missing": -32768
+  },
+  "tccat1|fut": {
+   "offset": 518400,
+   "bytes": 518400,
+   "scale": 0.0001,
+   "missing": -32768
+  },
+  "tccat2|hist": {
+   "offset": 1036800,
+   "bytes": 518400,
+   "scale": 0.0001,
+   "missing": -32768
+  },
+  "tccat2|fut": {
+   "offset": 1555200,
+   "bytes": 518400,
+   "scale": 0.0001,
+   "missing": -32768
+  },
+  "tccat3|hist": {
+   "offset": 2073600,
+   "bytes": 518400,
+   "scale": 0.0001,
+   "missing": -32768
+  },
+  "tccat3|fut": {
+   "offset": 2592000,
+   "bytes": 518400,
+   "scale": 0.0001,
+   "missing": -32768
+  },
+  "tccat4|hist": {
+   "offset": 3110400,
+   "bytes": 518400,
+   "scale": 0.0001,
+   "missing": -32768
+  },
+  "tccat4|fut": {
+   "offset": 3628800,
+   "bytes": 518400,
+   "scale": 0.0001,
+   "missing": -32768
+  },
+  "tccat5|hist": {
+   "offset": 4147200,
+   "bytes": 518400,
+   "scale": 0.0001,
+   "missing": -32768
+  },
+  "tccat5|fut": {
+   "offset": 4665600,
+   "bytes": 518400,
+   "scale": 0.0001,
+   "missing": -32768
+  },
+  "tcts|hist": {
+   "offset": 5184000,
+   "bytes": 518400,
+   "scale": 0.0001,
+   "missing": -32768
+  },
+  "tcts|fut": {
+   "offset": 5702400,
+   "bytes": 518400,
+   "scale": 0.0001,
+   "missing": -32768
+  }
+ }
+}

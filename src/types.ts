@@ -160,9 +160,27 @@ export interface MigrationData {
   headline: string;
   mechanism: string;
   evidenceNote: string;
-  global?: { upTo: number; lowEnd: number; countriesModelled: number; regions?: { name: string; upTo: number }[] };
+  global?: { upTo: number; lowEnd: number; countriesModelled: number; destinationSharePct?: number; internationalMigrants?: number; regions?: { name: string; upTo: number }[] };
 }
 
+export interface ThresholdEvent {
+  id: string; pillar: string; year: number; already: boolean; title: string; metric: string;
+  threshold: number; value: number; unit: string; decimals: number; thresholdText: string; because: string;
+}
+export interface ThresholdsData {
+  scenario: ScenarioKey; scenarioCode: string; scenarioName: string; year: number; events: ThresholdEvent[];
+}
+export interface ExtremeComponent {
+  key: string; title: string; score: number; level: string; active: boolean; weightPct: number;
+  stats: { label: string; value: number | null; unit: string; decimals: number }[];
+  mechanism: string; note?: string;
+}
+export interface ExtremeData {
+  index: number; level: string; avg: number; worst: number; worstKey: string;
+  components: ExtremeComponent[];
+  events: { key: string; label: string; score: number; level: string }[];
+  scenario: ScenarioKey; source: string; note: string; evidenceNote: string;
+}
 export interface Report {
   meta: {
     place: string;
@@ -233,6 +251,8 @@ export interface Report {
   scenarios: ScenarioComparison[];
   gap: Report['summary']['gap'];
   migration: MigrationData;
+  extreme: ExtremeData;
+  thresholds: ThresholdsData;
   actions: ActionItem[];
   receipts: Receipt[];
   workflow: WorkflowStep[];

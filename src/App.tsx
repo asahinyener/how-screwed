@@ -18,6 +18,7 @@ const DEFAULT_STEPS = [
   { id: 'river', title: 'Read the river record' },
   { id: 'migration', title: 'Check climate migration (Groundswell)' },
   { id: 'coast', title: 'Check sea level & coastal exposure' },
+  { id: 'extreme', title: 'Check extreme weather & tipping points' },
   { id: 'verdict', title: 'Weigh the evidence' },
 ];
 

@@ -7,6 +7,8 @@ import type { ActionItem, Hazard, Report, ScenarioKey } from '../types';
 import { HazardCard } from './HazardCard';
 import { TimelineChart } from './TimelineChart';
 import { MigrationView } from './MigrationView';
+import { ThresholdTimeline } from './ThresholdTimeline';
+import { ExtremeView } from './ExtremeView';
 import {
   coords, fmt, fmtSigned, hazardColor, hazardSortValue, scoreRounded, tierColor, fmtCompact,
 } from '../lib/format';
@@ -75,7 +77,7 @@ export function ReportView({ report, shared, onShare, onOpenMethod, onYearChange
   const isInterpolated = r.meta.interpolated;
   const mig = r.migration;
   const migBadge = !mig?.covered
-    ? 'outside Groundswell model'
+    ? 'unrated — rich-country blind spot'
     : !mig.local?.found
     ? 'national picture only'
     : mig.local.dir === 'in'
@@ -149,6 +151,11 @@ export function ReportView({ report, shared, onShare, onOpenMethod, onYearChange
           <span className="pill strong">{r.meta.scenarioCode} · {r.meta.scenarioName}</span>
           <span className="pill">{isInterpolated ? `≈ 20-yr ${winLabel}` : `${winLabel} 20-yr average`}</span>
           <span className="pill">Land-stress index {scoreRounded(r.score.landScore)}</span>
+          {r.extreme && (
+            <span className="pill" style={{ borderColor: 'rgba(244,223,90,.35)' }}>
+              Extreme weather {scoreRounded(r.extreme.index)}/100 · {r.extreme.level}
+            </span>
+          )}
           <span className={`pill mig-pill dir-${migDirClass}`}>Migration: {migBadge}</span>
         </div>
       </section>
@@ -210,6 +217,9 @@ export function ReportView({ report, shared, onShare, onOpenMethod, onYearChange
         <TimelineChart timeline={r.timeline} scenario={r.meta.scenario} color={color} year={r.meta.year} onYearChange={onYearChange} />
       </section>
 
+      {/* ---------------- THRESHOLD TIMELINE ---------------- */}
+      {r.thresholds && <ThresholdTimeline thresholds={r.thresholds} year={r.meta.year} />}
+
       {/* ---------------- SCORE ANATOMY ---------------- */}
       <section className="block anatomy">
         <div className="eyebrow">HOW THE NUMBER IS BUILT</div>
@@ -249,6 +259,9 @@ export function ReportView({ report, shared, onShare, onOpenMethod, onYearChange
           ))}
         </div>
       </section>
+
+      {/* ---------------- EXTREME WEATHER INDEX ---------------- */}
+      {r.extreme && <ExtremeView extreme={r.extreme} />}
 
       {/* ---------------- CLIMATE MIGRATION ---------------- */}
       {r.migration && (

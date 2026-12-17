@@ -1,0 +1,290 @@
+[
+ {
+  "v": "tccat1",
+  "ds": "chaz-ensemble-all-historical",
+  "period": "1951-2014",
+  "pct": "median",
+  "key": "data/chaz-x0.5/tccat1/chaz-ensemble-all-historical/aep-tccat1-annual-mean_chaz-x0.5_chaz-ensemble-all-historical_climatology_median_1951-2014.nc",
+  "dest": "data/raw/chaz/tccat1_chaz-ensemble-all-historical_median.nc"
+ },
+ {
+  "v": "tccat1",
+  "ds": "chaz-ensemble-all-historical",
+  "period": "1951-2014",
+  "pct": "p10",
+  "key": "data/chaz-x0.5/tccat1/chaz-ensemble-all-historical/aep-tccat1-annual-mean_chaz-x0.5_chaz-ensemble-all-historical_climatology_p10_1951-2014.nc",
+  "dest": "data/raw/chaz/tccat1_chaz-ensemble-all-historical_p10.nc"
+ },
+ {
+  "v": "tccat1",
+  "ds": "chaz-ensemble-all-historical",
+  "period": "1951-2014",
+  "pct": "p90",
+  "key": "data/chaz-x0.5/tccat1/chaz-ensemble-all-historical/aep-tccat1-annual-mean_chaz-x0.5_chaz-ensemble-all-historical_climatology_p90_1951-2014.nc",
+  "dest": "data/raw/chaz/tccat1_chaz-ensemble-all-historical_p90.nc"
+ },
+ {
+  "v": "tccat1",
+  "ds": "chaz-ensemble-all-ssp245",
+  "period": "2035-2064",
+  "pct": "median",
+  "key": "data/chaz-x0.5/tccat1/chaz-ensemble-all-ssp245/aep-tccat1-annual-mean_chaz-x0.5_chaz-ensemble-all-ssp245_climatology_median_2035-2064.nc",
+  "dest": "data/raw/chaz/tccat1_chaz-ensemble-all-ssp245_median.nc"
+ },
+ {
+  "v": "tccat1",
+  "ds": "chaz-ensemble-all-ssp245",
+  "period": "2035-2064",
+  "pct": "p10",
+  "key": "data/chaz-x0.5/tccat1/chaz-ensemble-all-ssp245/aep-tccat1-annual-mean_chaz-x0.5_chaz-ensemble-all-ssp245_climatology_p10_2035-2064.nc",
+  "dest": "data/raw/chaz/tccat1_chaz-ensemble-all-ssp245_p10.nc"
+ },
+ {
+  "v": "tccat1",
+  "ds": "chaz-ensemble-all-ssp245",
+  "period": "2035-2064",
+  "pct": "p90",
+  "key": "data/chaz-x0.5/tccat1/chaz-ensemble-all-ssp245/aep-tccat1-annual-mean_chaz-x0.5_chaz-ensemble-all-ssp245_climatology_p90_2035-2064.nc",
+  "dest": "data/raw/chaz/tccat1_chaz-ensemble-all-ssp245_p90.nc"
+ },
+ {
+  "v": "tccat2",
+  "ds": "chaz-ensemble-all-historical",
+  "period": "1951-2014",
+  "pct": "median",
+  "key": "data/chaz-x0.5/tccat2/chaz-ensemble-all-historical/aep-tccat2-annual-mean_chaz-x0.5_chaz-ensemble-all-historical_climatology_median_1951-2014.nc",
+  "dest": "data/raw/chaz/tccat2_chaz-ensemble-all-historical_median.nc"
+ },
+ {
+  "v": "tccat2",
+  "ds": "chaz-ensemble-all-historical",
+  "period": "1951-2014",
+  "pct": "p10",
+  "key": "data/chaz-x0.5/tccat2/chaz-ensemble-all-historical/aep-tccat2-annual-mean_chaz-x0.5_chaz-ensemble-all-historical_climatology_p10_1951-2014.nc",
+  "dest": "data/raw/chaz/tccat2_chaz-ensemble-all-historical_p10.nc"
+ },
+ {
+  "v": "tccat2",
+  "ds": "chaz-ensemble-all-historical",
+  "period": "1951-2014",
+  "pct": "p90",
+  "key": "data/chaz-x0.5/tccat2/chaz-ensemble-all-historical/aep-tccat2-annual-mean_chaz-x0.5_chaz-ensemble-all-historical_climatology_p90_1951-2014.nc",
+  "dest": "data/raw/chaz/tccat2_chaz-ensemble-all-historical_p90.nc"
+ },
+ {
+  "v": "tccat2",
+  "ds": "chaz-ensemble-all-ssp245",
+  "period": "2035-2064",
+  "pct": "median",
+  "key": "data/chaz-x0.5/tccat2/chaz-ensemble-all-ssp245/aep-tccat2-annual-mean_chaz-x0.5_chaz-ensemble-all-ssp245_climatology_median_2035-2064.nc",
+  "dest": "data/raw/chaz/tccat2_chaz-ensemble-all-ssp245_median.nc"
+ },
+ {
+  "v": "tccat2",
+  "ds": "chaz-ensemble-all-ssp245",
+  "period": "2035-2064",
+  "pct": "p10",
+  "key": "data/chaz-x0.5/tccat2/chaz-ensemble-all-ssp245/aep-tccat2-annual-mean_chaz-x0.5_chaz-ensemble-all-ssp245_climatology_p10_2035-2064.nc",
+  "dest": "data/raw/chaz/tccat2_chaz-ensemble-all-ssp245_p10.nc"
+ },
+ {
+  "v": "tccat2",
+  "ds": "chaz-ensemble-all-ssp245",
+  "period": "2035-2064",
+  "pct": "p90",
+  "key": "data/chaz-x0.5/tccat2/chaz-ensemble-all-ssp245/aep-tccat2-annual-mean_chaz-x0.5_chaz-ensemble-all-ssp245_climatology_p90_2035-2064.nc",
+  "dest": "data/raw/chaz/tccat2_chaz-ensemble-all-ssp245_p90.nc"
+ },
+ {
+  "v": "tccat3",
+  "ds": "chaz-ensemble-all-historical",
+  "period": "1951-2014",
+  "pct": "median",
+  "key": "data/chaz-x0.5/tccat3/chaz-ensemble-all-historical/aep-tccat3-annual-mean_chaz-x0.5_chaz-ensemble-all-historical_climatology_median_1951-2014.nc",
+  "dest": "data/raw/chaz/tccat3_chaz-ensemble-all-historical_median.nc"
+ },
+ {
+  "v": "tccat3",
+  "ds": "chaz-ensemble-all-historical",
+  "period": "1951-2014",
+  "pct": "p10",
+  "key": "data/chaz-x0.5/tccat3/chaz-ensemble-all-historical/aep-tccat3-annual-mean_chaz-x0.5_chaz-ensemble-all-historical_climatology_p10_1951-2014.nc",
+  "dest": "data/raw/chaz/tccat3_chaz-ensemble-all-historical_p10.nc"
+ },
+ {
+  "v": "tccat3",
+  "ds": "chaz-ensemble-all-historical",
+  "period": "1951-2014",
+  "pct": "p90",
+  "key": "data/chaz-x0.5/tccat3/chaz-ensemble-all-historical/aep-tccat3-annual-mean_chaz-x0.5_chaz-ensemble-all-historical_climatology_p90_1951-2014.nc",
+  "dest": "data/raw/chaz/tccat3_chaz-ensemble-all-historical_p90.nc"
+ },
+ {
+  "v": "tccat3",
+  "ds": "chaz-ensemble-all-ssp245",
+  "period": "2035-2064",
+  "pct": "median",
+  "key": "data/chaz-x0.5/tccat3/chaz-ensemble-all-ssp245/aep-tccat3-annual-mean_chaz-x0.5_chaz-ensemble-all-ssp245_climatology_median_2035-2064.nc",
+  "dest": "data/raw/chaz/tccat3_chaz-ensemble-all-ssp245_median.nc"
+ },
+ {
+  "v": "tccat3",
+  "ds": "chaz-ensemble-all-ssp245",
+  "period": "2035-2064",
+  "pct": "p10",
+  "key": "data/chaz-x0.5/tccat3/chaz-ensemble-all-ssp245/aep-tccat3-annual-mean_chaz-x0.5_chaz-ensemble-all-ssp245_climatology_p10_2035-2064.nc",
+  "dest": "data/raw/chaz/tccat3_chaz-ensemble-all-ssp245_p10.nc"
+ },
+ {
+  "v": "tccat3",
+  "ds": "chaz-ensemble-all-ssp245",
+  "period": "2035-2064",
+  "pct": "p90",
+  "key": "data/chaz-x0.5/tccat3/chaz-ensemble-all-ssp245/aep-tccat3-annual-mean_chaz-x0.5_chaz-ensemble-all-ssp245_climatology_p90_2035-2064.nc",
+  "dest": "data/raw/chaz/tccat3_chaz-ensemble-all-ssp245_p90.nc"
+ },
+ {
+  "v": "tccat4",
+  "ds": "chaz-ensemble-all-historical",
+  "period": "1951-2014",
+  "pct": "median",
+  "key": "data/chaz-x0.5/tccat4/chaz-ensemble-all-historical/aep-tccat4-annual-mean_chaz-x0.5_chaz-ensemble-all-historical_climatology_median_1951-2014.nc",
+  "dest": "data/raw/chaz/tccat4_chaz-ensemble-all-historical_median.nc"
+ },
+ {
+  "v": "tccat4",
+  "ds": "chaz-ensemble-all-historical",
+  "period": "1951-2014",
+  "pct": "p10",
+  "key": "data/chaz-x0.5/tccat4/chaz-ensemble-all-historical/aep-tccat4-annual-mean_chaz-x0.5_chaz-ensemble-all-historical_climatology_p10_1951-2014.nc",
+  "dest": "data/raw/chaz/tccat4_chaz-ensemble-all-historical_p10.nc"
+ },
+ {
+  "v": "tccat4",
+  "ds": "chaz-ensemble-all-historical",
+  "period": "1951-2014",
+  "pct": "p90",
+  "key": "data/chaz-x0.5/tccat4/chaz-ensemble-all-historical/aep-tccat4-annual-mean_chaz-x0.5_chaz-ensemble-all-historical_climatology_p90_1951-2014.nc",
+  "dest": "data/raw/chaz/tccat4_chaz-ensemble-all-historical_p90.nc"
+ },
+ {
+  "v": "tccat4",
+  "ds": "chaz-ensemble-all-ssp245",
+  "period": "2035-2064",
+  "pct": "median",
+  "key": "data/chaz-x0.5/tccat4/chaz-ensemble-all-ssp245/aep-tccat4-annual-mean_chaz-x0.5_chaz-ensemble-all-ssp245_climatology_median_2035-2064.nc",
+  "dest": "data/raw/chaz/tccat4_chaz-ensemble-all-ssp245_median.nc"
+ },
+ {
+  "v": "tccat4",
+  "ds": "chaz-ensemble-all-ssp245",
+  "period": "2035-2064",
+  "pct": "p10",
+  "key": "data/chaz-x0.5/tccat4/chaz-ensemble-all-ssp245/aep-tccat4-annual-mean_chaz-x0.5_chaz-ensemble-all-ssp245_climatology_p10_2035-2064.nc",
+  "dest": "data/raw/chaz/tccat4_chaz-ensemble-all-ssp245_p10.nc"
+ },
+ {
+  "v": "tccat4",
+  "ds": "chaz-ensemble-all-ssp245",
+  "period": "2035-2064",
+  "pct": "p90",
+  "key": "data/chaz-x0.5/tccat4/chaz-ensemble-all-ssp245/aep-tccat4-annual-mean_chaz-x0.5_chaz-ensemble-all-ssp245_climatology_p90_2035-2064.nc",
+  "dest": "data/raw/chaz/tccat4_chaz-ensemble-all-ssp245_p90.nc"
+ },
+ {
+  "v": "tccat5",
+  "ds": "chaz-ensemble-all-historical",
+  "period": "1951-2014",
+  "pct": "median",
+  "key": "data/chaz-x0.5/tccat5/chaz-ensemble-all-historical/aep-tccat5-annual-mean_chaz-x0.5_chaz-ensemble-all-historical_climatology_median_1951-2014.nc",
+  "dest": "data/raw/chaz/tccat5_chaz-ensemble-all-historical_median.nc"
+ },
+ {
+  "v": "tccat5",
+  "ds": "chaz-ensemble-all-historical",
+  "period": "1951-2014",
+  "pct": "p10",
+  "key": "data/chaz-x0.5/tccat5/chaz-ensemble-all-historical/aep-tccat5-annual-mean_chaz-x0.5_chaz-ensemble-all-historical_climatology_p10_1951-2014.nc",
+  "dest": "data/raw/chaz/tccat5_chaz-ensemble-all-historical_p10.nc"
+ },
+ {
+  "v": "tccat5",
+  "ds": "chaz-ensemble-all-historical",
+  "period": "1951-2014",
+  "pct": "p90",
+  "key": "data/chaz-x0.5/tccat5/chaz-ensemble-all-historical/aep-tccat5-annual-mean_chaz-x0.5_chaz-ensemble-all-historical_climatology_p90_1951-2014.nc",
+  "dest": "data/raw/chaz/tccat5_chaz-ensemble-all-historical_p90.nc"
+ },
+ {
+  "v": "tccat5",
+  "ds": "chaz-ensemble-all-ssp245",
+  "period": "2035-2064",
+  "pct": "median",
+  "key": "data/chaz-x0.5/tccat5/chaz-ensemble-all-ssp245/aep-tccat5-annual-mean_chaz-x0.5_chaz-ensemble-all-ssp245_climatology_median_2035-2064.nc",
+  "dest": "data/raw/chaz/tccat5_chaz-ensemble-all-ssp245_median.nc"
+ },
+ {
+  "v": "tccat5",
+  "ds": "chaz-ensemble-all-ssp245",
+  "period": "2035-2064",
+  "pct": "p10",
+  "key": "data/chaz-x0.5/tccat5/chaz-ensemble-all-ssp245/aep-tccat5-annual-mean_chaz-x0.5_chaz-ensemble-all-ssp245_climatology_p10_2035-2064.nc",
+  "dest": "data/raw/chaz/tccat5_chaz-ensemble-all-ssp245_p10.nc"
+ },
+ {
+  "v": "tccat5",
+  "ds": "chaz-ensemble-all-ssp245",
+  "period": "2035-2064",
+  "pct": "p90",
+  "key": "data/chaz-x0.5/tccat5/chaz-ensemble-all-ssp245/aep-tccat5-annual-mean_chaz-x0.5_chaz-ensemble-all-ssp245_climatology_p90_2035-2064.nc",
+  "dest": "data/raw/chaz/tccat5_chaz-ensemble-all-ssp245_p90.nc"
+ },
+ {
+  "v": "tcts",
+  "ds": "chaz-ensemble-all-historical",
+  "period": "1951-2014",
+  "pct": "median",
+  "key": "data/chaz-x0.5/tcts/chaz-ensemble-all-historical/aep-tcts-annual-mean_chaz-x0.5_chaz-ensemble-all-historical_climatology_median_1951-2014.nc",
+  "dest": "data/raw/chaz/tcts_chaz-ensemble-all-historical_median.nc"
+ },
+ {
+  "v": "tcts",
+  "ds": "chaz-ensemble-all-historical",
+  "period": "1951-2014",
+  "pct": "p10",
+  "key": "data/chaz-x0.5/tcts/chaz-ensemble-all-historical/aep-tcts-annual-mean_chaz-x0.5_chaz-ensemble-all-historical_climatology_p10_1951-2014.nc",
+  "dest": "data/raw/chaz/tcts_chaz-ensemble-all-historical_p10.nc"
+ },
+ {
+  "v": "tcts",
+  "ds": "chaz-ensemble-all-historical",
+  "period": "1951-2014",
+  "pct": "p90",
+  "key": "data/chaz-x0.5/tcts/chaz-ensemble-all-historical/aep-tcts-annual-mean_chaz-x0.5_chaz-ensemble-all-historical_climatology_p90_1951-2014.nc",
+  "dest": "data/raw/chaz/tcts_chaz-ensemble-all-historical_p90.nc"
+ },
+ {
+  "v": "tcts",
+  "ds": "chaz-ensemble-all-ssp245",
+  "period": "2035-2064",
+  "pct": "median",
+  "key": "data/chaz-x0.5/tcts/chaz-ensemble-all-ssp245/aep-tcts-annual-mean_chaz-x0.5_chaz-ensemble-all-ssp245_climatology_median_2035-2064.nc",
+  "dest": "data/raw/chaz/tcts_chaz-ensemble-all-ssp245_median.nc"
+ },
+ {
+  "v": "tcts",
+  "ds": "chaz-ensemble-all-ssp245",
+  "period": "2035-2064",
+  "pct": "p10",
+  "key": "data/chaz-x0.5/tcts/chaz-ensemble-all-ssp245/aep-tcts-annual-mean_chaz-x0.5_chaz-ensemble-all-ssp245_climatology_p10_2035-2064.nc",
+  "dest": "data/raw/chaz/tcts_chaz-ensemble-all-ssp245_p10.nc"
+ },
+ {
+  "v": "tcts",
+  "ds": "chaz-ensemble-all-ssp245",
+  "period": "2035-2064",
+  "pct": "p90",
+  "key": "data/chaz-x0.5/tcts/chaz-ensemble-all-ssp245/aep-tcts-annual-mean_chaz-x0.5_chaz-ensemble-all-ssp245_climatology_p90_2035-2064.nc",
+  "dest": "data/raw/chaz/tcts_chaz-ensemble-all-ssp245_p90.nc"
+ }
+]

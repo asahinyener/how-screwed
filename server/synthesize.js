@@ -7,6 +7,7 @@ import {
   coastalScore, scoreTier, hazardLevel, round1, round2, interp,
 } from './scoring.js';
 import { lookupMigration } from './migration.js';
+import { lookupExtreme } from './extreme.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const slrData = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'data', 'reference', 'ar6_global_slr.json'), 'utf8'));
@@ -619,6 +620,139 @@ function interpolationInfo(year) {
   return { interpolated: false, windowLabel: '2020–2039', center: 2030 };
 }
 
+function buildThresholds(bundle, scenario, year, p) {
+  const sc = scenario;
+  const cv = (name, y) => climateValue(bundle, name, 'median', sc, y);
+  const basePr = climateBase(bundle, 'pr', 'median');
+  const pts = [];
+  const addSeries = (key, pillar, metricLabel, unit, decimals, thresholds, cmp, titleFn, becauseFn) => {
+    for (const th of thresholds) {
+      let cross = null;
+      for (let y = 2025; y <= 2100; y++) {
+        const val = cv(key, y);
+        if (val === null || val === undefined) continue;
+        const ok = cmp === 'lte' ? val <= th : val >= th;
+        if (ok) { cross = { y, val }; break; }
+      }
+      if (!cross) continue;
+      const already = cross.y === 2025;
+      const yUse = already ? 2026 : cross.y;
+      pts.push({
+        id: `${key}-${th}`, pillar, year: cross.y, already,
+        title: titleFn(th), metric: metricLabel, threshold: th, value: round2(cross.val), unit, decimals,
+        thresholdText: `${cmp === 'lte' ? '≤' : '≥'} ${th}${unit ? ' ' + unit : ''}`,
+        because: becauseFn(yUse, cross.val),
+      });
+    }
+  };
+  const heatBecause = (y) => {
+    const dt = (cv('tas', y) ?? 0) - (climateBase(bundle, 'tas', 'median') ?? 0);
+    return `Because the local average warms ${dt >= 0 ? '+' : ''}${fmtNum(dt, 1)}°C vs. 1995–2014 and heatwaves intensify: ${fmtNum(cv('hd35', y))} days above 35°C, ${fmtNum(cv('hd40', y))} above 40°C, and ${fmtNum(cv('hi39', y))} days that feel like 39°C or hotter.`;
+  };
+  const humidBecause = (y) => `Because humidity stacks on top of warming: ${fmtNum(cv('hi35', y))} days a year feel like 35°C or hotter and ${fmtNum(cv('hi39', y))} feel like 39°C or hotter, with ${fmtNum(cv('tr', y))} nights staying above 20°C.`;
+  addSeries('hd35', 'heat', 'Days above 35°C', 'days/yr', 0, [10, 30, 60, 100], 'gte', (t) => `Days above 35°C pass ${t} a year`, heatBecause);
+  addSeries('hd40', 'heat', 'Days above 40°C', 'days/yr', 0, [1, 10, 30, 60], 'gte', (t) => `Days above 40°C pass ${t} a year`, heatBecause);
+  addSeries('hi39', 'heat', 'Days that feel ≥39°C', 'days/yr', 0, [10, 30, 60], 'gte', (t) => `Humid heat: days that feel like 39°C+ pass ${t} a year`, humidBecause);
+  addSeries('spei12', 'dry', 'SPEI-12 drought index', '', 2, [-1.0, -1.5, -2.0], 'lte', (t) => `SPEI-12 crosses ${t} (${t <= -2 ? 'extreme' : t <= -1.5 ? 'severe' : 'moderate'} drought)`, (y) => {
+    const pr = cv('pr', y) ?? 0; const pc = basePr ? ((pr - basePr) / basePr) * 100 : 0;
+    return `Because rainfall moves ${pc >= 0 ? '+' : ''}${fmtNum(pc, 0)}% (${fmtNum(basePr)} → ${fmtNum(pr)} mm) while heat raises evaporation demand; SPEI-12 reaches ${fmtNum(cv('spei12', y), 2)} (below −1 is drought, −1.5 severe, −2 extreme).`;
+  });
+  addSeries('cdd', 'dry', 'Longest dry spell', 'days/yr', 0, [60, 100, 150], 'gte', (t) => `Longest dry spell passes ${t} days`, (y) => `Because rainfall becomes less reliable and evaporation rises: the longest annual run of days with under 1 mm of rain stretches to ${fmtNum(cv('cdd', y))} days.`);
+  // Rainfall decline thresholds
+  for (const pctTh of [-10, -20, -30]) {
+    let cross = null;
+    for (let y = 2025; y <= 2100; y++) {
+      const pr = cv('pr', y);
+      if (pr === null || pr === undefined || !basePr) continue;
+      const pc = ((pr - basePr) / basePr) * 100;
+      if (pc <= pctTh) { cross = { y, pc, pr }; break; }
+    }
+    if (cross) {
+      pts.push({
+        id: `prdecl-${pctTh}`, pillar: 'dry', year: cross.y, already: cross.y === 2025,
+        title: `Annual rainfall falls ${Math.abs(pctTh)}% below 1995–2014`,
+        metric: 'Annual rainfall', threshold: pctTh, value: round2(cross.pc), unit: '%', decimals: 0,
+        thresholdText: `≤ ${pctTh}%`, because: `Because annual rainfall drops ${fmtNum(cross.pc, 0)}% (${fmtNum(basePr)} → ${fmtNum(cross.pr)} mm) as warming shifts rain patterns and dries soils.`,
+      });
+    }
+  }
+  const rx5Base = climateBase(bundle, 'rx5day', 'median');
+  if (rx5Base && rx5Base > 0) {
+    for (const pctTh of [15, 30, 50]) {
+      let cross = null;
+      for (let y = 2025; y <= 2100; y++) {
+        const rx = cv('rx5day', y);
+        if (rx === null || rx === undefined) continue;
+        const pc = ((rx - rx5Base) / rx5Base) * 100;
+        if (pc >= pctTh) { cross = { y, pc, rx }; break; }
+      }
+      if (cross) {
+        pts.push({
+          id: `rx5-${pctTh}`, pillar: 'wet', year: cross.y, already: cross.y === 2025,
+          title: `Heaviest 5-day rain rises ${pctTh}% above 1995–2014`,
+          metric: 'Heaviest 5-day rain', threshold: pctTh, value: round2(cross.pc), unit: '%', decimals: 0,
+          thresholdText: `+${pctTh}%`, because: `Because a warmer atmosphere holds about 7% more moisture per °C: the heaviest 5-day rain climbs to ${fmtNum(cross.rx)} mm (heaviest day ${fmtNum(cv('rx1day', cross.y))} mm), so storms have more water to dump.`,
+        });
+      }
+    }
+  }
+  // WRI Aqueduct water-stress thresholds
+  if (p.aqueductOK !== false && p.pillars.water !== null) {
+    for (const th of [0.4, 0.8]) {
+      let cross = null;
+      for (let y = 2025; y <= 2100; y++) {
+        const w = aqueductStressAt(bundle.aqueduct, sc, y);
+        if (w && w.ratio >= th) { cross = { y, ratio: w.ratio }; break; }
+      }
+      if (cross) {
+        pts.push({
+          id: `bws-${th}`, pillar: 'water', year: cross.y, already: cross.y === 2025,
+          title: th < 0.5 ? 'Water withdrawals pass 40% of renewable supply (High stress)' : 'Water withdrawals pass 80% of renewable supply (Extremely high)',
+          metric: 'Withdrawals vs. renewable supply', threshold: th * 100, value: round2(cross.ratio * 100), unit: '%', decimals: 0,
+          thresholdText: `≥ ${th * 100}%`, because: `Because demand keeps growing while renewable supply is flat or shrinking: WRI Aqueduct projects withdrawals equal to ${fmtNum(cross.ratio * 100)}% of renewable surface and groundwater in this sub-basin under its ${MIGRATION_STYLE_WRI[sc] || 'selected'} pathway.`,
+        });
+      }
+    }
+  }
+  // Global sea-level thresholds (only coastal-scored points)
+  if (p.coastal.applicable) {
+    for (const th of [0.25, 0.5, 0.75, 1.0]) {
+      let cross = null;
+      for (let y = 2025; y <= 2100; y++) {
+        const s = slrAt(sc, y).median;
+        if (s >= th) { cross = { y, s }; break; }
+      }
+      if (cross) {
+        pts.push({
+          id: `slr-${th}`, pillar: 'coastal', year: cross.y, already: cross.y === 2025,
+          title: `Global sea level rise passes +${th.toFixed(2)} m`,
+          metric: 'Global mean sea level', threshold: th, value: round2(cross.s), unit: 'm', decimals: 2,
+          thresholdText: `≥ ${th} m`, because: `Because ocean warming and land-ice melt are raising global mean sea level (vs. 1995–2014). At this point (~${fmtNum(geoElev(bundle), 0)} m elevation, ~${fmtNum(bundle.geo.coastDistKm, 1)} km from the coast), every centimetre lifts the baseline for tides and storm surge; local subsidence can make it worse.`,
+        });
+      }
+    }
+  }
+  // Collapse redundant "already crossed" thresholds: if 100 days >35°C is already true, 30 and 60 add nothing.
+  const alreadyBest = new Map();
+  for (const e of pts) {
+    if (!e.already) continue;
+    const g = e.id.split('-')[0];
+    const cur = alreadyBest.get(g);
+    if (!cur || Math.abs(e.threshold) > Math.abs(cur.threshold)) alreadyBest.set(g, e);
+  }
+  const pruned = pts.filter((e) => !e.already || alreadyBest.get(e.id.split('-')[0]) === e);
+  const order = { heat: 0, dry: 1, wet: 2, water: 3, coastal: 4 };
+  pruned.sort((a, b) => a.year - b.year || (a.already === b.already ? 0 : a.already ? -1 : 1) || order[a.pillar] - order[b.pillar] || b.threshold - a.threshold);
+  pts.length = 0;
+  pts.push(...pruned);
+  return {
+    scenario: sc, scenarioCode: SCENARIO_META[sc].code, scenarioName: SCENARIO_META[sc].name, year,
+    events: pts,
+  };
+}
+const MIGRATION_STYLE_WRI = { ssp126: 'optimistic', ssp245: 'midpoint', ssp370: 'business-as-usual', ssp585: 'pessimistic' };
+function geoElev(bundle) { return bundle.geo.elevationM; }
+
 export function synthesizeReport(bundle, { year, scenario, name, workflow = [] }) {
   const y = Math.max(2025, Math.min(2100, Math.round(Number(year) || 2050)));
   const sc = SCENARIO_ORDER.includes(scenario) ? scenario : 'ssp370';
@@ -636,6 +770,8 @@ export function synthesizeReport(bundle, { year, scenario, name, workflow = [] }
   const tier = scoreTier(p.overall);
   const hazards = buildHazards(p, bundle, sc, y, sm.name);
   const migration = lookupMigration({ lat: geo.lat, lon: geo.lon, iso3: geo.iso3, countryName: geo.countryOfficial || geo.country, year: y, scenario: sc });
+  const extreme = lookupExtreme({ bundle, geo, year: y, scenario: sc });
+  const thresholds = buildThresholds(bundle, sc, y, p);
   const summary = buildSummary({ meta, p, hazards, bundle, migration });
   const timeline = buildTimeline(bundle, sc, y);
   const scenarios = buildScenarios(bundle, y, sc);
@@ -670,6 +806,8 @@ export function synthesizeReport(bundle, { year, scenario, name, workflow = [] }
     scenarios,
     gap: summary.gap,
     migration,
+    extreme,
+    thresholds,
     actions,
     receipts,
     workflow,
@@ -763,6 +901,19 @@ function buildActions({ p, hazards, summary, meta, bundle, migration }) {
     }
   }
 
+  // Rich-country coverage gap: do not let "outside Groundswell" read as "no migration pressure"
+  if (migration && !migration.covered) {
+    actions.push({
+      id: 'migration-gap', kind: 'system', icon: 'users',
+      title: 'Rich countries don’t get a pass on migration',
+      body: `Groundswell does not count cross-border climate migration — and most high-income countries are outside its 112-country model. That is a blind spot, not a clean bill of health. High-income countries host roughly 64% of the world's 281 million international migrants (UN DESA, 2020), while climate-driven displacement falls hardest on low- and middle-income countries. Back loss-and-damage finance and adaptation funding, open safe and legal migration pathways, and cut emissions at home.`,
+      links: [
+        { label: 'UN DESA International Migrant Stock 2020', url: 'https://www.un.org/development/desa/pd/content/international-migrant-stock' },
+        { label: 'Groundswell Part II: Acting on Internal Climate Migration', url: 'https://openknowledge.worldbank.org/entities/publication/2c9150df-52c3-58ed-9075-d78ea56c3267' },
+      ],
+    });
+  }
+
   // System action with the exact gap numbers.
   const gap = summary.gap;
   const extraBits = [];
@@ -844,6 +995,11 @@ function buildReceipts(bundle, p, meta, migration) {
     name: 'Elevation', org: 'Open-Meteo Elevation API (Copernicus DEM 90 m)',
     url: 'https://open-meteo.com/en/docs/elevation-api', status: g.elevationM === null ? 'warn' : 'ok',
     detail: g.elevationM === null ? 'Elevation lookup unavailable; coastal exposure uses distance and Aqueduct only.' : `Point elevation ${fmtNum(g.elevationM)} m above sea level; approximate coast distance ${fmtNum(g.coastDistKm, 1)} km.`,
+  });
+  r.push({
+    name: 'Extreme Weather Index inputs', org: 'CHAZ / World Bank CCKP; IPCC AR6 WGI',
+    url: 'https://climateknowledgeportal.worldbank.org/', status: 'ok',
+    detail: `CHAZ 0.5° tropical-cyclone annual exceedance probability (1951–2014 vs. SSP2-4.5 2035–2064) sampled near ${g.lat.toFixed(2)}°, ${g.lon.toFixed(2)}°; wildfire-weather proxy from CMIP6 heat, SPEI-12, dry spells and rainfall; AMOC weakening/collapse watch from IPCC AR6 WGI Ch.9 (low-likelihood, high-impact, not a probability).`,
   });
   r.push({
     name: 'Boundaries and place names', org: 'Natural Earth',

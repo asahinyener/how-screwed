@@ -193,6 +193,8 @@ function uncoveredMigration(countryName, iso3) {
       upTo: 216000000,
       lowEnd: 44000000,
       countriesModelled: 112,
+      destinationSharePct: 64,
+      internationalMigrants: 281000000,
       regions: [
         { name: 'Sub-Saharan Africa', upTo: 85700000 },
         { name: 'East Asia & Pacific', upTo: 48400000 },
@@ -202,8 +204,8 @@ function uncoveredMigration(countryName, iso3) {
         { name: 'Eastern Europe & Central Asia', upTo: 5100000 },
       ],
     },
-    headline: 'Outside the Groundswell model',
-    mechanism: `Groundswell's 112-country model does not cover this country (${countryName || 'not in the model'}) — most high-income countries, the Middle East and many small island states are missing. That is a data gap, not evidence that nobody moves. Across the countries it does model, the World Bank projects up to 216 million internal climate migrants by 2050 under its pessimistic scenario, and as few as 44 million with rapid, inclusive development. Those are people moving inside their own countries, not cross-border immigration. No local migration number is invented here.`,
+    headline: 'Unrated — rich-country blind spot',
+    mechanism: `Groundswell's 112-country model does not cover this country (${countryName || 'not in the model'}) — most high-income countries, the Middle East and many small island states are missing. That is a blind spot, not a clean bill of health. Globally, high-income countries host about 64% of the world's 281 million international migrants (UN DESA, 2020), while climate-driven displacement falls hardest on low- and middle-income countries. Across the countries Groundswell does model, the World Bank projects up to 216 million internal climate migrants by 2050 under its pessimistic scenario, and as few as 44 million with rapid, inclusive development. Cross-border climate migration is not counted in any of those numbers — so this tool gives you no invented local figure, and no pass either.`,
     evidenceNote: 'Groundswell estimates internal climate migration driven by slow-onset water, crop, ecosystem and coastal impacts. It does not model international immigration and stops at 2050. Coverage gap: this country is not among the 112 modelled.',
   };
 }

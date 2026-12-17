@@ -7,6 +7,7 @@ import { fetchAqueduct } from './aqueduct.js';
 import { fetchRiver } from './river.js';
 import { synthesizeReport, slrAt } from './synthesize.js';
 import { migrationStepDetail } from './migration.js';
+import { extremeStepDetail } from './extreme.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const CACHE_DIR = path.join(__dirname, 'cache');
@@ -21,6 +22,7 @@ export const STEP_DEFS = [
   { id: 'river', title: 'Read the river record' },
   { id: 'migration', title: 'Check climate migration (Groundswell)' },
   { id: 'coast', title: 'Check sea level & coastal exposure' },
+  { id: 'extreme', title: 'Check extreme weather & tipping points' },
   { id: 'verdict', title: 'Weigh the evidence' },
 ];
 
@@ -98,6 +100,12 @@ export async function getBundle({ lat, lon, name, year, scenario, onEvent = () =
         const coastIdx = wf.findIndex((s) => s.id === 'coast');
         if (coastIdx >= 0) wf = [...wf.slice(0, coastIdx), migStep, ...wf.slice(coastIdx)];
         else wf = [...wf, migStep];
+        cached.workflow = wf;
+      }
+      if (!wf.some((s) => s.id === 'extreme')) {
+        const ed = extremeStepDetail(cached, Number(year) || 2060, scenario || 'ssp370');
+        const extStep = { id: 'extreme', title: titleOf('extreme'), status: ed.status, detail: ed.detail, ms: 1, cached: true };
+        wf = [...wf, extStep];
         cached.workflow = wf;
       }
       for (const s of wf) {
@@ -208,6 +216,9 @@ export async function getBundle({ lat, lon, name, year, scenario, onEvent = () =
     return { detail: `Not in the low-lying coastal band (${dist === null ? 'coast distance n/a' : dist.toFixed(1) + ' km inland'}, ${elev === null ? 'elevation n/a' : Math.round(elev) + ' m'} elevation). Coastal exposure excluded; IPCC AR6 sea level (+${slr.median.toFixed(2)} m by 2100, SSP3-7.0) kept for context.` };
   });
 
+  // 7. Extreme weather & tipping points (CHAZ + wildfire proxy + AMOC watch)
+  await step('extreme', async () => extremeStepDetail({ geo, climate }, Number(year) || 2060, scenario || 'ssp370'));
+
   const bundle = {
     lat: la, lon: lo,
     createdAt: new Date().toISOString(),
@@ -235,7 +246,7 @@ export async function researchAndSynthesize({ lat, lon, name, year, scenario, on
   // persist latest workflow with verdict
   const wf = [
     ...(bundle.workflow || []).filter((s) => s.id !== 'verdict'),
-    { id: 'verdict', title, status: 'done', detail: `Built ${Math.round(report.score.value)}/100 from ${report.score.breakdown.length} weighted pillars; compared 4 emissions futures; added Groundswell climate-migration read-out; attached ${report.receipts.length} receipts.`, ms: Date.now() - t0 },
+    { id: 'verdict', title, status: 'done', detail: `Built ${Math.round(report.score.value)}/100 from ${report.score.breakdown.length} weighted pillars; added Extreme Weather Index ${Math.round(report.extreme.index)}/100, Groundswell migration read-out and ${report.thresholds.events.length} threshold crossings; attached ${report.receipts.length} receipts.`, ms: Date.now() - t0 },
   ];
   report.workflow = wf.map(({ id, title, status, detail, ms, cached }) => ({ id, title, status, detail, ms, cached: Boolean(cached) }));
   onEvent({ type: 'step', id: 'verdict', title, status: 'done', detail: report.workflow[report.workflow.length - 1].detail, ms: Date.now() - t0 });

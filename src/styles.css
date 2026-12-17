@@ -674,6 +674,74 @@ a { color: inherit; }
 }
 
 /* ==========================================================================
+   Threshold timeline & Extreme Weather Index
+   ========================================================================== */
+.thresholds-block .section-desc b { color: #e9efe9; }
+.thresholds-block .section-desc i { font-style: normal; color: #c9d5ce; }
+.threshold-list { list-style: none; margin: 12px 0 0; padding: 0; display: flex; flex-direction: column; }
+.threshold-item { display: grid; grid-template-columns: 52px 14px minmax(0, 1fr); gap: 8px; align-items: flex-start; padding: 10px 0; border-bottom: 1px solid var(--line); transition: opacity 0.15s; }
+.threshold-item.ahead { opacity: 0.58; }
+.th-year { display: flex; flex-direction: column; align-items: flex-end; gap: 1px; padding-top: 1px; }
+.th-year b { font-family: var(--font-display); font-weight: 800; font-size: 19px; line-height: 1; letter-spacing: -0.03em; color: var(--tcolor); font-variant-numeric: tabular-nums; }
+.th-year small { font-family: var(--font-mono); font-size: 7px; letter-spacing: 0.06em; text-transform: uppercase; color: #73807a; }
+.th-dot { width: 9px; height: 9px; border-radius: 50%; background: var(--tcolor); margin-top: 5px; box-shadow: 0 0 0 3px color-mix(in srgb, var(--tcolor) 22%, transparent); }
+.th-body { min-width: 0; }
+.th-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+.th-pillar { font-family: var(--font-mono); font-size: 7.8px; font-weight: 500; letter-spacing: 0.08em; text-transform: uppercase; color: var(--tcolor); }
+.th-value { font-family: var(--font-mono); font-size: 8.5px; color: #c6d1cb; white-space: nowrap; }
+.th-title { font-family: var(--font-display); font-weight: 700; font-size: 14.5px; line-height: 1.25; letter-spacing: -0.01em; color: #f2efe5; margin-top: 2px; }
+.th-because { font-size: 11.4px; line-height: 1.58; color: #9aa69f; margin: 4px 0 0; }
+.th-foot { padding: 9px 2px 0; }
+.threshold-empty { padding: 14px; border: 1px dashed var(--line-strong); border-radius: 12px; font-size: 12px; color: #9aa69f; }
+
+.extreme-section { padding-top: 25px; }
+.extreme-section .section-title { font-size: 27px; max-width: 20ch; }
+.extreme-card {
+  margin-top: 12px; padding: 15px 14px 13px; border-radius: 17px;
+  border: 1px solid rgba(244, 223, 90, 0.22);
+  background:
+    radial-gradient(80% 70% at 100% 0%, rgba(255, 91, 61, 0.1), transparent 58%),
+    radial-gradient(75% 70% at 0% 100%, rgba(99, 212, 242, 0.07), transparent 58%),
+    #0f1412;
+}
+.extreme-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-bottom: 12px; }
+.extreme-score-row { display: flex; align-items: center; gap: 11px; margin-top: 4px; }
+.extreme-score { font-family: var(--font-display); font-weight: 800; font-size: 55px; line-height: 0.9; letter-spacing: -0.055em; font-variant-numeric: tabular-nums; }
+.extreme-score small { font-family: var(--font-mono); font-size: 9px; font-weight: 500; color: #7f8b85; letter-spacing: 0; margin-left: 2px; }
+.extreme-level { font-family: var(--font-display); font-weight: 760; font-size: 16px; letter-spacing: -0.015em; text-transform: capitalize; }
+.extreme-sub { font-family: var(--font-mono); font-size: 8px; color: #7f8b85; margin-top: 4px; line-height: 1.45; max-width: 30ch; }
+.extreme-events { display: flex; flex-wrap: wrap; gap: 5px; justify-content: flex-end; max-width: 250px; }
+.extreme-chip { font-family: var(--font-mono); font-size: 8px; font-weight: 500; letter-spacing: 0.04em; border: 1px solid; border-radius: 99px; padding: 4px 7px; white-space: nowrap; background: rgba(255, 255, 255, 0.03); }
+.extreme-chip.low { color: #8d9993; border-color: var(--line-strong); }
+.extreme-grid { display: flex; flex-direction: column; gap: 7px; }
+.extreme-comp { background: rgba(255, 255, 255, 0.028); border: 1px solid var(--line); border-left: 2px solid var(--ecolor); border-radius: 12px; padding: 11px 11px 10px; }
+.extreme-comp.inactive { opacity: 0.72; border-left-color: #4e5a54; }
+.ec-head { display: flex; align-items: center; gap: 8px; }
+.ec-icon { width: 28px; height: 28px; border-radius: 8px; display: grid; place-items: center; flex-shrink: 0; color: var(--ecolor); background: color-mix(in srgb, var(--ecolor) 12%, transparent); border: 1px solid color-mix(in srgb, var(--ecolor) 28%, transparent); }
+.ec-title { min-width: 0; flex: 1 1 auto; display: flex; flex-direction: column; }
+.ec-title b { font-family: var(--font-display); font-weight: 750; font-size: 15px; letter-spacing: -0.01em; color: #f3efe4; line-height: 1.2; }
+.ec-title small { font-family: var(--font-mono); font-size: 7.5px; letter-spacing: 0.05em; text-transform: uppercase; color: #7f8b85; margin-top: 2px; }
+.ec-score { font-family: var(--font-display); font-weight: 800; font-size: 25px; line-height: 1; letter-spacing: -0.04em; flex-shrink: 0; font-variant-numeric: tabular-nums; }
+.ec-score small { font-family: var(--font-mono); font-size: 7.5px; font-weight: 500; color: #77837d; letter-spacing: 0; margin-left: 1px; }
+.ec-bar { height: 4px; border-radius: 99px; background: rgba(255, 255, 255, 0.07); margin: 8px 0 8px; overflow: hidden; }
+.ec-bar span { display: block; height: 100%; border-radius: 99px; }
+.ec-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 10px; margin-bottom: 8px; }
+.ec-stats > div { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
+.ec-stats span { font-family: var(--font-mono); font-size: 7.3px; letter-spacing: 0.03em; text-transform: uppercase; color: #7f8b85; line-height: 1.35; }
+.ec-stats b { font-family: var(--font-display); font-weight: 700; font-size: 13px; color: #e7ede8; letter-spacing: -0.01em; font-variant-numeric: tabular-nums; }
+.ec-mech { font-size: 11.6px; line-height: 1.6; color: #aab6af; margin: 0; }
+.ec-note { font-family: var(--font-mono); font-size: 7.6px; line-height: 1.5; color: #6f7b75; margin-top: 7px; padding-top: 6px; border-top: 1px dashed var(--line); }
+.extreme-card .evidence-note { margin-top: 10px; }
+@media (max-width: 520px) {
+  .extreme-section .section-title { font-size: 23px; }
+  .extreme-score { font-size: 46px; }
+  .extreme-events { justify-content: flex-start; max-width: none; }
+  .ec-stats { grid-template-columns: 1fr; }
+  .threshold-item { grid-template-columns: 46px 12px minmax(0, 1fr); gap: 6px; }
+  .th-year b { font-size: 17px; }
+}
+
+/* ==========================================================================
    Actions
    ========================================================================== */
 .actions-section { padding-top: 24px; }

@@ -8,6 +8,7 @@ const HINTS: Record<string, string> = {
   river: 'GloFAS v4: ~40 years of daily river discharge at the nearest river cell.',
   migration: 'Groundswell (World Bank): projected climate in/out-migration at this 1/8° cell and country-wide.',
   coast: 'IPCC AR6 sea level + elevation + coast distance + Aqueduct coastal risk.',
+  extreme: 'CHAZ tropical cyclones + wildfire-weather proxy + AMOC collapse watch + extreme-rain/heat scores.',
   verdict: 'Weigh five hazard pillars, compare four futures, attach the receipts.',
 };
 
@@ -41,7 +42,7 @@ export function Workflow({ steps, placeHint, picking }: { steps: WorkflowStep[];
       <p className="wf-sub">
         {picking
           ? 'Picking one of 2,000+ cities across six continents. No peeking, no cherry-picking.'
-          : `Seven real lookups — not a vibe check. Each step queries a live dataset or projection grid and logs what came back.`}
+          : `Eight real lookups — not a vibe check. Each step queries a live dataset or projection grid and logs what came back.`}
       </p>
       <div className="wf-progress" aria-hidden="true">
         <span style={{ width: `${pct}%` }} />
