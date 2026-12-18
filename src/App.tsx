@@ -28,10 +28,10 @@ const DEFAULT_STEPS = [
 
 const DEFAULT_META: Meta = {
   scenarios: [
-    { key: 'ssp126', name: 'Low emissions', code: 'SSP1-2.6', blurb: 'Rapid cuts. Roughly 1.8°C of warming by 2100.', warming2100: '~1.8°C' },
-    { key: 'ssp245', name: 'Intermediate', code: 'SSP2-4.5', blurb: 'Emissions plateau, then fall. About 2.7°C by 2100.', warming2100: '~2.7°C' },
-    { key: 'ssp370', name: 'High emissions', code: 'SSP3-7.0', blurb: 'Slow, fragmented action. About 3.6°C by 2100.', warming2100: '~3.6°C' },
-    { key: 'ssp585', name: 'Very high emissions', code: 'SSP5-8.5', blurb: 'Fossil-fuel intensive. About 4.4°C by 2100.', warming2100: '~4.4°C' },
+    { key: 'ssp126', name: 'Low emissions', code: 'SSP1-2.6', blurb: 'Rapid cuts. Roughly 1.8°C of warming by 2100 (IPCC AR6).', warming2100: '~1.8°C' },
+    { key: 'ssp245', name: 'Intermediate', code: 'SSP2-4.5', blurb: 'Emissions plateau, then fall. About 2.7°C by 2100 (IPCC AR6).', warming2100: '~2.7°C' },
+    { key: 'ssp370', name: 'High emissions', code: 'SSP3-7.0', blurb: 'Slow, fragmented action. About 3.6°C by 2100 (IPCC AR6).', warming2100: '~3.6°C' },
+    { key: 'ssp585', name: 'Very high emissions', code: 'SSP5-8.5', blurb: 'Fossil-fuel intensive. About 4.4°C by 2100 (IPCC AR6).', warming2100: '~4.4°C' },
   ],
   steps: DEFAULT_STEPS,
   pool: { total: 2029, byRegion: {} },

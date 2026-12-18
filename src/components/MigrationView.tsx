@@ -182,7 +182,7 @@ export function MigrationView({ migration, scenario, onScenarioChange, onOpenMet
             </div>
             <div>
               <b>{(g.lowEnd / 1e6).toFixed(0)}M</b>
-              <span>low end with rapid, inclusive development — an 80% reduction inside those countries</span>
+              <span>low end with rapid, inclusive development — {Math.round((1 - g.lowEnd / g.upTo) * 100)}% lower than the pessimistic scenario inside those countries</span>
             </div>
             <div>
               <b>{Math.round(g.destinationSharePct ?? 65.5)}%</b>

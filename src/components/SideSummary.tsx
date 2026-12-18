@@ -33,6 +33,7 @@ interface Props {
 }
 
 const fmtMillions = (n: number) => `${(n / 1e6).toFixed(1)} million`;
+const fmtCount = (n: number | null | undefined) => (n === null || n === undefined ? '—' : Number(n).toLocaleString('en-US'));
 
 export function SideSummary({ report: r, shared, updating, onShare, onOpenSection, onOpenStory, onOpenClip, onOpenMethod }: Props) {
   const cooked = r.cooked;
@@ -141,22 +142,22 @@ export function SideSummary({ report: r, shared, updating, onShare, onOpenSectio
           className="side-toll-banner"
           onClick={() => onOpenSection('humantoll')}
           title={local
-            ? `Local heat-health estimate for ${r.meta.place} (illustrative, not a forecast): ~${local.climateOnly.annualDeaths}/yr heat-only at ~${local.warmingC.toFixed(1)}°C with today's population (climate-only, no adaptation); ~${local.ageingStress.annualDeaths}/yr (range ${local.ageingStress.rangeLow}–${local.ageingStress.rangeHigh}) in the HECC 2023 RCP8.5 (~4.3°C) ageing-population stress test. The worldwide heat-death number above is a global heatwave-only total, not ${r.meta.place}'s toll.`
-            : `No local death estimate is invented for ${r.meta.place}: local heat-health projections are only built for UK places. The 16.1M/yr figure above is a worldwide heatwave-only total.`}
+            ? `Local heat-health estimate for ${r.meta.place} (illustrative, not a forecast): ~${fmtCount(local.climateOnly.annualDeaths)}/yr heat-only at ~${local.warmingC.toFixed(1)}°C with today's population (climate-only, no adaptation); ~${fmtCount(local.ageingStress.annualDeaths)}/yr${local.ageingStress.rangeLow !== null && local.ageingStress.rangeHigh !== null ? ` (range ${fmtCount(local.ageingStress.rangeLow)}–${fmtCount(local.ageingStress.rangeHigh)})` : ''} in the HECC 2023 RCP8.5 (~4.3°C) ageing-population stress test. The worldwide heat-death number above is a global heatwave-only total, not ${r.meta.place}'s toll.`
+            : `No local death estimate is invented for ${r.meta.place}: local heat-health projections are not available for this place. The ~${htM} a year figure above is a worldwide heatwave-only total.`}
         >
           <HeartPulse size={16} />
           <span className="side-toll-text">
             {local ? (
               <>
                 <small>{r.meta.place.toUpperCase()} HEAT DEATHS · ILLUSTRATIVE LOCAL ESTIMATE</small>
-                <b>~{local.climateOnly.annualDeaths} a year heat-only at {local.warmingC.toFixed(1)}°C <i>(today's population, no adaptation)</i></b>
-                <em>~{local.ageingStress.annualDeaths} a year (range {local.ageingStress.rangeLow}–{local.ageingStress.rangeHigh}) if the population ages — high-warming stress test (RCP8.5), not a forecast</em>
+                <b>~{fmtCount(local.climateOnly.annualDeaths)} a year heat-only at {local.warmingC.toFixed(1)}°C <i>(today's population, no adaptation)</i></b>
+                <em>~{fmtCount(local.ageingStress.annualDeaths)} a year{local.ageingStress.rangeLow !== null && local.ageingStress.rangeHigh !== null ? ` (range ${fmtCount(local.ageingStress.rangeLow)}–${fmtCount(local.ageingStress.rangeHigh)})` : ''} if the population ages — high-warming stress test (RCP8.5), not a forecast</em>
               </>
             ) : (
               <>
                 <small>NO LOCAL DEATH ESTIMATE FOR {r.meta.place.toUpperCase()}</small>
-                <b>Local heat-health projections are only built for UK places</b>
-                <em>We do not invent a local toll — the worldwide numbers above are global totals, not this place's deaths</em>
+                <b>Local heat-health projections are not available for this place</b>
+                <em>We do not invent a local toll — the worldwide numbers above are global totals, not {r.meta.place}'s deaths</em>
               </>
             )}
           </span>

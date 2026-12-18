@@ -13,8 +13,9 @@ function fmtMillions(n: number): string {
   if (n >= 1e3) return `${Math.round(n / 1e3)},000`;
   return String(Math.round(n));
 }
-function fmtInt(n: number): string {
-  return Math.round(n).toLocaleString('en-US');
+function fmtInt(n: number | null | undefined): string {
+  if (n === null || n === undefined || Number.isNaN(Number(n))) return '—';
+  return Math.round(Number(n)).toLocaleString('en-US');
 }
 
 export function HumanTollView({ humanToll: h, place, onScenarioChange }: { humanToll: HumanTollData; place: string; onScenarioChange?: (s: ScenarioKey) => void }) {
@@ -32,13 +33,13 @@ export function HumanTollView({ humanToll: h, place, onScenarioChange }: { human
       <div className="ht-card">
         <div className="ht-scope" aria-label="How to read these numbers">
           <span><b>Worldwide total</b> = deaths across all countries</span>
-          <span><b>Local estimate</b> = {local?.available ? `${local.place}-specific, illustrative` : 'UK places only — no estimate for this place'}</span>
+          <span><b>Local estimate</b> = {local?.available ? `${local.place}-specific, illustrative` : 'not available for this place'}</span>
           <span><b>Exposure ≠ death</b> = people at risk, not a body count</span>
         </div>
 
         <div className="ht-head">
           <div>
-            <div className="ht-kicker">WORLDWIDE TOTAL · HEATWAVE-ONLY · 2090s · {sel.scenarioCode} (~{h.warmingC.toFixed(1)}°C)</div>
+            <div className="ht-kicker">WORLDWIDE TOTAL · HEATWAVE-ONLY · 2090s · {sel.scenarioCode} (~{h.warmingC.toFixed(1)}°C) · CHEN ET AL. 2026</div>
             <div className="ht-big-row">
               <div className="ht-big">~{fmtMillions(sel.central)}<small>deaths a year worldwide</small></div>
               <div className="ht-range">
@@ -56,7 +57,7 @@ export function HumanTollView({ humanToll: h, place, onScenarioChange }: { human
         </div>
         <p className="ht-headline">{h.headline}</p>
 
-        <div className="ht-scenarios-caption">The same worldwide measure for each pathway (heatwave-only deaths a year in the 2090s)</div>
+        <div className="ht-scenarios-caption">The same worldwide measure for each pathway — heatwave-only deaths a year in the 2090s (Chen et al. 2026)</div>
         <div className="ht-scenarios" role="group" aria-label="Worldwide heatwave mortality by pathway, 2090s">
           {SC_KEYS.map((k) => {
             const pr = h.projections[k];
@@ -84,17 +85,17 @@ export function HumanTollView({ humanToll: h, place, onScenarioChange }: { human
           <div>
             <span className="ht-stat-label">Heat-related deaths, 2012–2021</span>
             <b>~546,000 a year</b>
-            <span>Worldwide, all-heat definition (95% CI 362,000–688,000). Under-recording is likely. All-heat is wider than heatwave-only.</span>
+            <span>Worldwide, all-heat definition (95% CI 362,000–688,000). Under-recording is likely. All-heat is wider than heatwave-only. Source: Lancet Countdown 2025.</span>
           </div>
           <div>
             <span className="ht-stat-label">WHO/WMO estimate, 2000–2019</span>
             <b>~489,000 a year</b>
-            <span>Worldwide all-heat estimate; another anchor for today's burden.</span>
+            <span>Worldwide all-heat estimate; another anchor for today's burden. Source: WHO/WMO via Lancet Countdown 2025.</span>
           </div>
           <div>
             <span className="ht-stat-label">Cumulative direct heat deaths, 2020–2100</span>
             <b>~83 million total</b>
-            <span>Modelled at ~4.1°C global warming (central; ~4.6M in 2100). Direct heat only — excludes food, water, conflict and disease deaths.</span>
+            <span>Modelled at ~4.1°C global warming (central; ~4.6M in 2100). Direct heat only — excludes food, water, conflict and disease deaths. Source: Bressler 2021.</span>
           </div>
         </div>
 
@@ -109,8 +110,8 @@ export function HumanTollView({ humanToll: h, place, onScenarioChange }: { human
                 <div className="ht-box-label">HEAT-ONLY DEATHS · TODAY'S POPULATION · NO ADAPTATION</div>
                 <div className="ht-local-nums">
                   <div>
-                    <b>~{local.climateOnly.annualDeaths}<small>a year</small></b>
-                    <span><b>At ~{local.warmingC.toFixed(1)}°C.</b> Rate {local.climateOnly.ratePer100k} per 100,000 people a year. Method: UK warming-level relationship from Jenkins et al. (2022), scaled to {local.region} and applied to {fmtInt(local.population ?? 0)} residents with population held constant.</span>
+                    <b>{local.climateOnly.annualDeaths === null || local.climateOnly.annualDeaths === undefined ? '—' : `~${fmtInt(local.climateOnly.annualDeaths)}`}<small>a year</small></b>
+                    <span><b>At ~{local.warmingC.toFixed(1)}°C.</b> Rate {local.climateOnly.ratePer100k} per 100,000 people a year. Method: {local.isSheffield ? 'Yorkshire & Humber rate scaled from the UK warming-level relationship' : 'UK-wide warming-level relationship'} of Jenkins et al. (2022), applied to {fmtInt(local.population)} residents with population held constant.</span>
                   </div>
                 </div>
               </div>
@@ -118,13 +119,13 @@ export function HumanTollView({ humanToll: h, place, onScenarioChange }: { human
                 <div className="ht-box-label">HEAT-ONLY DEATHS · AGEING POPULATION · RCP8.5 (~4.3°C) STRESS TEST</div>
                 <div className="ht-local-nums">
                   <div>
-                    <b>~{local.ageingStress.annualDeaths}<small>a year</small></b>
-                    <span><b>Range {local.ageingStress.rangeLow}–{local.ageingStress.rangeHigh} a year.</b> At ~4.3°C (RCP8.5 reference — not the selected pathway when warming is lower), with an ageing population and no extra adaptation: {local.ageingStress.ratePer100k} per 100,000 in the 2070s (HECC 2023). A stress test, not a prediction.</span>
+                    <b>{local.ageingStress.annualDeaths === null || local.ageingStress.annualDeaths === undefined ? '—' : `~${fmtInt(local.ageingStress.annualDeaths)}`}<small>a year</small></b>
+                    <span>{local.ageingStress.rangeLow !== null && local.ageingStress.rangeHigh !== null && <><b>Range {fmtInt(local.ageingStress.rangeLow)}–{fmtInt(local.ageingStress.rangeHigh)} a year.</b> </>}At ~4.3°C (RCP8.5 reference — not the selected pathway when warming is lower), with an ageing population and no extra adaptation: {local.ageingStress.ratePer100k} per 100,000 at the nearest HECC 2023 period. A stress test, not a prediction.</span>
                   </div>
                 </div>
               </div>
               <div className="ht-local-box ht-local-evidence">
-                <div className="ht-box-label">ENGLAND: HEAT-ASSOCIATED DEATHS ALREADY RECORDED (NOT SHEFFIELD-SPECIFIC)</div>
+                <div className="ht-box-label">ENGLAND-WIDE: HEAT-ASSOCIATED DEATHS ALREADY RECORDED (NOT {local.place.toUpperCase()}-SPECIFIC)</div>
                 <div className="ht-obs">
                   <span><b>5,258</b> in May–September 2026 (interim; range 4,410–6,105) — highest since UKHSA monitoring began in 2016; provisional, final figures due 2027</span>
                   <span><b>1,504</b> in 2025 (range 936–2,072)</span>
@@ -161,7 +162,7 @@ export function HumanTollView({ humanToll: h, place, onScenarioChange }: { human
           </div>
         ) : (
           <div className="ht-local-note-box">
-            <b>No local death estimate is shown for {place}.</b> Local heat-health projections are only built for UK places, so we do not invent a local toll for {place}. {h.global.regionalNote}
+            <b>No local death estimate is shown for {place}.</b> Local heat-health projections are not available here, so we do not invent a local toll. {h.global.regionalNote}
           </div>
         )}
 

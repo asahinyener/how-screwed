@@ -53,7 +53,7 @@ Aggregates are baked for **world**, **7 World Bank regions** and **4 income grou
 9. **Tipping points & sea-level agent** — global warming level, active AMOC watch score for the North Atlantic footprint (low-likelihood/high-impact, never a probability), local coastal score and global sea-level rise projection.
 10. **Adaptation & fiscal capacity agent** — income, public debt, health spending and other capacity indicators → adaptive capacity band (higher score = lower capacity); flags adaptation finance gap.
 
-Each agent returns: `score` (0–100), `level`, `confidence`, `basis` (country data vs income/region proxy, plus local/global evidence), three country metrics with notes and years, an `estimate` object (label, value, definition/context), a plain-language `detail`, and source links. All ten appear in the report's **Impact matrix** tab, with a count of how many axes use country-specific data or local projections.
+Each agent returns: `score` (0–100), `level`, `confidence`, `basis` (country data vs income/region proxy, plus local/global evidence), three metrics with notes and years (country indicators are labelled with the country name, local/place indicators with the place name), an `estimate` object (label, value, definition/context), a plain-language `detail`, and source links. Sources are place-conditional: UK-only studies and UK case studies are cited only for UK places, and Sheffield-only studies/figures only for Sheffield; non-UK agents cite World Bank and global evidence (Chen et al. 2026, IPCC AR6, Sun et al. 2024, Groundswell/UN DESA, Mach et al. 2019, etc.). All ten appear in the report's **Impact matrix** tab, with a count of how many axes use country-specific data or local projections.
 
 ---
 
@@ -96,6 +96,7 @@ The Impact matrix section shows a 10 × 4 heat table:
 - **Proxy disclosure.** Missing country indicators use income-group, region or world averages with `*` or "proxy" labels; low-coverage countries get lower confidence.
 - **Food imports.** World Bank's `TM.VAL.FOOD.ZS.UN` is food as % of merchandise imports, not food share of calories consumed; rich importers understate dependence on this indicator. The UK agent uses Defra's ~40%-of-food-by-value evidence instead.
 - **Governance gap.** WGI governance indicators were unavailable in the bake; conflict and adaptation scores rely more on income, poverty, health spending and debt, and say so.
+- **Threshold handling.** World Bank undernourishment values at its 2.5% minimum reporting threshold are shown as "At or below 2.5%" (not converted into a precise count).
 - **No fabricated local death tolls.** Only the documented UK/Sheffield evidence lens (Jenkins et al. 2022, HECC 2023, Liu et al. 2017) produces local heat-only death scalings, labelled illustrative and not forecasts. The human-toll panel carries global heatwave mortality separately.
 - **No probabilities of conflict or collapse.** Conflict axis reports global expert-elicitation context and country fragility; tipping axis treats AMOC/collapse as low-likelihood/high-impact watch scores, not probabilities.
 - **Re-bake:** `node scripts/bake_country_axes.mjs` (network access to `api.worldbank.org`; retries on timeout; ~30 s). The app runtime uses only the baked JSON — no live World Bank call per request.

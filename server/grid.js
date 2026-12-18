@@ -14,10 +14,10 @@ export const PERIODS = manifest.periods; // label -> key
 export const ANCHORS = [2030, 2050, 2070, 2090];
 export const BASELINE_ANCHOR = 2005;
 export const SCENARIO_META = {
-  ssp126: { name: 'Low emissions', code: 'SSP1-2.6', blurb: 'Rapid cuts. Roughly 1.8°C of warming by 2100.' },
-  ssp245: { name: 'Intermediate', code: 'SSP2-4.5', blurb: 'Emissions plateau, then fall. About 2.7°C by 2100.' },
-  ssp370: { name: 'High emissions', code: 'SSP3-7.0', blurb: 'Slow, fragmented action. About 3.6°C by 2100.' },
-  ssp585: { name: 'Very high emissions', code: 'SSP5-8.5', blurb: 'Fossil-fuel intensive. About 4.4°C by 2100.' },
+  ssp126: { name: 'Low emissions', code: 'SSP1-2.6', blurb: 'Rapid cuts. Roughly 1.8°C of warming by 2100 (IPCC AR6).' },
+  ssp245: { name: 'Intermediate', code: 'SSP2-4.5', blurb: 'Emissions plateau, then fall. About 2.7°C by 2100 (IPCC AR6).' },
+  ssp370: { name: 'High emissions', code: 'SSP3-7.0', blurb: 'Slow, fragmented action. About 3.6°C by 2100 (IPCC AR6).' },
+  ssp585: { name: 'Very high emissions', code: 'SSP5-8.5', blurb: 'Fossil-fuel intensive. About 4.4°C by 2100 (IPCC AR6).' },
 };
 
 const archiveFds = new Map();

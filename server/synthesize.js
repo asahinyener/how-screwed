@@ -1215,7 +1215,7 @@ export function synthesizeReport(bundle, { year, scenario, name, workflow = [] }
   const timeline = buildTimeline(bundle, sc, y);
   const scenarios = buildScenarios(bundle, y, sc);
   const breakdown = buildBreakdown(p);
-  const actions = buildActions({ p, hazards, summary, meta, bundle, migration, extreme, systemic, humanToll });
+  const actions = buildActions({ p, hazards, summary, meta, bundle, migration, extreme, systemic, humanToll, axisMatrix });
   const receipts = buildReceipts(bundle, p, meta, migration, systemic, humanToll, axisMatrix);
 
   return {
@@ -1267,7 +1267,7 @@ function speakLevel(levels) {
   const arr = Array.from(new Set(levels));
   return arr.map((x) => (x === 'Very high' ? 'Very high' : x)).join(' → ');
 }
-function buildActions({ p, hazards, summary, meta, bundle, migration, extreme, systemic, humanToll }) {
+function buildActions({ p, hazards, summary, meta, bundle, migration, extreme, systemic, humanToll, axisMatrix }) {
   const actions = [];
   const place = meta.place;
   const H = hazards.heat.score, D = hazards.dry.score, W = hazards.wet.score, WS = hazards.water.score ?? 0, C = p.coastal.applicable ? p.coastal.score : 0;
@@ -1296,7 +1296,7 @@ function buildActions({ p, hazards, summary, meta, bundle, migration, extreme, s
       body: `Heat is not the dominant score here by ${meta.year}, but the median still projects about ${hv} ${hw} a year${hb.value > hb.base ? ` (up from ${hb0})` : ''} and average temperature rises about ${signed(p.heat.raw.tas - p.heat.raw.baseTas, 1)}°C. A single hot summer can run well above the median: make sure your home and workplace have a plan for the next record-breaking week, and check the reality-check panel for recent observed heat.`,
     },
   };
-  actions.push({ id: 'heat', kind: 'self', icon: 'thermometer', ...heatCards[hazards.heat.level] || heatCards.Moderate });
+  actions.push({ id: 'heat', kind: 'self', icon: 'thermometer', ...(heatCards[hazards.heat.level] || heatCards.Moderate), links: [{ label: 'Lancet Countdown 2025', url: 'https://lancetcountdown.org/2025-report/' }, { label: 'IPCC AR6 WGII — heat, health and adaptation', url: 'https://www.ipcc.ch/report/ar6/wg2/' }] });
 
   if (W >= 30 || C >= 40) {
     actions.push({
@@ -1319,12 +1319,14 @@ function buildActions({ p, hazards, summary, meta, bundle, migration, extreme, s
       id: 'water', kind: 'self', icon: 'droplets',
       title: 'Follow the water, not the average',
       body: `Even where rainfall totals hold up, ${meta.place}'s water can be squeezed by demand and heat. Learn where your tap water comes from, how the local utility plans for drought, and support rules that keep rivers and aquifers from being overdrawn.`,
+      links: [{ label: 'WRI Aqueduct water risk atlas', url: 'https://www.wri.org/aqueduct' }, { label: 'IPCC AR6 WGII — water security', url: 'https://www.ipcc.ch/report/ar6/wg2/' }],
     });
   }
   actions.push({
     id: 'community', kind: 'community', icon: 'users',
     title: 'Turn this into a local plan, not a doomscroll',
     body: `Show up at the next council, planning or utilities meeting with one concrete ask: ${chooseCommunityAsk({ H, D, W, WS, C, hazards })}. Local decisions on zoning, trees, drainage, cooling centres, water tariffs and emergency plans do not wait for global emissions to peak.`,
+    links: [{ label: 'IPCC AR6 WGII — adaptation and local planning', url: 'https://www.ipcc.ch/report/ar6/wg2/' }],
   });
 
   // Climate-migration action (Groundswell internal migration hotspot)
@@ -1352,14 +1354,15 @@ function buildActions({ p, hazards, summary, meta, bundle, migration, extreme, s
 
   // Rich-country coverage gap: do not let "outside Groundswell" read as "no migration pressure"
   if (migration && !migration.covered) {
+    const rich = Boolean(systemic?.highIncome);
     const cbIn = migration.crossBorder?.inbound;
     const cbLine = cbIn?.found
       ? ` A corridor-weighted ceiling built from UN DESA diaspora shares puts inbound potential from Groundswell origin countries at about ${fmtM(cbIn.migrants)} by ${cbIn.dataYear}${cbIn.shareOfPopulationPct !== null ? ` (≈${cbIn.shareOfPopulationPct.toFixed(1)}% of today's population)` : ''} under the selected pathway${cbIn.topOrigins?.length ? `, concentrated along existing corridors from ${cbIn.topOrigins.slice(0, 3).map((o) => o.name).join(', ')}` : ''}. That is an upper-bound thought experiment, not a forecast — but it is not zero.`
       : '';
     actions.push({
       id: 'migration-gap', kind: 'system', icon: 'users',
-      title: 'Rich countries don’t get a pass on migration',
-      body: `Groundswell does not count cross-border climate migration — and most high-income countries are outside its 112-country model. That is a blind spot, not a clean bill of health. High-income countries host about 65% of the world's 304 million international migrants (UN DESA, 2024), while climate-driven displacement falls hardest on low- and middle-income countries.${cbLine} Back loss-and-damage finance and adaptation funding, open safe and legal migration pathways, and cut emissions at home.`,
+      title: rich ? 'Rich countries don’t get a pass on migration' : 'A migration data gap is not a clean bill of health',
+      body: `Groundswell does not count cross-border climate migration — and ${meta.place} sits outside its 112-country internal-migration model. That is a blind spot, not a clean bill of health. High-income countries host about 65% of the world's 304 million international migrants (UN DESA, 2024), while climate-driven displacement falls hardest on low- and middle-income countries.${cbLine} Back loss-and-damage finance and adaptation funding, open safe and legal migration pathways, and cut emissions at home.`,
       links: [
         { label: 'UN DESA International Migrant Stock 2024', url: 'https://www.un.org/development/desa/pd/content/international-migrant-stock' },
         { label: 'Groundswell Part II: Acting on Internal Climate Migration', url: 'https://openknowledge.worldbank.org/entities/publication/2c9150df-52c3-58ed-9075-d78ea56c3267' },
@@ -1399,33 +1402,51 @@ function buildActions({ p, hazards, summary, meta, bundle, migration, extreme, s
   if (systemic && (systemic.isUK || systemic.highIncome)) {
     const uk = systemic.ukExposure;
     const shef = uk?.sheffieldContext ? ` ${uk.sheffieldContext}` : '';
+    const isUK = Boolean(systemic.isUK);
     actions.push({
       id: 'food-chain', kind: 'community', icon: 'wheat',
       title: 'Treat food as a supply-chain plan, not just a shelf',
-      body: `${uk ? `The UK imports ~40% of food by value, 44% of food/feed/drink imports come from five countries, 18% of import volume enters via the Short Straits, and ~70% of fertiliser is imported.${shef}` : 'High-income importing economies are exposed to global breadbasket, fertiliser and shipping shocks mainly through prices and critical inputs, even when local harvests hold up.'} A temperate local climate is not a food-security all-clear. Support local food partnerships and emergency-food networks, map households vulnerable to price shocks, and ask your council for a food-supply and affordability plan that covers price spikes, critical inputs and cold-chain/processing single points of failure — not only local flooding. At national level the Public Accounts Committee (Dec 2026) called the UK alarmingly exposed and recommended a comprehensive food strategy, a severe food-supply disruption risk on the National Risk Register, and key food assets in the Critical National Infrastructure Knowledge Base.`,
-      links: [
-        { label: 'Defra — UK Food Security Report 2024', url: 'https://www.gov.uk/government/statistics/united-kingdom-food-security-report-2024' },
-        { label: 'Public Accounts Committee (2026) — resilience of the UK food supply', url: 'https://publications.parliament.uk/pa/cm5902/cmselect/cmpubacc/717/report.html' },
-        { label: 'Oxford ECI — UK systemic resilience (2025)', url: 'https://www.eci.ox.ac.uk/sites/default/files/2025-05/UK_Systemic_Resilience_Report_2025%5BWeb%5D.pdf' },
-      ],
+      body: isUK
+        ? `The UK imports ~40% of food by value, 44% of food/feed/drink imports come from five countries, 18% of import volume enters via the Short Straits, and ~70% of fertiliser is imported.${shef} A temperate local climate is not a food-security all-clear. Support local food partnerships and emergency-food networks, map households vulnerable to price shocks, and ask your council for a food-supply and affordability plan that covers price spikes, critical inputs and cold-chain/processing single points of failure — not only local flooding. At national level the Public Accounts Committee (Dec 2026) called the UK alarmingly exposed and recommended a comprehensive food strategy, a severe food-supply disruption risk on the National Risk Register, and key food assets in the Critical National Infrastructure Knowledge Base.`
+        : `${meta.place} is in a high-income economy that relies on imported food, inputs and global trade. Global breadbasket, fertiliser, energy and shipping shocks reach households mainly through prices and critical inputs, even when local harvests hold up. A mild local climate is not a food-security all-clear. Support local food partnerships and emergency-food networks, map households vulnerable to price shocks, and ask your council for a food-supply and affordability plan covering price spikes, critical inputs and processing/cold-chain single points of failure. At national level, ask for a food-supply contingency plan and stress tests of critical imported inputs.`,
+      links: isUK
+        ? [
+            { label: 'Defra — UK Food Security Report 2024', url: 'https://www.gov.uk/government/statistics/united-kingdom-food-security-report-2024' },
+            { label: 'Public Accounts Committee (2026) — resilience of the UK food supply', url: 'https://publications.parliament.uk/pa/cm5902/cmselect/cmpubacc/717/report.html' },
+            { label: 'Oxford ECI — UK systemic resilience (2025)', url: 'https://www.eci.ox.ac.uk/sites/default/files/2025-05/UK_Systemic_Resilience_Report_2025%5BWeb%5D.pdf' },
+          ]
+        : [
+            { label: 'Sun et al. (2024), Nature — supply-chain amplification of heat risk', url: 'https://doi.org/10.1038/s41586-024-07147-z' },
+            { label: 'IPCC AR6 WGII — food, water and supply-chain risks', url: 'https://www.ipcc.ch/report/ar6/wg2/' },
+            { label: 'Lancet Countdown 2025 — food insecurity and climate', url: 'https://lancetcountdown.org/2025-report/' },
+          ],
     });
   }
 
   // Heat-health & human-toll action (especially where heat-only deaths rise with ageing and low cooling access)
   if (humanToll && (humanToll.local?.available || humanToll.level === 'High' || humanToll.level === 'Very high' || humanToll.level === 'Extreme')) {
     const loc = humanToll.local;
-    const localTxt = loc?.available
-      ? ` Here, illustrative scalings put heat-only deaths at ~${loc.climateOnly.annualDeaths ?? '—'}/yr on a constant-population, no-adaptation warming-level lens, rising to ~${loc.ageingStress.annualDeaths ?? '—'}/yr (range ${loc.ageingStress.rangeLow ?? '—'}–${loc.ageingStress.rangeHigh ?? '—'}) in the HECC RCP8.5 ageing-population stress test${loc.isSheffield ? '; 17% of Sheffield residents are 65+, 27.8% face income deprivation and only 1.7% of Yorkshire & Humber households have AC' : ''}.`
+    const isUKLocal = Boolean(loc?.available);
+    const localTxt = isUKLocal
+      ? ` Here, illustrative scalings put heat-only deaths at ~${loc.climateOnly.annualDeaths === null || loc.climateOnly.annualDeaths === undefined ? '—' : Number(loc.climateOnly.annualDeaths).toLocaleString('en-US')}/yr on a constant-population, no-adaptation warming-level lens, rising to ~${loc.ageingStress.annualDeaths === null || loc.ageingStress.annualDeaths === undefined ? '—' : Number(loc.ageingStress.annualDeaths).toLocaleString('en-US')}/yr${loc.ageingStress.rangeLow !== null && loc.ageingStress.rangeHigh !== null ? ` (range ${Number(loc.ageingStress.rangeLow).toLocaleString('en-US')}–${Number(loc.ageingStress.rangeHigh).toLocaleString('en-US')})` : ''} in the HECC RCP8.5 ageing-population stress test${loc.isSheffield ? '; 17% of Sheffield residents are 65+, 27.8% face income deprivation and only 1.7% of Yorkshire & Humber households have AC' : ''}.`
       : '';
     actions.push({
       id: 'heat-health', kind: 'community', icon: 'heart',
       title: 'Heat is a health emergency, not just a temperature',
-      body: `Globally, heat-related deaths already average ~546,000/yr (2012–2021), and England recorded 5,258 interim heat-associated deaths in May–September 2026 — the highest since UKHSA monitoring began. Most UK heat deaths come from moderate heat, ageing, care homes and hospitals, housing that overheats and lack of cooling, not only days above 35°C.${localTxt} Check on older and isolated neighbours, make sure care homes and hospitals have heat plans, push for shaded streets, cool public spaces and cooling access for vulnerable households, and back the UKHSA heat-health alerts.`,
-      links: [
-        { label: 'UKHSA — Heat mortality monitoring report: England 2025', url: 'https://www.gov.uk/government/statistics/heat-mortality-monitoring-report-england-2025/heat-mortality-monitoring-report-england-2025' },
-        { label: 'UKHSA — Health Effects of Climate Change 2023 (temperature chapter)', url: 'https://assets.publishing.service.gov.uk/media/659ff712e96df5000df844bf/HECC-report-2023-chapter-2-temperature.pdf' },
-        { label: 'Lancet Countdown 2025', url: 'https://lancetcountdown.org/2025-report/' },
-      ],
+      body: isUKLocal
+        ? `Globally, heat-related deaths already average ~546,000/yr (2012–2021), and England recorded 5,258 interim heat-associated deaths in May–September 2026 — the highest since UKHSA monitoring began. Most UK heat deaths come from moderate heat, ageing, care homes and hospitals, housing that overheats and lack of cooling, not only days above 35°C.${localTxt} Check on older and isolated neighbours, make sure care homes and hospitals have heat plans, push for shaded streets, cool public spaces and cooling access for vulnerable households, and back the UKHSA heat-health alerts.`
+        : `Worldwide, heat-related deaths already average about 546,000 a year (2012–2021), and global heatwave-related deaths are projected to rise steeply with warming (Chen et al. 2026). ${(() => { const ha = axisMatrix?.agents?.find((a) => a.key === 'heatHealth'); return ha ? `In ${meta.place}, the Heat & health axis agent rates heat-health impact ${ha.level} (${ha.score}/100, ${ha.confidence} confidence; see the Impact matrix page). ` : ''; })()}Older people, people without cooling and people with existing health conditions are most at risk. Check on older and isolated neighbours, make sure care homes and hospitals have heat plans, push for shaded streets and cool public spaces, and support local heat-health warning systems.`,
+      links: isUKLocal
+        ? [
+            { label: 'UKHSA — Heat mortality monitoring report: England 2025', url: 'https://www.gov.uk/government/statistics/heat-mortality-monitoring-report-england-2025/heat-mortality-monitoring-report-england-2025' },
+            { label: 'UKHSA — Health Effects of Climate Change 2023 (temperature chapter)', url: 'https://assets.publishing.service.gov.uk/media/659ff712e96df5000df844bf/HECC-report-2023-chapter-2-temperature.pdf' },
+            { label: 'Lancet Countdown 2025', url: 'https://lancetcountdown.org/2025-report/' },
+          ]
+        : [
+            { label: 'Chen et al. (2026), eBioMedicine — global heatwave mortality projections', url: 'https://doi.org/10.1016/j.ebiom.2026.106419' },
+            { label: 'Lancet Countdown 2025', url: 'https://lancetcountdown.org/2025-report/' },
+            { label: 'IPCC AR6 WGII — heat, health and adaptation', url: 'https://www.ipcc.ch/report/ar6/wg2/' },
+          ],
     });
   }
 
@@ -1437,7 +1458,7 @@ function buildActions({ p, hazards, summary, meta, bundle, migration, extreme, s
   if (gap.extraRx5 >= 5) extraBits.push(`+${fmtNum(gap.extraRx5)} mm in the heaviest 5-day rain`);
   const extraText = extraBits.length ? extraBits.join(' and ') : 'measurably higher hazards across the board';
   const sysGapTxt = systemic
-    ? ` Global systemic risk runs from ${systemic.level.toLowerCase()} under ${meta.scenarioCode} (warming-linked screening band); across the four pathways in 2100 it spans ${speakLevel(Object.values(systemic.pathwayLevels || {}).map((x) => x.level))}.`
+    ? ` Global systemic risk is ${systemic.level.toLowerCase()} under ${meta.scenarioCode} (warming-linked screening band); across the four pathways in 2100 it spans ${speakLevel(Object.values(systemic.pathwayLevels || {}).map((x) => x.level))}.`
     : '';
   const tollGapTxt = humanToll
     ? ` The global heat-mortality band spans ${humanToll.projections.ssp126.band} under SSP1-2.6 to ${humanToll.projections.ssp585.band} under SSP5-8.5 (~${(humanToll.projections.ssp126.central / 1e6).toFixed(1)}M vs ~${(humanToll.projections.ssp585.central / 1e6).toFixed(1)}M heatwave deaths/yr in the 2090s, central, heatwave-only).`
@@ -1460,6 +1481,7 @@ function buildActions({ p, hazards, summary, meta, bundle, migration, extreme, s
       id: 'adapt', kind: 'community', icon: 'shield',
       title: 'Adaptation buys time — it does not cancel the trend',
       body: `Everything in the "protect yourself" cards reduces harm in the next 10–20 years. But notice how the hazard scores keep climbing after ${Math.max(2030, Math.min(2080, meta.year))} even in the low-emissions path. Adaptation is essential; it is not a substitute for cutting emissions.`,
+      links: [{ label: 'UNEP Adaptation Gap Report 2025', url: 'https://www.unep.org/resources/adaptation-gap-report-2025-running-empty' }, { label: 'IPCC AR6 WGII — adaptation limits', url: 'https://www.ipcc.ch/report/ar6/wg2/' }],
     });
   }
   return actions;
@@ -1557,7 +1579,7 @@ function buildReceipts(bundle, p, meta, migration, systemic, humanToll, axisMatr
       ? ` Inbound corridor ceiling for ${systemic.corridor.countryName}: ${fmtNum(systemic.corridor.inbound.migrants)} people by ${systemic.corridor.inbound.dataYear} (${fmtNum(systemic.corridor.inbound.shareOfPopulationPct, 1)}% of 2024 population) — upper bound along existing diaspora ties, not a forecast.`
       : '';
     r.push({
-      name: 'Global & systemic chain risk (screening)', org: 'IPCC AR6 WGII; Global Tipping Points Report; Lancet Countdown; Sun et al. 2024; Oxford ECI 2025; Defra; Tigchelaar et al. 2018; Armstrong McKay et al. 2022',
+      name: 'Global & systemic chain risk (screening)', org: `IPCC AR6 WGII; Global Tipping Points Report; Lancet Countdown; Sun et al. 2024; Tigchelaar et al. 2018; Armstrong McKay et al. 2022${systemic.isUK ? '; Oxford ECI 2025; Defra' : ''}`,
       url: 'https://www.ipcc.ch/report/ar6/wg2/', status: 'ok',
       detail: `Shared-exposure screening band for ~${systemic.warmingC.toFixed(1)}°C warming: score ${fmtNum(systemic.score, 1)}/100 (${systemic.level}) = warming-linked baseline ${fmtNum(systemic.base, 1)} + modifiers ${systemic.modifier >= 0 ? '+' : ''}${systemic.modifier}.${mods} Components: ${comps}.${cb} This is a shared global/country exposure, NOT a local collapse probability; thresholds and modifiers are a disclosed communication heuristic, AMOC is a watch score and never drives the score alone.`,
     });
@@ -1566,12 +1588,12 @@ function buildReceipts(bundle, p, meta, migration, systemic, humanToll, axisMatr
     const sel = humanToll.selected;
     const loc = humanToll.local;
     const locTxt = loc?.available
-      ? ` Local UK lens (illustrative scaling, not a forecast): ${loc.climateOnly.ratePer100k} per 100,000/yr ≈ ${loc.climateOnly.annualDeaths}/yr climate-only constant-population at ~${loc.warmingC.toFixed(1)}°C (Jenkins et al. 2022 warming-level relationship${loc.isSheffield ? ', scaled by Yorkshire & Humber / UK baseline ratio' : ''}); HECC 2023 RCP8.5 high-warming ageing-population reference stress test: ${loc.ageingStress.ratePer100k} per 100,000/yr ≈ ${loc.ageingStress.annualDeaths}/yr (range ${loc.ageingStress.rangeLow ?? '—'}–${loc.ageingStress.rangeHigh ?? '—'}).`
+      ? ` Local UK lens (illustrative scaling, not a forecast): ${loc.climateOnly.ratePer100k} per 100,000/yr ≈ ${Number(loc.climateOnly.annualDeaths ?? 0).toLocaleString('en-US')}/yr climate-only constant-population at ~${loc.warmingC.toFixed(1)}°C (Jenkins et al. 2022 warming-level relationship${loc.isSheffield ? ', scaled by Yorkshire & Humber / UK baseline ratio' : ''}); HECC 2023 RCP8.5 high-warming ageing-population reference stress test (nearest period): ${loc.ageingStress.ratePer100k} per 100,000/yr ≈ ${Number(loc.ageingStress.annualDeaths ?? 0).toLocaleString('en-US')}/yr${loc.ageingStress.rangeLow !== null && loc.ageingStress.rangeHigh !== null ? ` (range ${Number(loc.ageingStress.rangeLow).toLocaleString('en-US')}–${Number(loc.ageingStress.rangeHigh).toLocaleString('en-US')})` : ''}.`
       : ' No defensible local heat-mortality rate is scaled for this place; global/regional context shown instead.';
     r.push({
-      name: 'Human lives impacted (evidence lens)', org: 'Lancet Countdown 2025; Chen et al. 2026; Bressler 2021; Carleton et al. 2022; UKHSA; HECC 2023; Jenkins et al. 2022; Liu et al. 2017; Climate Impact Lab 2026',
+      name: 'Human lives impacted (evidence lens)', org: `Lancet Countdown 2025; Chen et al. 2026; Bressler 2021; Carleton et al. 2022; IPCC AR6 WGII; Kompas et al. 2024${loc?.available ? `; UKHSA; HECC 2023; Jenkins et al. 2022${loc.isSheffield ? '; Liu et al. 2017' : ''}; Climate Impact Lab 2026` : ''}`,
       url: 'https://doi.org/10.1016/j.ebiom.2026.106419', status: 'ok',
-      detail: `Global heatwave-related deaths (Chen et al. 2026, heatwave-only, 2090s) under ${sel.scenarioCode}: ${fmtNum(sel.central)}/yr central (95% UI ${fmtNum(sel.low)}–${fmtNum(sel.high)}); stylised 5–10%/decade adaptation range ${fmtNum(sel.adaptedLow)}–${fmtNum(sel.adaptedHigh)}/yr. Ordinal human-toll band: ${humanToll.level} (${humanToll.bandScale}).${locTxt} Definitions differ — heatwave-only vs all-heat (observed ~546,000/yr 2012–2021) vs heat-associated episodes; exposure counts are not deaths; net temperature mortality (heat minus cold) can be negative in UK 2050 projections with adaptation and is shown as context, not a pass.`,
+      detail: `Global heatwave-related deaths (Chen et al. 2026, heatwave-only, 2090s) under ${sel.scenarioCode}: ${fmtNum(sel.central)}/yr central (95% UI ${fmtNum(sel.low)}–${fmtNum(sel.high)}); stylised 5–10%/decade adaptation range ${fmtNum(sel.adaptedLow)}–${fmtNum(sel.adaptedHigh)}/yr. Ordinal human-toll band: ${humanToll.level} (${humanToll.bandScale}).${locTxt} Definitions differ — heatwave-only vs all-heat (observed ~546,000/yr 2012–2021) vs heat-associated episodes; exposure counts are not deaths.${loc?.available ? ' Net temperature mortality (heat minus cold) can be negative in UK 2050 projections with adaptation and is shown as context, not a pass.' : ''}`,
     });
   }
   if (axisMatrix) {
@@ -1581,13 +1603,13 @@ function buildReceipts(bundle, p, meta, migration, systemic, humanToll, axisMatr
     r.push({
       name: 'Country × axis matrix & axis agents', org: 'HOW COOKED? axis agents on World Bank Open Data (WDI) + local climate projections',
       url: 'https://data.worldbank.org/', status: 'ok',
-      detail: `${prof.name} (${prof.iso3 || 'n/a'}; ${prof.income}; ${prof.region}) — ${cov.countryAxes} of ${cov.totalAxes} axes use country-specific indicator baselines, ${cov.proxyAxes} use income/region proxies. Country indicator coverage ${Math.round((prof.dataCoverage || 0) * 100)}%${prof.indicatorsYearRange ? `, indicator years ${prof.indicatorsYearRange}` : ''}. Matrix built ${axisMatrix.generatedAt || 'Dec 2026'}. Agent findings: ${axesTxt}. Static country baseline scores are screening indices (0–100, higher = more exposed / lower capacity); the per-axis cards layer the selected pathway, year and local projections on top. No country-specific death toll is invented outside the documented UK/Sheffield evidence lens.`,
+      detail: `${prof.name} (${prof.iso3 || 'n/a'}; ${prof.income}; ${prof.region}) — ${cov.countryAxes} of ${cov.totalAxes} axes use country-specific indicator baselines, ${cov.proxyAxes} use income/region proxies. Country indicator coverage ${Math.round((prof.dataCoverage || 0) * 100)}%${prof.indicatorsYearRange ? `, indicator years ${prof.indicatorsYearRange}` : ''}. Matrix built ${axisMatrix.generatedAt || 'Dec 2026'}. Agent findings: ${axesTxt}. Static country baseline scores are screening indices (0–100, higher = more exposed / lower capacity); the per-axis cards layer the selected pathway, year and local projections on top. No country-specific death toll is invented for places without a documented local heat-health model.`,
     });
   }
   r.push({
-    name: 'Research council & fact-check synthesis', org: 'HOW COOKED? model fact-check (four research briefs + council review)',
+    name: 'Research council & fact-check synthesis', org: 'HOW COOKED? model fact-check synthesis (four research briefs + council review)',
     url: 'https://github.com/asahinyener/how-screwed/blob/main/research/COUNCIL_REVIEW.md', status: 'ok',
-    detail: 'The systemic and human-toll layers and the full-picture verdict were added after four independent fact-check briefs (health/Sheffield, tipping/systemic/mortality, food/water/supply chains, model red-team). research/COUNCIL_REVIEW.md records agreements, disagreements and final modelling decisions; the local physical index arithmetic is unchanged and labelled local-only.',
+    detail: 'The systemic and human-toll layers and the full-picture verdict were added after four independent fact-check briefs (heat & health, tipping/systemic/mortality, food/water/supply chains, model red-team). research/COUNCIL_REVIEW.md records agreements, disagreements and final modelling decisions; the local physical index arithmetic is unchanged and labelled local-only.',
   });
   r.push({
     name: 'Boundaries and place names', org: 'Natural Earth',

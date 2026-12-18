@@ -268,7 +268,7 @@ export function lookupExtreme({ bundle, geo, year, scenario }) {
 
   return {
     index: comb.index, level: hazardLevel(comb.index), avg: comb.avg, worst: comb.worst, worstKey: comb.worstKey,
-    components: comps.map((c) => ({ ...c, weight: undefined })),
+    components: comps.map((c) => ({ ...c, weight: undefined, weightPct: Math.round((comb.weights[c.key] || 0) * 100) })),
     events: activeEvents,
     scenario: sc,
     source: 'CHAZ / CCKP, IPCC AR6, CMIP6 indicators',
