@@ -340,7 +340,7 @@ export interface CrossBorderMapData {
   caveats: string[];
   note: string;
 }
-export type DossierSection = 'overview' | 'progression' | 'reality' | 'systemic' | 'humantoll' | 'hazards' | 'extreme' | 'migration' | 'actions' | 'receipts';
+export type DossierSection = 'overview' | 'progression' | 'reality' | 'systemic' | 'humantoll' | 'matrix' | 'hazards' | 'extreme' | 'migration' | 'actions' | 'receipts';
 export interface SystemicComponent {
   key: string; title: string; level: string; confidence: string;
   stats: { label: string; value: string; note?: string }[];
@@ -404,6 +404,32 @@ export interface CookedData {
   humanTollLevel: string; humanTollBand: string; humanTollCentral: number;
   rule: 'worst-dimension';
   headline: string; verdictShort: string; formulaNote: string;
+}
+export interface AxisAgentMetric { label: string; value: string; note?: string }
+export interface AxisAgentSource { key?: string; label: string; url: string }
+export interface AxisAgent {
+  key: string; title: string; agent: string; question: string;
+  score: number; level: string; confidence: string; basis: string; countrySpecific: boolean;
+  metrics: AxisAgentMetric[];
+  estimate: { label: string; value: string; context: string };
+  detail: string;
+  sources: AxisAgentSource[];
+}
+export interface AxisMatrixCell { score: number | null; level: string; proxied?: boolean }
+export interface AxisMatrixRow { key: string; title: string; agent: string; cells: Record<string, AxisMatrixCell> }
+export interface AxisMatrixData {
+  country: {
+    iso3: string | null; name: string; region: string | null; income: string; incomeKey: string | null;
+    capital: string | null; population: number | null; dataCoverage: number; proxy: boolean; indicatorsYearRange: string | null;
+  };
+  columns: { key: string; label: string }[];
+  rows: AxisMatrixRow[];
+  agents: AxisAgent[];
+  coverage: { countryAxes: number; proxyAxes: number; totalAxes: number };
+  source: { label: string; url: string };
+  generatedAt: string | null;
+  year?: number; scenarioCode?: string;
+  note: string;
 }
 export interface Report {
   meta: {
@@ -485,6 +511,7 @@ export interface Report {
   systemic: SystemicData;
   humanToll: HumanTollData;
   cooked: CookedData;
+  axisMatrix: AxisMatrixData;
   actions: ActionItem[];
   receipts: Receipt[];
   workflow: WorkflowStep[];

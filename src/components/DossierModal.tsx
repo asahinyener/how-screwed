@@ -1,20 +1,21 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { BookOpen, ClipboardCheck, Film, Flame, Globe2, HeartPulse, Info, Milestone, ReceiptText, ShieldCheck, Sparkles, Users, X, Zap } from 'lucide-react';
+import { BookOpen, ClipboardCheck, Film, Flame, Globe2, HeartPulse, Info, LayoutGrid, Milestone, ReceiptText, ShieldCheck, Sparkles, Users, X, Zap } from 'lucide-react';
 import type { ComponentType } from 'react';
 import type { DossierSection, Report, ScenarioKey } from '../types';
 import { ReportView } from './ReportView';
 
 const TABS: { id: DossierSection; label: string; Icon: ComponentType<{ size?: number; strokeWidth?: number }>; target: string }[] = [
   { id: 'overview', label: 'Overview', Icon: Sparkles, target: 'sec-overview' },
-  { id: 'progression', label: 'Progression', Icon: Milestone, target: 'sec-progression' },
-  { id: 'reality', label: 'Reality check', Icon: ClipboardCheck, target: 'sec-reality' },
-  { id: 'systemic', label: 'Systemic risk', Icon: Globe2, target: 'sec-systemic' },
+  { id: 'progression', label: 'Timeline', Icon: Milestone, target: 'sec-progression' },
+  { id: 'reality', label: 'Observed', Icon: ClipboardCheck, target: 'sec-reality' },
+  { id: 'systemic', label: 'Global risk', Icon: Globe2, target: 'sec-systemic' },
   { id: 'humantoll', label: 'Human toll', Icon: HeartPulse, target: 'sec-humantoll' },
+  { id: 'matrix', label: 'Impact matrix', Icon: LayoutGrid, target: 'sec-matrix' },
   { id: 'hazards', label: 'Hazards', Icon: Flame, target: 'sec-hazards' },
   { id: 'extreme', label: 'Extremes', Icon: Zap, target: 'sec-extreme' },
   { id: 'migration', label: 'Migration', Icon: Users, target: 'sec-migration' },
   { id: 'actions', label: 'Actions', Icon: ShieldCheck, target: 'sec-actions' },
-  { id: 'receipts', label: 'Receipts', Icon: ReceiptText, target: 'sec-receipts' },
+  { id: 'receipts', label: 'Sources', Icon: ReceiptText, target: 'sec-receipts' },
 ];
 
 export function DossierModal({
@@ -40,10 +41,11 @@ export function DossierModal({
     const tab = TABS.find((t) => t.id === sec);
     const root = scrollRef.current;
     if (!tab || !root) return;
+    if (sec === 'overview') { root.scrollTop = 0; return; }
     const el = root.querySelector(`#${tab.target}`) as HTMLElement | null;
     if (!el) return;
-    const top = el.getBoundingClientRect().top - root.getBoundingClientRect().top + root.scrollTop - 8;
-    root.scrollTo({ top: Math.max(0, top), behavior: 'auto' });
+    const top = el.getBoundingClientRect().top - root.getBoundingClientRect().top + root.scrollTop;
+    root.scrollTop = Math.max(0, top);
   }, []);
 
   useEffect(() => {
@@ -61,11 +63,13 @@ export function DossierModal({
   useEffect(() => {
     if (!open) return;
     setActive(initialSection);
-    const id = window.setTimeout(() => {
-      if (initialSection === 'overview' && scrollRef.current) scrollRef.current.scrollTop = 0;
-      else scrollTo(initialSection);
-    }, 40);
-    return () => window.clearTimeout(id);
+    // Re-scroll as layout/fonts settle so the requested section lands at the top of the scroll area.
+    const run = () => scrollTo(initialSection);
+    const t1 = window.setTimeout(run, 30);
+    const t2 = window.setTimeout(run, 180);
+    const t3 = window.setTimeout(run, 420);
+    if (document.fonts?.ready) document.fonts.ready.then(run).catch(() => {});
+    return () => { window.clearTimeout(t1); window.clearTimeout(t2); window.clearTimeout(t3); };
   }, [open, initialSection, scrollTo]);
 
   if (!open || !report) return null;
@@ -73,6 +77,7 @@ export function DossierModal({
   const pick = (sec: DossierSection) => {
     setActive(sec);
     scrollTo(sec);
+    requestAnimationFrame(() => scrollTo(sec));
   };
 
   return (

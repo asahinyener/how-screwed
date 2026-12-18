@@ -13,23 +13,23 @@ export function SystemicView({ systemic: s }: { systemic: SystemicData }) {
   const col = LEVEL_COLOR[s.level] || '#ff9d45';
   return (
     <section className="block systemic-section" id="sec-systemic" aria-label="Global and systemic chain risk">
-      <div className="eyebrow">GLOBAL &amp; SYSTEMIC CHAIN RISK · SHARED EXPOSURE</div>
+      <div className="eyebrow">GLOBAL CHAIN RISK · SHARED WORLDWIDE EXPOSURE</div>
       <h3 className="section-title">Locally mild can still be globally cooked.</h3>
       <p className="section-desc">
-        The local physical index only measures what happens at this grid cell. It does not see imported food, global breadbasket failures, supply chains, finance, conflict, migration or distant tipping points. This is a second, separate layer: <b>shared global exposure</b> at ~{s.warmingC.toFixed(1)}°C of warming — not a local collapse probability.
+        The local hazard score only measures what happens in this place's own climate. It does not count the worldwide systems this place depends on: imported food, global trade, supply chains, finance, conflict and distant tipping points. This second score measures that <b>shared worldwide exposure</b> at ~{s.warmingC.toFixed(1)}°C of warming. It is not a local probability of collapse.
       </p>
 
       <div className="sys-card">
         <div className="sys-head">
           <div>
-            <div className="mig-panel-label">SYSTEMIC CHAIN RISK · {s.warmingC.toFixed(1)}°C GLOBAL WARMING</div>
+            <div className="sys-kicker">GLOBAL CHAIN RISK · SHARED WORLDWIDE · ~{s.warmingC.toFixed(1)}°C WARMING</div>
             <div className="sys-score-row">
               <div className="sys-score" style={{ color: col }}>{Math.round(s.score)}<small>/100</small></div>
               <div>
-                <div className="sys-level" style={{ color: col }}>{s.level} systemic exposure</div>
+                <div className="sys-level" style={{ color: col }}>{s.level} global chain risk</div>
                 <div className="sys-sub">
-                  Warming-linked baseline {Math.round(s.base)} + place modifiers {s.modifier >= 0 ? '+' : ''}{s.modifier} · shared-exposure screening band, not a probability
-                  {s.floor ? ` · ${s.floor} floor applied at late century` : ''}
+                  How we got {Math.round(s.score)}: {Math.round(s.base)} points for about {s.warmingC.toFixed(1)}°C of global warming {s.modifier >= 0 ? '+' : '−'} {Math.abs(s.modifier)} for place exposure. A shared worldwide score, not a probability
+                  {s.floor ? `; ${s.floor} floor applied at late century` : ''}.
                 </div>
               </div>
             </div>
@@ -47,9 +47,9 @@ export function SystemicView({ systemic: s }: { systemic: SystemicData }) {
           <div className="sys-corridor">
             <Users size={14} />
             <span>
-              <b>Corridor context · upper bound, not a forecast:</b> {s.corridor.countryName} inbound ceiling ~{(s.corridor.inbound.migrants / 1e6).toFixed(1)}M people by {s.corridor.inbound.dataYear}
-              {s.corridor.inbound.shareOfPopulationPct !== null ? ` (≈${s.corridor.inbound.shareOfPopulationPct.toFixed(1)}% of 2024 population)` : ''} along existing 2024 diaspora ties{s.corridor.inbound.topOrigins.length ? ` — top corridors: ${s.corridor.inbound.topOrigins.map((o) => `${o.name} (${(o.potential / 1e6).toFixed(2)}M)`).join(', ')}` : ''}. Assumes every projected internal climate migrant could move abroad and fixed 2024 diaspora shares; ignores policy, cost and future corridors.
-              {s.corridor.world ? ` High-income countries host ${s.corridor.world.highIncomeSharePct.toFixed(0)}% of the world's ${(s.corridor.world.stock2024 / 1e6).toFixed(0)}M international migrants (UN DESA 2024).` : ''}
+              <b>Corridor context · upper bound, not a forecast:</b> {s.corridor.countryName} inbound ceiling ~{(s.corridor.inbound.migrants / 1e6).toFixed(1)} million people by {s.corridor.inbound.dataYear}
+              {s.corridor.inbound.shareOfPopulationPct !== null ? ` (≈${s.corridor.inbound.shareOfPopulationPct.toFixed(1)}% of 2024 population)` : ''} along existing 2024 diaspora ties{s.corridor.inbound.topOrigins.length ? ` — top corridors: ${s.corridor.inbound.topOrigins.map((o) => `${o.name} (${(o.potential / 1e6).toFixed(1)} million)`).join(', ')}` : ''}. Assumes every projected internal climate migrant could move abroad and fixed 2024 diaspora shares; ignores policy, cost and future corridors.
+              {s.corridor.world ? ` High-income countries host ${s.corridor.world.highIncomeSharePct.toFixed(0)}% of the world's ${(s.corridor.world.stock2024 / 1e6).toFixed(0)} million international migrants (UN DESA 2024).` : ''}
             </span>
           </div>
         )}
@@ -73,7 +73,7 @@ export function SystemicView({ systemic: s }: { systemic: SystemicData }) {
           </div>
         )}
 
-        <div className="sys-subhead">COMPONENT PROFILE · QUALITATIVE BANDS WITH CONFIDENCE</div>
+        <div className="sys-subhead">FIVE PARTS OF GLOBAL RISK — EACH WITH A CONFIDENCE LEVEL</div>
         <div className="sys-components">
           {s.components.map((c) => {
             const Icon = COMP_ICON[c.key] || Flame;
@@ -107,7 +107,7 @@ export function SystemicView({ systemic: s }: { systemic: SystemicData }) {
         </div>
 
         <div className="sys-metrics">
-          <div className="sys-subhead">GLOBAL CONTEXT AT HIGH WARMING</div>
+          <div className="sys-subhead">WHAT HIGH WARMING MEANS WORLDWIDE</div>
           <div className="sys-metrics-grid">
             {s.globalMetrics.map((m, i) => (
               <div key={i} className="sys-metric">

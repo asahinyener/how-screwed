@@ -54,8 +54,8 @@ export function StoryModal({ open, report, shared, onClose, onShare, onExplore, 
             <div className={`story-score story-band ${r.cooked.tier.short.length > 5 ? 'long' : ''}`} style={{ color: col }}>{r.cooked.tier.short}</div>
             <div className="story-snap-text">
               <b style={{ color: col }}>{r.cooked.tier.label}</b>
-              <span>Full-picture risk in {r.meta.year} under {r.meta.scenarioCode} — worst of local &amp; systemic, not an average</span>
-              <span>Local physical {scoreRounded(r.cooked.localScore)}/100 ({r.cooked.localLevel}, local only) · Systemic {scoreRounded(r.cooked.systemicScore)}/100 ({r.cooked.systemicLevel}, shared) · Human toll {r.cooked.humanTollLevel} ({(r.humanToll.selected.central / 1e6).toFixed(1)}M/yr, 2090s, global)</span>
+              <span>Overall risk in {r.meta.year} under {r.meta.scenarioCode} — worse of local hazard and global chain risk, never an average</span>
+              <span>Local hazard {scoreRounded(r.cooked.localScore)}/100 ({r.cooked.localLevel}, local only) · Global chain risk {scoreRounded(r.cooked.systemicScore)}/100 ({r.cooked.systemicLevel}, shared) · Worldwide heat deaths {r.cooked.humanTollLevel} ({(r.humanToll.selected.central / 1e6).toFixed(1)}M/yr in the 2090s — global, not this place)</span>
             </div>
             {r.extreme && (
               <div className="story-ewi">

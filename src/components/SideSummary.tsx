@@ -1,23 +1,24 @@
 import type { ComponentType } from 'react';
 import {
-  BookOpen, Check, ClipboardCheck, Expand, Film, Flame, Globe2, HeartPulse, Info, MapPin, Milestone, ReceiptText, Share2, ShieldCheck, TriangleAlert, Users, Zap,
+  BookOpen, Check, ClipboardCheck, Expand, Film, Flame, Globe2, HeartPulse, Info, LayoutGrid, MapPin, Milestone, ReceiptText, Share2, ShieldCheck, TriangleAlert, Users, Zap,
 } from 'lucide-react';
 import type { DossierSection, Report } from '../types';
 import { bandPosition, coords, fmt, scoreRounded, tierColor } from '../lib/format';
 
-const EXPLORE: { id: string; label: string; Icon: ComponentType<{ size?: number; strokeWidth?: number }>; kind: 'dossier' | 'story' | 'clip' | 'method'; section?: DossierSection; tone?: string }[] = [
-  { id: 'progression', label: 'Progression', Icon: Milestone, kind: 'dossier', section: 'progression' },
-  { id: 'reality', label: 'Reality check', Icon: ClipboardCheck, kind: 'dossier', section: 'reality' },
-  { id: 'systemic', label: 'Systemic', Icon: Globe2, kind: 'dossier', section: 'systemic' },
-  { id: 'humantoll', label: 'Human toll', Icon: HeartPulse, kind: 'dossier', section: 'humantoll' },
-  { id: 'hazards', label: 'Hazards', Icon: Flame, kind: 'dossier', section: 'hazards' },
-  { id: 'extreme', label: 'Extremes', Icon: Zap, kind: 'dossier', section: 'extreme' },
-  { id: 'migration', label: 'Migration', Icon: Users, kind: 'dossier', section: 'migration' },
-  { id: 'actions', label: 'Actions', Icon: ShieldCheck, kind: 'dossier', section: 'actions' },
-  { id: 'receipts', label: 'Receipts', Icon: ReceiptText, kind: 'dossier', section: 'receipts' },
-  { id: 'story', label: 'Story', Icon: BookOpen, kind: 'story', tone: 'lime' },
-  { id: 'clip', label: 'Clip', Icon: Film, kind: 'clip', tone: 'lime' },
-  { id: 'method', label: 'Method', Icon: Info, kind: 'method' },
+const EXPLORE: { id: string; label: string; title: string; Icon: ComponentType<{ size?: number; strokeWidth?: number }>; kind: 'dossier' | 'story' | 'clip' | 'method'; section?: DossierSection; tone?: string }[] = [
+  { id: 'progression', label: 'Timeline', title: 'How this place changes from 2025 to 2100', Icon: Milestone, kind: 'dossier', section: 'progression' },
+  { id: 'reality', label: 'Observed', title: 'Observed heat compared with the projection', Icon: ClipboardCheck, kind: 'dossier', section: 'reality' },
+  { id: 'systemic', label: 'Global risk', title: 'Global chain risk — food, trade, tipping points, ecosystems (shared worldwide)', Icon: Globe2, kind: 'dossier', section: 'systemic' },
+  { id: 'humantoll', label: 'Human toll', title: 'Worldwide heat deaths and the local estimate', Icon: HeartPulse, kind: 'dossier', section: 'humantoll' },
+  { id: 'matrix', label: 'Impacts', title: 'Country × axis impact matrix — ten axis agents (heat, food, water, infrastructure, trade, conflict, migration, ecosystems, tipping, adaptation)', Icon: LayoutGrid, kind: 'dossier', section: 'matrix' },
+  { id: 'hazards', label: 'Hazards', title: 'Local heat, drying, rain, water and coast — local only', Icon: Flame, kind: 'dossier', section: 'hazards' },
+  { id: 'extreme', label: 'Extremes', title: 'Local extreme weather index and tipping-point watch', Icon: Zap, kind: 'dossier', section: 'extreme' },
+  { id: 'migration', label: 'Migration', title: 'Climate migration and the corridor ceiling', Icon: Users, kind: 'dossier', section: 'migration' },
+  { id: 'actions', label: 'Actions', title: 'What can be done — for you, your community and emissions', Icon: ShieldCheck, kind: 'dossier', section: 'actions' },
+  { id: 'receipts', label: 'Sources', title: 'Sources, data trail and limits', Icon: ReceiptText, kind: 'dossier', section: 'receipts' },
+  { id: 'story', label: 'Story', title: 'Open the shareable progression story', Icon: BookOpen, kind: 'story', tone: 'lime' },
+  { id: 'clip', label: 'Clip', title: 'Watch the 34-second animated story clip', Icon: Film, kind: 'clip', tone: 'lime' },
+  { id: 'method', label: 'Method', title: 'How the numbers are made, and what they cannot see', Icon: Info, kind: 'method' },
 ];
 
 interface Props {
@@ -31,27 +32,19 @@ interface Props {
   onOpenMethod: () => void;
 }
 
+const fmtMillions = (n: number) => `${(n / 1e6).toFixed(1)} million`;
+
 export function SideSummary({ report: r, shared, updating, onShare, onOpenSection, onOpenStory, onOpenClip, onOpenMethod }: Props) {
   const cooked = r.cooked;
   const tier = cooked.tier;
   const color = tierColor(tier);
-  const mig = r.migration;
-  const migBadge = !mig?.covered
-    ? 'unrated — rich-country blind spot'
-    : !mig.local?.found
-    ? 'national picture only'
-    : mig.local.dir === 'in'
-    ? 'in-migration hotspot'
-    : mig.local.dir === 'out'
-    ? 'out-migration hotspot'
-    : 'low signal';
-  const migDirClass = mig?.covered && mig.local?.found ? mig.local.dir : 'na';
   const elev = r.location.elevationM;
   const coast = r.location.coastDistKm;
   const rangeText = r.score.low !== null && r.score.high !== null ? `${scoreRounded(r.score.low)}–${scoreRounded(r.score.high)}` : null;
   const ht = r.humanToll;
-  const htCentralM = (ht.selected.central / 1e6).toFixed(1);
+  const htM = fmtMillions(ht.selected.central);
   const localToll = ht.local?.available ? ht.local : null;
+  const local = localToll;
 
   return (
     <div className="side-dashboard">
@@ -63,9 +56,9 @@ export function SideSummary({ report: r, shared, updating, onShare, onOpenSectio
           <span className="eyebrow">VERDICT · {r.meta.year} · {r.meta.scenarioCode}</span>
           <div className="side-hero-actions">
             <button className="side-icon-btn" onClick={() => onOpenSection('overview')} title="Open full dossier" aria-label="Open full dossier">
-              <Expand size={14} />
+              <Expand size={15} />
             </button>
-            <button className={`share-btn ${shared ? 'shared' : ''}`} onClick={onShare} title="Copy a link that opens this place with its progression story">
+            <button className={`share-btn ${shared ? 'shared' : ''}`} onClick={onShare} title="Copy a link that opens this place with its full story">
               {shared ? <Check size={14} /> : <Share2 size={14} />}
               {shared ? 'Link copied' : 'Share'}
             </button>
@@ -73,21 +66,20 @@ export function SideSummary({ report: r, shared, updating, onShare, onOpenSectio
         </div>
         <h1 className="side-place">{r.meta.place}</h1>
         <div className="side-meta">
-          <MapPin size={12} />
+          <MapPin size={13} />
           <span>
             {r.location.country} · {coords(r.location.lat, r.location.lon)}
-            {elev !== null && <> · {fmt(elev, 0)} m</>}
-            {coast !== null && coast !== undefined && <> · {coast >= 100 ? 'far inland' : `${fmt(coast, coast < 10 ? 1 : 0)} km to coast`}</>}
+            {elev !== null && <> · {fmt(elev, 0)} m high</>}
+            {coast !== null && coast !== undefined && <> · {coast >= 100 ? 'far inland' : `${fmt(coast, coast < 10 ? 1 : 0)} km from coast`}</>}
           </span>
         </div>
 
         <div className="side-score-row">
           <div className={`side-score side-score-band ${tier.short.length > 5 ? 'long' : ''}`} style={{ color }}>{tier.short}</div>
           <div className="side-score-info">
-            <div className="side-tier" style={{ color }}>{tier.label}</div>
+            <div className="side-tier" style={{ color }}>Overall risk: {tier.short}</div>
             <div className="side-score-sub">
-              Full-picture · worst of local + systemic
-              <em>not an average</em>
+              Worse of local hazard and global chain risk — never an average
             </div>
             <div className="side-meter" aria-hidden="true">
               <span className="side-meter-track" />
@@ -99,41 +91,32 @@ export function SideSummary({ report: r, shared, updating, onShare, onOpenSectio
           </div>
         </div>
 
-        <div className="side-cooked-breakdown">
-          <button onClick={() => onOpenSection('hazards')} title={`Direct local physical hazard (local only) — model range ${rangeText || 'n/a'}`}>
-            <span>Local physical</span>
-            <b style={{ color: tierColor(cooked.localTier) }}>{scoreRounded(cooked.localScore)}</b>
-            <em>{cooked.localLevel} · local only</em>
+        <div className="side-cooked-breakdown" role="group" aria-label="Three key numbers with their scope">
+          <button onClick={() => onOpenSection('hazards')} title={`Local hazard in ${r.meta.place}'s own climate — local only. Model spread ${rangeText || 'n/a'}; 0–100.`}>
+            <span className="scb-label">Local hazard · local only</span>
+            <span className="scb-value"><b style={{ color: tierColor(cooked.localTier) }}>{scoreRounded(cooked.localScore)}<small>/100</small></b><i style={{ color: tierColor(cooked.localTier), borderColor: `${tierColor(cooked.localTier)}55` }}>{cooked.localLevel}</i></span>
+            <em>{r.meta.place.split(' ')[0]}'s own climate only</em>
           </button>
-          <button onClick={() => onOpenSection('systemic')} title="Global & systemic chain risk — shared exposure, not a local probability">
-            <span>Systemic</span>
-            <b style={{ color: tierColor(r.systemic.level) }}>{scoreRounded(cooked.systemicScore)}</b>
-            <em>{cooked.systemicLevel} · shared</em>
+          <button onClick={() => onOpenSection('systemic')} title="Global chain risk — shared worldwide exposure, not a local probability">
+            <span className="scb-label">Global chain risk · shared</span>
+            <span className="scb-value"><b style={{ color: tierColor(cooked.systemicLevel) }}>{scoreRounded(cooked.systemicScore)}<small>/100</small></b><i style={{ color: tierColor(cooked.systemicLevel), borderColor: `${tierColor(cooked.systemicLevel)}55` }}>{cooked.systemicLevel}</i></span>
+            <em>Worldwide exposure — food, trade, tipping points</em>
           </button>
-          <button onClick={() => onOpenSection('humantoll')} title="Global heatwave-related deaths, 2090s, selected pathway — heatwave-only; not a local forecast">
-            <span>Human toll</span>
-            <b style={{ color: tierColor(ht.level) }}>{htCentralM}M</b>
-            <em>{ht.level} · deaths/yr</em>
+          <button onClick={() => onOpenSection('humantoll')} title={`Worldwide heatwave-related deaths per year in the 2090s — a global total, not ${r.meta.place}'s toll`}>
+            <span className="scb-label">Worldwide heat deaths · 2090s</span>
+            <span className="scb-value"><b style={{ color: tierColor(ht.level) }}>{(ht.selected.central / 1e6).toFixed(1)}M<small>/yr</small></b><i style={{ color: tierColor(ht.level), borderColor: `${tierColor(ht.level)}55` }}>{ht.level}</i></span>
+            <em>Worldwide total — not {r.meta.place.split(' ')[0]}</em>
           </button>
         </div>
 
         <p className="side-verdict" title={cooked.headline}>{cooked.verdictShort}</p>
 
-        <div className="side-pills">
-          <button className="pill strong" onClick={() => onOpenSection('overview')} title="Open overview">{r.meta.scenarioCode} · {r.meta.scenarioName}</button>
-          {r.extreme && (
-            <button className="pill" onClick={() => onOpenSection('extreme')} title="Open extreme weather" style={{ borderColor: 'rgba(244,223,90,.35)' }}>
-              Extreme {scoreRounded(r.extreme.index)}/100 · {r.extreme.level}
-            </button>
-          )}
-          <button className={`pill mig-pill dir-${migDirClass}`} onClick={() => onOpenSection('migration')} title="Open migration">Migration: {migBadge}</button>
-        </div>
       </section>
 
       <section className="side-explore" aria-label="Explore details">
         <div className="side-explore-head">
-          <span className="eyebrow">EXPLORE THIS PLACE</span>
-          <small>every tile opens a full view — no side-panel scrolling</small>
+          <span className="eyebrow">EXPLORE — EVERY TILE OPENS A FULL PAGE</span>
+          <small>no side-panel scrolling</small>
         </div>
         <div className="side-grid">
           {EXPLORE.map((item) => (
@@ -146,40 +129,47 @@ export function SideSummary({ report: r, shared, updating, onShare, onOpenSectio
                 else if (item.kind === 'method') onOpenMethod();
                 else if (item.section) onOpenSection(item.section);
               }}
-              title={
-                item.kind === 'story' ? 'Open the shareable progression story'
-                  : item.kind === 'clip' ? 'Watch the shareable story clip'
-                  : item.kind === 'method' ? 'Method, sources and limits'
-                  : `Open ${item.label.toLowerCase()} in the full dossier`
-              }
+              title={item.title}
             >
-              <span className="side-tile-icon"><item.Icon size={17} strokeWidth={2.15} /></span>
+              <span className="side-tile-icon"><item.Icon size={18} strokeWidth={2.15} /></span>
               <span className="side-tile-label">{item.label}</span>
             </button>
           ))}
         </div>
+
         <button
           className="side-toll-banner"
           onClick={() => onOpenSection('humantoll')}
-          title={`Global heatwave-related deaths in the 2090s under ${r.meta.scenarioCode}: ~${htCentralM}M/yr central (95% UI ${(ht.selected.low / 1e6).toFixed(1)}–${ht.selected.high ? (ht.selected.high / 1e6).toFixed(1) : '—'}M); heatwave-only, excludes food/water/conflict pathways; band ${ht.level}.${localToll ? ` Local illustrative heat-only lens: ~${localToll.climateOnly.annualDeaths}/yr climate-only, ~${localToll.ageingStress.annualDeaths}/yr HECC RCP8.5 ageing stress test.` : ''}`}
+          title={local
+            ? `Local heat-health estimate for ${r.meta.place} (illustrative, not a forecast): ~${local.climateOnly.annualDeaths}/yr heat-only at ~${local.warmingC.toFixed(1)}°C with today's population (climate-only, no adaptation); ~${local.ageingStress.annualDeaths}/yr (range ${local.ageingStress.rangeLow}–${local.ageingStress.rangeHigh}) in the HECC 2023 RCP8.5 (~4.3°C) ageing-population stress test. The worldwide heat-death number above is a global heatwave-only total, not ${r.meta.place}'s toll.`
+            : `No local death estimate is invented for ${r.meta.place}: local heat-health projections are only built for UK places. The 16.1M/yr figure above is a worldwide heatwave-only total.`}
         >
-          <HeartPulse size={15} />
+          <HeartPulse size={16} />
           <span className="side-toll-text">
-            <small>GLOBAL HUMAN TOLL · {ht.level.toUpperCase()} · {r.meta.scenarioCode}</small>
-            <b>
-              ~{htCentralM}M heatwave deaths/yr in 2090s
-              {localToll ? ` · local heat lens ~${localToll.climateOnly.annualDeaths}/yr` : ' · heatwave-only, central'}
-            </b>
+            {local ? (
+              <>
+                <small>{r.meta.place.toUpperCase()} HEAT DEATHS · ILLUSTRATIVE LOCAL ESTIMATE</small>
+                <b>~{local.climateOnly.annualDeaths} a year heat-only at {local.warmingC.toFixed(1)}°C <i>(today's population, no adaptation)</i></b>
+                <em>~{local.ageingStress.annualDeaths} a year (range {local.ageingStress.rangeLow}–{local.ageingStress.rangeHigh}) if the population ages — high-warming stress test (RCP8.5), not a forecast</em>
+              </>
+            ) : (
+              <>
+                <small>NO LOCAL DEATH ESTIMATE FOR {r.meta.place.toUpperCase()}</small>
+                <b>Local heat-health projections are only built for UK places</b>
+                <em>We do not invent a local toll — the worldwide numbers above are global totals, not this place's deaths</em>
+              </>
+            )}
           </span>
           <span className="side-toll-go">→</span>
         </button>
+
         {r.observed?.ok && r.observed.alert && (
           <button
             className={`side-observed-alert ${r.observed.alertLevel === 'warn' ? 'warn' : ''}`}
             onClick={() => onOpenSection('reality')}
             title={r.observed.alert}
           >
-            <TriangleAlert size={13} />
+            <TriangleAlert size={14} />
             <span>{r.observed.alert}</span>
           </button>
         )}

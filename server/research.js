@@ -296,7 +296,7 @@ export async function researchAndSynthesize({ lat, lon, name, year, scenario, on
   // persist latest workflow with verdict
   const wf = [
     ...(bundle.workflow || []).filter((s) => s.id !== 'verdict'),
-    { id: 'verdict', title, status: 'done', detail: `Built ${Math.round(report.score.value)}/100 direct local physical hazard (local only) from ${report.score.breakdown.length} weighted pillars; full-picture How Cooked? band: ${report.cooked.level} (worst of local ${report.cooked.localLevel} and systemic ${report.cooked.systemicLevel}); added systemic chain risk ${Math.round(report.systemic.score)}/100, human-toll band ${report.humanToll.level}, Extreme Weather Index ${Math.round(report.extreme.index)}/100, Groundswell migration + cross-border corridor proxy, ${report.thresholds.events.length} threshold crossings and an observed-heat reality check; attached ${report.receipts.length} receipts.`, ms: Date.now() - t0 },
+    { id: 'verdict', title, status: 'done', detail: `Built ${Math.round(report.score.value)}/100 direct local physical hazard (local only) from ${report.score.breakdown.length} weighted pillars; full-picture How Cooked? band: ${report.cooked.level} (worst of local ${report.cooked.localLevel} and systemic ${report.cooked.systemicLevel}); ran 10 axis agents on a country × axis matrix (${report.axisMatrix?.coverage?.countryAxes ?? 0}/${report.axisMatrix?.coverage?.totalAxes ?? 10} country-specific); added systemic chain risk ${Math.round(report.systemic.score)}/100, human-toll band ${report.humanToll.level}, Extreme Weather Index ${Math.round(report.extreme.index)}/100, Groundswell migration + cross-border corridor proxy, ${report.thresholds.events.length} threshold crossings and an observed-heat reality check; attached ${report.receipts.length} receipts.`, ms: Date.now() - t0 },
   ];
   report.workflow = wf.map(({ id, title, status, detail, ms, cached }) => ({ id, title, status, detail, ms, cached: Boolean(cached) }));
   onEvent({ type: 'step', id: 'verdict', title, status: 'done', detail: report.workflow[report.workflow.length - 1].detail, ms: Date.now() - t0 });
@@ -310,7 +310,7 @@ export async function reportFor({ lat, lon, name, year, scenario }) {
   const wf = (bundle.workflow || []).map((s) => ({ ...s, cached }));
   wf.push({
     id: 'verdict', title: 'Weigh the evidence', status: 'done',
-    detail: `Recomputed for ${year} under ${SCENARIO_META[scenario]?.code || scenario}; compared all four emissions futures.`,
+    detail: `Recomputed for ${year} under ${SCENARIO_META[scenario]?.code || scenario}; refreshed 10 axis agents on the country × axis matrix (${report.axisMatrix?.coverage?.countryAxes ?? 0}/${report.axisMatrix?.coverage?.totalAxes ?? 10} country-specific); compared all four emissions futures.`,
     ms: 1, cached: true,
   });
   report.workflow = wf;

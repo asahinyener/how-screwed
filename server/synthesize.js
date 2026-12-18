@@ -10,6 +10,7 @@ import { lookupMigration } from './migration.js';
 import { lookupExtreme } from './extreme.js';
 import { lookupCrossBorder } from './crossborder.js';
 import { buildSystemic, buildHumanToll, buildCooked, warmingFor } from './cooked.js';
+import { buildAxisMatrix } from './axes.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const slrData = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'data', 'reference', 'ar6_global_slr.json'), 'utf8'));
@@ -1208,13 +1209,14 @@ export function synthesizeReport(bundle, { year, scenario, name, workflow = [] }
   const systemic = buildSystemic({ bundle, meta, p, extreme });
   const humanToll = buildHumanToll({ bundle, meta, p, systemic });
   const cooked = buildCooked({ p, meta, systemic, humanToll });
+  const axisMatrix = buildAxisMatrix({ bundle, meta, p, hazards, extreme, migration, systemic, humanToll });
   const progression = buildProgression({ bundle, meta, p, thresholds, extreme, migration, cooked });
   const summary = buildSummary({ meta, p, hazards, bundle, migration });
   const timeline = buildTimeline(bundle, sc, y);
   const scenarios = buildScenarios(bundle, y, sc);
   const breakdown = buildBreakdown(p);
   const actions = buildActions({ p, hazards, summary, meta, bundle, migration, extreme, systemic, humanToll });
-  const receipts = buildReceipts(bundle, p, meta, migration, systemic, humanToll);
+  const receipts = buildReceipts(bundle, p, meta, migration, systemic, humanToll, axisMatrix);
 
   return {
     meta,
@@ -1250,6 +1252,7 @@ export function synthesizeReport(bundle, { year, scenario, name, workflow = [] }
     systemic,
     humanToll,
     cooked,
+    axisMatrix,
     actions,
     receipts,
     workflow,
@@ -1471,7 +1474,7 @@ function chooseCommunityAsk({ H, D, W, WS, C, hazards }) {
   return 'climate-proofed drainage, shade and cooling plans written into the next local budget';
 }
 
-function buildReceipts(bundle, p, meta, migration, systemic, humanToll) {
+function buildReceipts(bundle, p, meta, migration, systemic, humanToll, axisMatrix) {
   const g = bundle.geo;
   const r = [];
   r.push({
@@ -1569,6 +1572,16 @@ function buildReceipts(bundle, p, meta, migration, systemic, humanToll) {
       name: 'Human lives impacted (evidence lens)', org: 'Lancet Countdown 2025; Chen et al. 2026; Bressler 2021; Carleton et al. 2022; UKHSA; HECC 2023; Jenkins et al. 2022; Liu et al. 2017; Climate Impact Lab 2026',
       url: 'https://doi.org/10.1016/j.ebiom.2026.106419', status: 'ok',
       detail: `Global heatwave-related deaths (Chen et al. 2026, heatwave-only, 2090s) under ${sel.scenarioCode}: ${fmtNum(sel.central)}/yr central (95% UI ${fmtNum(sel.low)}–${fmtNum(sel.high)}); stylised 5–10%/decade adaptation range ${fmtNum(sel.adaptedLow)}–${fmtNum(sel.adaptedHigh)}/yr. Ordinal human-toll band: ${humanToll.level} (${humanToll.bandScale}).${locTxt} Definitions differ — heatwave-only vs all-heat (observed ~546,000/yr 2012–2021) vs heat-associated episodes; exposure counts are not deaths; net temperature mortality (heat minus cold) can be negative in UK 2050 projections with adaptation and is shown as context, not a pass.`,
+    });
+  }
+  if (axisMatrix) {
+    const cov = axisMatrix.coverage;
+    const prof = axisMatrix.country;
+    const axesTxt = axisMatrix.agents.map((a) => `${a.title} — ${a.score}/100 ${a.level} (${a.confidence}; ${a.basis})`).join('; ');
+    r.push({
+      name: 'Country × axis matrix & axis agents', org: 'HOW COOKED? axis agents on World Bank Open Data (WDI) + local climate projections',
+      url: 'https://data.worldbank.org/', status: 'ok',
+      detail: `${prof.name} (${prof.iso3 || 'n/a'}; ${prof.income}; ${prof.region}) — ${cov.countryAxes} of ${cov.totalAxes} axes use country-specific indicator baselines, ${cov.proxyAxes} use income/region proxies. Country indicator coverage ${Math.round((prof.dataCoverage || 0) * 100)}%${prof.indicatorsYearRange ? `, indicator years ${prof.indicatorsYearRange}` : ''}. Matrix built ${axisMatrix.generatedAt || 'Dec 2026'}. Agent findings: ${axesTxt}. Static country baseline scores are screening indices (0–100, higher = more exposed / lower capacity); the per-axis cards layer the selected pathway, year and local projections on top. No country-specific death toll is invented outside the documented UK/Sheffield evidence lens.`,
     });
   }
   r.push({

@@ -13,6 +13,7 @@ import { RealityCheck } from './RealityCheck';
 import { ProgressionView } from './ProgressionView';
 import { SystemicView } from './SystemicView';
 import { HumanTollView } from './HumanTollView';
+import { ImpactMatrixView } from './ImpactMatrixView';
 import {
   bandPosition, coords, fmt, fmtSigned, hazardColor, hazardSortValue, scoreRounded, tierColor, fmtCompact,
 } from '../lib/format';
@@ -86,7 +87,7 @@ export function ReportView({ report, shared, onShare, onOpenMethod, onYearChange
   const isInterpolated = r.meta.interpolated;
   const mig = r.migration;
   const migBadge = !mig?.covered
-    ? 'unrated — rich-country blind spot'
+    ? 'data gap for rich countries'
     : !mig.local?.found
     ? 'national picture only'
     : mig.local.dir === 'in'
@@ -136,7 +137,7 @@ export function ReportView({ report, shared, onShare, onOpenMethod, onYearChange
               {tier.label}
             </div>
             <div className="score-sub">
-              Full-picture verdict <span>· worst of local &amp; systemic, never an average</span>
+              Overall risk = worse of local hazard and global chain risk <span>· never an average</span>
             </div>
             <div className="score-meter" aria-hidden="true">
               <span className="score-meter-marker" style={{ left: `${bandPosition(cooked.level)}%` }} />
@@ -151,32 +152,32 @@ export function ReportView({ report, shared, onShare, onOpenMethod, onYearChange
 
         <div className="hero-cooked-breakdown">
           <div>
-            <span>Direct local physical · local only</span>
+            <span>Local hazard · local only</span>
             <b style={{ color: tierColor(cooked.localTier) }}>{scoreRounded(cooked.localScore)}<small>/100</small></b>
-            <em>{cooked.localLevel}{r.score.low !== null && r.score.high !== null ? ` · model spread ${scoreRounded(r.score.low)}–${scoreRounded(r.score.high)}` : ''}</em>
+            <em>{cooked.localLevel} · what happens in {r.meta.place}'s own climate{r.score.low !== null && r.score.high !== null ? ` · model spread ${scoreRounded(r.score.low)}–${scoreRounded(r.score.high)}` : ''}</em>
           </div>
           <div>
-            <span>Global systemic risk · shared</span>
+            <span>Global chain risk · shared</span>
             <b style={{ color: tierColor(cooked.systemicLevel) }}>{scoreRounded(cooked.systemicScore)}<small>/100</small></b>
-            <em>{cooked.systemicLevel} · shared exposure, not a local probability</em>
+            <em>{cooked.systemicLevel} · worldwide exposure — food, trade, tipping points; not a local probability</em>
           </div>
           <div>
-            <span>Human toll · global context</span>
+            <span>Worldwide heat deaths · 2090s</span>
             <b style={{ color: tierColor(r.humanToll.level) }}>{(r.humanToll.selected.central / 1e6).toFixed(1)}M<small>/yr</small></b>
-            <em>{r.humanToll.level} · 2090s heatwave deaths, 95% UI {(r.humanToll.selected.low / 1e6).toFixed(1)}–{(r.humanToll.selected.high / 1e6).toFixed(1)}M</em>
+            <em>{r.humanToll.level} · global heatwave-only total, not {r.meta.place} · 95% range {(r.humanToll.selected.low / 1e6).toFixed(1)}–{(r.humanToll.selected.high / 1e6).toFixed(1)}M</em>
           </div>
         </div>
 
         <p className="verdict-line">{cooked.verdictShort}</p>
-        <p className="one-breath">{cooked.headline} {r.summary.oneBreath}</p>
+        <p className="one-breath">{cooked.headline}</p>
         <div className="hero-pills">
           <span className="pill strong">{r.meta.scenarioCode} · {r.meta.scenarioName}</span>
           <span className="pill">{isInterpolated ? `≈ 20-yr ${winLabel}` : `${winLabel} 20-yr average`}</span>
-          <span className="pill">Local physical {scoreRounded(cooked.localScore)}/100 · local only</span>
-          <span className="pill">Systemic {scoreRounded(cooked.systemicScore)}/100 · {cooked.systemicLevel}</span>
+          <span className="pill">Local hazard {scoreRounded(cooked.localScore)}/100 · local only</span>
+          <span className="pill">Global chain risk {scoreRounded(cooked.systemicScore)}/100 · {cooked.systemicLevel}</span>
           {r.extreme && (
             <span className="pill" style={{ borderColor: 'rgba(244,223,90,.35)' }}>
-              Extreme weather {scoreRounded(r.extreme.index)}/100 · {r.extreme.level}
+              Local extremes {scoreRounded(r.extreme.index)}/100 · {r.extreme.level}
             </span>
           )}
           <span className={`pill mig-pill dir-${migDirClass}`}>Migration: {migBadge}</span>
@@ -203,7 +204,10 @@ export function ReportView({ report, shared, onShare, onOpenMethod, onYearChange
       {r.systemic && <SystemicView systemic={r.systemic} />}
 
       {/* ---------------- HUMAN LIVES IMPACTED ---------------- */}
-      {r.humanToll && <HumanTollView humanToll={r.humanToll} onScenarioChange={onScenarioChange} />}
+      {r.humanToll && <HumanTollView humanToll={r.humanToll} place={r.meta.place} onScenarioChange={onScenarioChange} />}
+
+      {/* ---------------- COUNTRY × AXIS IMPACT MATRIX ---------------- */}
+      {r.axisMatrix && <ImpactMatrixView matrix={r.axisMatrix} />}
 
       {/* ---------------- GAP BETWEEN FUTURES ---------------- */}
       <section className="gap-card" id="sec-gap">
@@ -236,16 +240,16 @@ export function ReportView({ report, shared, onShare, onOpenMethod, onYearChange
           </div>
         </div>
         <p className="gap-copy">
-          At this location, that local-only gap means <b>{gapExtra}</b> every year by {gap.year ?? 2100}. It is modest and not monotonic — WRI water-stress pathways and the 2080 data horizon produce wiggles, and some pathways can dip before rising. The bigger policy lever is global: the systemic screening band across 2100 runs{' '}
+          At this location, the local hazard score is <b>{fmt(gap.scoreGap, 1)} points higher</b> under very high emissions than under rapid cuts in 2100 — including <b>{gapExtra}</b> every year. Local scores do not move in a straight line: water-stress data stop in 2080 and can make a middle pathway score slightly below a lower one. The bigger difference is global. The shared worldwide chain-risk score in 2100 runs{' '}
           {(['ssp126', 'ssp245', 'ssp370', 'ssp585'] as const).map((k, i) => (
             <span key={k}>
-              {i > 0 && ' → '}<b>{r.systemic.pathwayLevels?.[k]?.scenarioCode || k}: {r.systemic.pathwayLevels?.[k]?.level} ({scoreRounded(r.systemic.pathwayLevels?.[k]?.score)})</b>
+              {i > 0 && ' → '}<b>{r.systemic.pathwayLevels?.[k]?.scenarioCode || k}: {r.systemic.pathwayLevels?.[k]?.level} ({scoreRounded(r.systemic.pathwayLevels?.[k]?.score)}/100)</b>
             </span>
           ))}
-          . Human toll rises separately from {r.humanToll.projections.ssp126.band} (SSP1-2.6) to {r.humanToll.projections.ssp585.band} (SSP5-8.5). The difference is policy, not luck.
+          . The worldwide heat-death band rises from {r.humanToll.projections.ssp126.band} (SSP1-2.6) to {r.humanToll.projections.ssp585.band} (SSP5-8.5). The difference is policy, not luck.
         </p>
         <div className="future-switch">
-          <span className="future-switch-label">Switch pathway for {r.meta.year}:</span>
+          <span className="future-switch-label">Switch pathway for {r.meta.year} — local hazard score (0–100):</span>
           <div className="future-buttons">
             {r.scenarios.map((s) => (
               <button
@@ -256,7 +260,7 @@ export function ReportView({ report, shared, onShare, onOpenMethod, onYearChange
                 title={s.blurb}
               >
                 <span>{s.code}</span>
-                <b>{scoreRounded(s.score)}</b>
+                <b>{scoreRounded(s.score)}<small>/100</small></b>
               </button>
             ))}
           </div>

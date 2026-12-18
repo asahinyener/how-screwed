@@ -123,3 +123,13 @@ All four reviews are research notes; none modified app code. This synthesis reco
 ## 6. One-line verdict
 
 The council’s answer to “Why does Sheffield look fine under SSP5-8.5?” is: **because the old number measured only local physical hazard.** Keeping that local answer honest (Low, ~20/100, 2026 already breaking hot-day records) while adding a separate global systemic chain-risk layer and a transparent human-lives-impacted lens turns the verdict into **“locally mild, globally cooked”** — with the mechanism, range, definition and counter-evidence attached.
+
+
+---
+
+## Addendum (18 December 2026) — country × axis matrix & readability pass
+
+Following the council review, two follow-up changes were made:
+
+1. **Country × axis impact matrix and ten axis agents** (`research/AXIS_MATRIX.md`, `server/axes.js`, `server/data/country_axes.json`): the systemic and human-toll layers were extended so that each of ten axes has its own deterministic research agent — Heat & health, Food & agriculture, Water, Energy & infrastructure, Trade & supply chains, Conflict & fragility, Migration & displacement, Ecosystems & fisheries, Tipping points & sea level, Adaptation & fiscal capacity. The agents start from real World Bank country indicators (217 countries, 25 indicators with years, ~90% average coverage), add local climate projections for the selected place/year/pathway and published evidence, and return screening scores, impact estimates with definitions, confidence, data-basis labels and sources. The new **Impact matrix** dossier tab shows a country × comparator heat table and the ten agent cards; missing country indicators are replaced by income-group/regional/world proxies and marked `*`. No country-specific death toll is invented outside the documented UK/Sheffield evidence lens.
+2. **Readability and plain-language pass:** typography was enlarged across the sidebar, dossier, modals, charts and matrix; numbers now carry scope labels directly beside them (e.g. “Local hazard · local only”, “Global chain risk · shared”, “Worldwide heat deaths · 2090s → 16.1M/yr Extreme · worldwide total — not Sheffield”), with a separate illustrative local estimate (~51 heat-only deaths/yr at 4.4°C; ~80/yr range 39–104 in the HECC RCP8.5 ageing stress test) and explicit “worldwide total / local estimate / exposure ≠ death” scope chips. All place names and evidence were made dynamic: non-Sheffield and non-UK places no longer see Sheffield-specific copy; non-UK places show a clear “no local death estimate” note rather than a fabricated local toll. The local physical index arithmetic and the council's worst-dimension verdict rule are unchanged.
