@@ -166,7 +166,7 @@ if (fs.existsSync(DIST)) {
 }
 
 app.listen(PORT, '0.0.0.0', () => {
-  console.log(`HOW SCREWED server listening on http://0.0.0.0:${PORT}`);
+  console.log(`HOW COOKED server listening on http://0.0.0.0:${PORT}`);
   console.log('pool', poolStats());
   console.log('grid vars', Object.keys(manifest.vars).length);
 });

@@ -1,15 +1,15 @@
-import { BookOpen, Globe2 } from 'lucide-react';
+import { BookOpen, Flame } from 'lucide-react';
 
 export function Header({ onOpenMethod }: { onOpenMethod: () => void }) {
   return (
     <header className="topbar">
       <div className="brand">
         <span className="brand-mark" aria-hidden="true">
-          <Globe2 size={19} strokeWidth={2.2} />
+          <Flame size={19} strokeWidth={2.2} />
           <i />
         </span>
         <span className="brand-name">
-          HOW SCREWED<span className="brand-q">?</span>
+          HOW COOKED<span className="brand-q">?</span>
         </span>
         <span className="brand-tag">A climate reality check, with receipts</span>
       </div>

@@ -4,9 +4,11 @@ import workerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?url';
 import 'maplibre-gl/dist/maplibre-gl.css';
 
 setWorkerUrl(workerUrl);
-import { Crosshair, Film, Globe2, Layers, Minus, Pause, Play, Plus } from 'lucide-react';
+import { Crosshair, Film, Globe2, Info, Layers, Minus, Pause, Play, Plus } from 'lucide-react';
 import type { CrossBorderMapData, MapMode, Report, ScenarioKey, VisitedPin } from '../types';
 import { scoreRounded, tierColor } from '../lib/format';
+import { LAYER_ICONS } from '../lib/layers';
+import { LayerInfoModal } from './LayerInfoModal';
 
 const CORNERS: [[number, number], [number, number], [number, number], [number, number]] = [
   [-180, 85.051129],
@@ -17,10 +19,10 @@ const CORNERS: [[number, number], [number, number], [number, number], [number, n
 
 const MODE_COPY: Record<MapMode, { tab: string; title: string; sub: string; legend: [string, string, string] }> = {
   land: {
-    tab: 'Screwed index',
-    title: 'Land climate stress',
-    sub: 'heat + drying + rain-flood, on land',
-    legend: ['Lower hazard', 'In trouble', 'Existential'],
+    tab: 'Local hazard',
+    title: 'Direct local physical hazard',
+    sub: 'local heat + drying + rain-flood only',
+    legend: ['Low', 'Very high', 'Extreme'],
   },
   heat: {
     tab: 'Heat',
@@ -83,10 +85,10 @@ const MAP_ATTRIBUTION = '&copy; <a href="https://openfreemap.org/" target="_blan
 
 /** No-WebGL fallback: a 2:1 equirectangular map built from a static country basemap + baked risk PNGs. */
 function FlatMap({
-  scenario, year, mode, report, visited, onPick, onVisitedClick,
+  scenario, year, mode, report, visited, onPick, onVisitedClick, onOpenDossier,
 }: {
   scenario: ScenarioKey; year: number; mode: MapMode; report: Report | null; visited: VisitedPin[];
-  onPick: (lat: number, lon: number) => void; onVisitedClick: (pin: VisitedPin) => void;
+  onPick: (lat: number, lon: number) => void; onVisitedClick: (pin: VisitedPin) => void; onOpenDossier?: () => void;
 }) {
   const wrapRef = useRef<HTMLDivElement>(null);
   const [box, setBox] = useState({ w: 0, h: 0 });
@@ -142,7 +144,7 @@ function FlatMap({
             <div
               className="map-pin selected flat-pin"
               style={{ ...pos(report.location.lat, report.location.lon), ['--pin' as string]: tierColor(report.score.tier) }}
-              onClick={(e) => e.stopPropagation()}
+              onClick={(e) => { e.stopPropagation(); onOpenDossier?.(); }}
             >
               <div className="pin-pulse" />
               <div className="pin-dot" />
@@ -174,12 +176,13 @@ interface Props {
   onTogglePlay: () => void;
   onYearChange: (y: number) => void;
   onOpenClip?: () => void;
+  onOpenDossier?: () => void;
   onModeChange: (m: MapMode) => void;
   onPick: (lat: number, lon: number) => void;
   onVisitedClick: (pin: VisitedPin) => void;
 }
 
-function makeSelectedPin(report: Report): HTMLElement {
+function makeSelectedPin(report: Report, onOpen?: () => void): HTMLElement {
   const el = document.createElement('div');
   el.className = 'map-pin selected';
   el.style.setProperty('--pin', tierColor(report.score.tier));
@@ -198,7 +201,10 @@ function makeSelectedPin(report: Report): HTMLElement {
   score.textContent = scoreRounded(report.score.value);
   card.append(name, score);
   el.append(pulse, dot, card);
-  el.addEventListener('click', (e) => e.stopPropagation());
+  el.addEventListener('click', (e) => {
+    e.stopPropagation();
+    if (onOpen) onOpen();
+  });
   return el;
 }
 
@@ -225,18 +231,21 @@ function makeVisitedPin(pin: VisitedPin, onClick: () => void): HTMLElement {
   return el;
 }
 
-export function MapCanvas({ scenario, year, mode, metaLabel, report, visited, focus, picking, playing, onTogglePlay, onYearChange, onOpenClip, onModeChange, onPick, onVisitedClick }: Props) {
+export function MapCanvas({ scenario, year, mode, metaLabel, report, visited, focus, picking, playing, onTogglePlay, onYearChange, onOpenClip, onOpenDossier, onModeChange, onPick, onVisitedClick }: Props) {
   const containerRef = useRef<HTMLDivElement>(null);
   const mapRef = useRef<MlMap | null>(null);
   const [ready, setReady] = useState(false);
   const [mapFailed, setMapFailed] = useState(false);
   const [inbound, setInbound] = useState<CrossBorderMapData | null>(null);
+  const [layerInfoOpen, setLayerInfoOpen] = useState(false);
   const markersRef = useRef<Marker[]>([]);
   const onPickRef = useRef(onPick);
   const onVisitedRef = useRef(onVisitedClick);
+  const onOpenDossierRef = useRef(onOpenDossier);
   const initialRef = useRef({ scenario, year, mode });
   onPickRef.current = onPick;
   onVisitedRef.current = onVisitedClick;
+  onOpenDossierRef.current = onOpenDossier;
 
   // Initialize map once
   useEffect(() => {
@@ -351,7 +360,7 @@ export function MapCanvas({ scenario, year, mode, metaLabel, report, visited, fo
       markersRef.current.push(marker);
     }
     if (report) {
-      const el = makeSelectedPin(report);
+      const el = makeSelectedPin(report, () => onOpenDossierRef.current?.());
       const marker = new Marker({ element: el, anchor: 'center' }).setLngLat([report.location.lon, report.location.lat]).addTo(map);
       markersRef.current.push(marker);
     }
@@ -420,6 +429,7 @@ export function MapCanvas({ scenario, year, mode, metaLabel, report, visited, fo
           visited={visited}
           onPick={onPick}
           onVisitedClick={onVisitedClick}
+          onOpenDossier={onOpenDossier}
         />
       )}
 
@@ -431,12 +441,30 @@ export function MapCanvas({ scenario, year, mode, metaLabel, report, visited, fo
           <b>{copy.title}</b>
           <small>{copy.sub}</small>
         </div>
-        <div className="layer-tabs" role="group" aria-label="Map layer">
-          {modes.map((m) => (
-            <button key={m} className={mode === m ? 'active' : ''} onClick={() => onModeChange(m)} aria-pressed={mode === m}>
-              {MODE_COPY[m].tab}
-            </button>
-          ))}
+        <div className="layer-dock" role="group" aria-label="Map layers">
+          {modes.map((m) => {
+            const Icon = LAYER_ICONS[m];
+            return (
+              <button
+                key={m}
+                className={`layer-icon-btn ${mode === m ? 'active' : ''}`}
+                onClick={() => { if (mode === m) setLayerInfoOpen(true); else onModeChange(m); }}
+                aria-label={`${MODE_COPY[m].tab}${mode === m ? ' — click for layer info' : ''}`}
+                aria-pressed={mode === m}
+                title={`${MODE_COPY[m].tab}${mode === m ? ' — click again for info' : ''}`}
+              >
+                <Icon size={17} strokeWidth={2.1} />
+              </button>
+            );
+          })}
+          <button
+            className="layer-icon-btn layer-info-btn"
+            onClick={() => setLayerInfoOpen(true)}
+            aria-label="About map layers"
+            title="About map layers & data"
+          >
+            <Info size={16} />
+          </button>
         </div>
       </div>
 
@@ -493,7 +521,7 @@ export function MapCanvas({ scenario, year, mode, metaLabel, report, visited, fo
                   <span>50 · {copy.legend[1]}</span>
                   <span>100 · {copy.legend[2]}</span>
                 </div>
-                <div className="legend-note">Global raster is model-median land stress; place reports add water stress &amp; coastal exposure.</div>
+                <div className="legend-note">Local physical hazard only — excludes basin water stress, coast, global systemic risk, ecosystem collapse and human toll. Place reports add water stress &amp; coastal exposure.</div>
               </>
             )}
           </>
@@ -562,9 +590,15 @@ export function MapCanvas({ scenario, year, mode, metaLabel, report, visited, fo
         </div>
       ) : (
         <div className="map-hint">
-          <Crosshair size={14} /> Click any land point for its dossier
+          <Crosshair size={14} /> Click a land point for its dossier · click the pin for full details
         </div>
       )}
+      <LayerInfoModal
+        open={layerInfoOpen}
+        current={mode}
+        onSelect={(m) => { onModeChange(m); setLayerInfoOpen(false); }}
+        onClose={() => setLayerInfoOpen(false)}
+      />
     </div>
   );
 }

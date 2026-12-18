@@ -340,6 +340,71 @@ export interface CrossBorderMapData {
   caveats: string[];
   note: string;
 }
+export type DossierSection = 'overview' | 'progression' | 'reality' | 'systemic' | 'humantoll' | 'hazards' | 'extreme' | 'migration' | 'actions' | 'receipts';
+export interface SystemicComponent {
+  key: string; title: string; level: string; confidence: string;
+  stats: { label: string; value: string; note?: string }[];
+  detail: string; source: string;
+}
+export interface SystemicData {
+  score: number; level: string; band: string; warmingC: number; base: number; modifier: number; modifierNotes: string[];
+  floor: string | null;
+  pathwayLevels?: Record<ScenarioKey, { scenarioCode: string; score: number; level: string }>;
+  headline: string;
+  components: SystemicComponent[];
+  globalMetrics: { label: string; value: string; context: string; source: string }[];
+  ukExposure: {
+    foodImportsPct: number; suppliersPct: number; shortStraitsPct: number; fertiliserImportsPct: number;
+    tradeAtRisk: string; portLosses: string; supplyShockGdp: string; amocArable: string; note: string;
+    sheffieldContext: string | null; sources: string[];
+  } | null;
+  corridor: {
+    available: boolean; iso3: string | null; countryName: string | null;
+    inbound: { migrants: number; shareOfPopulationPct: number | null; dataYear: number; clampedToHorizon: boolean; topOrigins: { name: string; potential: number }[] } | null;
+    world: { stock2024: number; population2024: number; highIncomeStock2024: number; highIncomeSharePct: number } | null;
+  } | null;
+  highIncome: boolean; isUK: boolean; amocRelevant: boolean;
+  note: string;
+  sources: { key: string; label: string; url: string }[];
+}
+export interface HumanTollLocal {
+  available: boolean; place: string; region: string; isSheffield: boolean;
+  population: number | null; populationNote: string; warmingC: number;
+  climateOnly: { ratePer100k: number; annualDeaths: number | null; label: string };
+  ageingStress: { ratePer100k: number; annualDeaths: number | null; rangeLow: number | null; rangeHigh: number | null; referenceOnly?: boolean; rangeLabel: string };
+  vuln: { pop65Pct?: number; pop75Pct?: number; incomeDeprivationPct?: number; acHouseholdsPct: number; uhiC?: string; note: string };
+  observed: { englandHeatDeaths: { year: number; value: number; note: string }[]; note: string };
+  studies: { label: string; value: string; note: string }[];
+  netMortality?: { label: string; value: string; detail: string; source: string; url: string };
+  caveats: string;
+  sources: { key: string; label: string; url: string }[];
+}
+export type HumanTollBand = 'Low' | 'Moderate' | 'High' | 'Very high' | 'Extreme';
+export interface HumanTollProjection {
+  key: ScenarioKey; scenarioCode: string; central: number; low: number; high: number; adaptedLow: number; adaptedHigh: number; band: HumanTollBand;
+}
+export interface HumanTollData {
+  level: HumanTollBand; band: HumanTollBand; bandScale: string; warmingC: number; scenario: ScenarioKey;
+  selected: HumanTollProjection;
+  projections: Record<ScenarioKey, HumanTollProjection>;
+  headline: string;
+  global: {
+    currentHeatDeaths: { central: number; low: number; high: number; who: number; period: string; source: string };
+    adaptationNote: string;
+    peopleAtRisk: { label: string; value: string; context: string; type: string; source: string }[];
+    regionalNote: string | null;
+  };
+  local: HumanTollLocal | null;
+  note: string;
+  sources: { key: string; label: string; url: string }[];
+}
+export interface CookedData {
+  level: string; band: string; tier: Tier; localScore: number; localTier: Tier; localLevel: string;
+  systemicScore: number; systemicLevel: string;
+  humanTollLevel: string; humanTollBand: string; humanTollCentral: number;
+  rule: 'worst-dimension';
+  headline: string; verdictShort: string; formulaNote: string;
+}
 export interface Report {
   meta: {
     place: string;
@@ -356,6 +421,7 @@ export interface Report {
     dataVersion: string;
     lat: number;
     lon: number;
+    warmingC?: number;
   };
   location: {
     name: string;
@@ -386,6 +452,7 @@ export interface Report {
     topHazards: string[];
     verdictShort: string;
     gap: {
+      year?: number;
       lowScore: number;
       selectedScore: number;
       highScore: number;
@@ -415,6 +482,9 @@ export interface Report {
   extreme: ExtremeData;
   thresholds: ThresholdsData;
   progression: ProgressionData;
+  systemic: SystemicData;
+  humanToll: HumanTollData;
+  cooked: CookedData;
   actions: ActionItem[];
   receipts: Receipt[];
   workflow: WorkflowStep[];

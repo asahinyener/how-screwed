@@ -4,11 +4,12 @@ import { Header } from './components/Header';
 import { ControlDeck } from './components/ControlDeck';
 import { MapCanvas } from './components/MapCanvas';
 import { Workflow } from './components/Workflow';
-import { ReportView } from './components/ReportView';
+import { SideSummary } from './components/SideSummary';
+import { DossierModal } from './components/DossierModal';
 import { MethodModal } from './components/MethodModal';
 import { StoryModal } from './components/StoryModal';
 import { ClipModal } from './components/ClipModal';
-import type { MapMode, Meta, RandomCity, Report, ScenarioKey, VisitedPin, WorkflowStep } from './types';
+import type { DossierSection, MapMode, Meta, RandomCity, Report, ScenarioKey, VisitedPin, WorkflowStep } from './types';
 
 const SCENARIO_KEYS: ScenarioKey[] = ['ssp126', 'ssp245', 'ssp370', 'ssp585'];
 const MAP_MODES: MapMode[] = ['land', 'heat', 'dry', 'wet', 'extreme', 'migration', 'inbound'];
@@ -88,6 +89,8 @@ export default function App() {
   const [playing, setPlaying] = useState(false);
   const [storyOpen, setStoryOpen] = useState(false);
   const [clipOpen, setClipOpen] = useState(false);
+  const [dossierOpen, setDossierOpen] = useState(false);
+  const [dossierSection, setDossierSection] = useState<DossierSection>('overview');
 
   const yearRef = useRef(year);
   const scenarioRef = useRef(scenario);
@@ -408,6 +411,7 @@ export default function App() {
 
   const onOpenStory = useCallback(() => {
     if (!reportRef.current) return;
+    setDossierOpen(false);
     setStoryOpen(true);
     storyRef.current = true;
     syncUrl(reportRef.current);
@@ -429,6 +433,7 @@ export default function App() {
 
   const onOpenClip = useCallback(() => {
     if (!reportRef.current) return;
+    setDossierOpen(false);
     setStoryOpen(false);
     storyRef.current = false;
     setPlaying(false);
@@ -442,6 +447,13 @@ export default function App() {
     clipRef.current = false;
     if (reportRef.current) syncUrl(reportRef.current);
   }, [syncUrl]);
+
+  const onOpenDossier = useCallback((section: DossierSection) => {
+    setDossierSection(section);
+    setDossierOpen(true);
+  }, []);
+
+  const onCloseDossier = useCallback(() => setDossierOpen(false), []);
 
   const onModeChange = useCallback(
     (m: MapMode) => {
@@ -541,60 +553,60 @@ export default function App() {
               onSelectPlace={onSelectPlace}
             />
           </div>
-          <div className="panel-scroll" id="verdict-scroll">
-            <div className="updating-bar" data-on={updating ? 'true' : 'false'}>
-              <Loader2 size={13} className="spin" /> Recalculating for {year} · {scenarioMeta?.code || scenario}…
-            </div>
+          <div className="panel-scroll panel-viewport" id="verdict-scroll">
             {loading ? (
-              <Workflow steps={steps} placeHint={placeHint} picking={picking} />
+              <div className="panel-state">
+                <Workflow steps={steps} placeHint={placeHint} picking={picking} />
+              </div>
             ) : error ? (
-              <div className="error-card">
-                <div className="error-icon">{error.code === 'OCEAN' ? <Waves size={26} /> : <AlertTriangle size={26} />}</div>
-                <div className="eyebrow">{error.code === 'OCEAN' ? 'THAT IS WATER' : 'LOOKUP INTERRUPTED'}</div>
-                <h2>{error.code === 'OCEAN' ? 'That’s ocean, not land.' : 'Something got in the way.'}</h2>
-                <p>{error.message}</p>
-                {error.code === 'OCEAN' && (
-                  <p className="error-fine">
-                    The ocean is also heating up — but this tool writes dossiers for land points. Pick somewhere on land, spin for a random city, or jump to the nearest place below.
-                  </p>
-                )}
-                <div className="error-actions">
-                  {errorNearest && (
-                    <button
-                      className="btn-primary"
-                      onClick={() => startResearch({ lat: errorNearest.lat, lon: errorNearest.lon, name: errorNearest.name }, { year: yearRef.current, scenario: scenarioRef.current })}
-                    >
-                      Try {errorNearest.name}, {errorNearest.country} <ArrowLeft size={15} style={{ transform: 'rotate(180deg)' }} />
-                    </button>
+              <div className="panel-state">
+                <div className="error-card">
+                  <div className="error-icon">{error.code === 'OCEAN' ? <Waves size={26} /> : <AlertTriangle size={26} />}</div>
+                  <div className="eyebrow">{error.code === 'OCEAN' ? 'THAT IS WATER' : 'LOOKUP INTERRUPTED'}</div>
+                  <h2>{error.code === 'OCEAN' ? 'That’s ocean, not land.' : 'Something got in the way.'}</h2>
+                  <p>{error.message}</p>
+                  {error.code === 'OCEAN' && (
+                    <p className="error-fine">
+                      The ocean is also heating up — but this tool writes dossiers for land points. Pick somewhere on land, spin for a random city, or jump to the nearest place below.
+                    </p>
                   )}
-                  <button className={errorNearest ? 'btn-outline' : 'btn-primary'} onClick={spin} disabled={spinning}>
-                    {spinning ? <Loader2 size={15} className="spin" /> : <Dices size={16} />} Spin a random place
-                  </button>
-                  {report && (
-                    <button className="btn-outline" onClick={onDismissError}>
-                      <RotateCcw size={15} /> Back to {report.meta.place}
+                  <div className="error-actions">
+                    {errorNearest && (
+                      <button
+                        className="btn-primary"
+                        onClick={() => startResearch({ lat: errorNearest.lat, lon: errorNearest.lon, name: errorNearest.name }, { year: yearRef.current, scenario: scenarioRef.current })}
+                      >
+                        Try {errorNearest.name}, {errorNearest.country} <ArrowLeft size={15} style={{ transform: 'rotate(180deg)' }} />
+                      </button>
+                    )}
+                    <button className={errorNearest ? 'btn-outline' : 'btn-primary'} onClick={spin} disabled={spinning}>
+                      {spinning ? <Loader2 size={15} className="spin" /> : <Dices size={16} />} Spin a random place
                     </button>
-                  )}
+                    {report && (
+                      <button className="btn-outline" onClick={onDismissError}>
+                        <RotateCcw size={15} /> Back to {report.meta.place}
+                      </button>
+                    )}
+                  </div>
                 </div>
               </div>
             ) : report ? (
-              <div className={`report-area ${updating ? 'is-updating' : ''}`}>
-                <ReportView
-                  report={report}
-                  shared={shared}
-                  onShare={onShare}
-                  onOpenMethod={() => setMethodOpen(true)}
-                  onYearChange={handleManualYear}
-                  onScenarioChange={onScenarioChange}
-                  onShowExtreme={() => onModeChange('extreme')}
-                  onOpenStory={onOpenStory}
-                  onOpenClip={onOpenClip}
-                />
-              </div>
+              <SideSummary
+                report={report}
+                shared={shared}
+                updating={updating}
+                onShare={onShare}
+                onOpenSection={onOpenDossier}
+                onOpenStory={onOpenStory}
+                onOpenClip={onOpenClip}
+                onOpenMethod={() => setMethodOpen(true)}
+              />
             ) : (
-              <div className="error-card">
-                <div className="eyebrow">NOTHING HERE YET</div>
-                <h2>Spin a place to begin.</h2>
+              <div className="panel-state">
+                <div className="error-card">
+                  <div className="eyebrow">NOTHING HERE YET</div>
+                  <h2>Spin a place to begin.</h2>
+                </div>
               </div>
             )}
           </div>
@@ -614,6 +626,7 @@ export default function App() {
             onTogglePlay={togglePlay}
             onYearChange={handleManualYear}
             onOpenClip={onOpenClip}
+            onOpenDossier={() => onOpenDossier('overview')}
             onModeChange={onModeChange}
             onPick={onPick}
             onVisitedClick={onVisitedClick}
@@ -621,6 +634,20 @@ export default function App() {
         </section>
       </main>
 
+      <DossierModal
+        open={dossierOpen}
+        report={report}
+        initialSection={dossierSection}
+        shared={shared}
+        onClose={onCloseDossier}
+        onShare={onShare}
+        onOpenMethod={() => setMethodOpen(true)}
+        onYearChange={handleManualYear}
+        onScenarioChange={onScenarioChange}
+        onShowExtreme={() => { onModeChange('extreme'); setDossierOpen(false); }}
+        onOpenStory={onOpenStory}
+        onOpenClip={onOpenClip}
+      />
       <MethodModal open={methodOpen} onClose={() => setMethodOpen(false)} />
       {report && (
         <StoryModal

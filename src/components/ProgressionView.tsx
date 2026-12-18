@@ -103,7 +103,7 @@ interface Props {
 export function ProgressionView({ progression, selectedYear, shared, onYearChange, onShare, onOpenStory, onOpenClip }: Props) {
   const p = progression;
   return (
-    <section className="block progression-block" aria-label="How this place fares over time">
+    <section className="block progression-block" id="sec-progression" aria-label="How this place fares over time">
       <div className="eyebrow">HOW {p.place.toUpperCase()} FARES · {p.scenarioCode}</div>
       <h3 className="section-title">How this place fares over time</h3>
       <p className="section-desc">

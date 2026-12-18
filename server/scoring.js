@@ -88,13 +88,14 @@ export function coastalScore({ elevation, coastDistKm, slrMedianM, slrHighM, aqu
 }
 
 export function scoreTier(score) {
-  // Use the rounded integer that users see, so a displayed 40 is never labelled with the 30s tier.
-  const s = Math.round(Number(score) || 0);
-  if (s < 20) return { key: 'mostly-fine', label: 'Lower local hazard — not a pass', short: 'Lower hazard' };
-  if (s < 40) return { key: 'heating-up', label: 'Feeling the heat', short: 'Heating up' };
-  if (s < 60) return { key: 'in-trouble', label: 'In trouble', short: 'In trouble' };
-  if (s < 80) return { key: 'deep-trouble', label: 'Deep trouble', short: 'Deep trouble' };
-  return { key: 'existential', label: 'Existential', short: 'Existential' };
+  // Band on the raw score (no pre-rounding: 19.64 stays Low, not pushed into 20+).
+  // Labels are neutral local-hazard bands — the full-picture verdict is built separately.
+  const s = Number(score) || 0;
+  if (s < 20) return { key: 'mostly-fine', label: 'Low direct local hazard', short: 'Low' };
+  if (s < 40) return { key: 'heating-up', label: 'Moderate direct local hazard', short: 'Moderate' };
+  if (s < 60) return { key: 'in-trouble', label: 'High direct local hazard', short: 'High' };
+  if (s < 80) return { key: 'deep-trouble', label: 'Very high direct local hazard', short: 'Very high' };
+  return { key: 'existential', label: 'Extreme direct local hazard', short: 'Extreme' };
 }
 
 export function hazardLevel(score) {

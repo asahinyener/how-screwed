@@ -9,6 +9,7 @@ import {
 import { lookupMigration } from './migration.js';
 import { lookupExtreme } from './extreme.js';
 import { lookupCrossBorder } from './crossborder.js';
+import { buildSystemic, buildHumanToll, buildCooked, warmingFor } from './cooked.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const slrData = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'data', 'reference', 'ar6_global_slr.json'), 'utf8'));
@@ -17,7 +18,7 @@ const SCENARIO_ORDER = ['ssp126', 'ssp245', 'ssp370', 'ssp585'];
 const ANCHOR_YEARS = [2030, 2050, 2070, 2090];
 const BASELINE_YEAR = 2005;
 
-// Effective weights for the 0-100 "Screwed Index".
+// Effective weights for the 0-100 direct local physical hazard index (local only).
 // Without a coastal-exposure result: heat .37 + dry .25 + water .16 + wet .22 = 1.
 // With coastal exposure: scale those four by .85 and add coastal .15.
 // 65% weighted average + 35% worst hazard, so one severe threat is not diluted.
@@ -560,6 +561,7 @@ function buildSummary({ meta, p, hazards, bundle, migration }) {
   const high2100 = computePillars(bundle, 'ssp585', 2100, { withUncertainty: false });
   const sel2100 = computePillars(bundle, meta.scenario, 2100, { withUncertainty: false });
   const gap = {
+    year: 2100,
     lowScore: low2100.overall,
     selectedScore: sel2100.overall,
     highScore: high2100.overall,
@@ -574,11 +576,11 @@ function buildSummary({ meta, p, hazards, bundle, migration }) {
 
   // Verdict line for the hero.
   const verdictShort = {
-    'mostly-fine': 'A lower local hazard score — not a clean bill of health. Even here, medians hide hot tails, local extremes and distant shocks.',
-    'heating-up': 'Uncomfortable, not unlivable. The trend bends upward in every scenario.',
-    'in-trouble': 'This place is in for real disruption. The bill arrives through heat, water and floods.',
-    'deep-trouble': 'Multiple systems come under real strain. This is a place to plan around, not wing it.',
-    'existential': 'The combination of hazards here is severe. Business-as-usual is not a safe plan for this place.',
+    'mostly-fine': 'Low direct local physical hazard — local only, and not insulated from global systemic risk.',
+    'heating-up': 'Moderate direct local physical hazard. Deterioration is concentrated in particular hazards and years, not a uniform upward line.',
+    'in-trouble': 'High direct local physical hazard. The bill arrives through heat, water and floods.',
+    'deep-trouble': 'Very high direct local physical hazard. Multiple systems come under real strain.',
+    'existential': 'Extreme direct local physical hazard. Business-as-usual is not a safe plan for this place.',
   }[tier.key];
 
   return { oneBreath, topHazards: topKeys, verdictShort, gap };
@@ -865,7 +867,7 @@ const STORY_THRESHOLD_GROUPS = {
 
 const progressionCache = new WeakMap();
 
-function buildProgression({ bundle, meta, p, thresholds, extreme, migration }) {
+function buildProgression({ bundle, meta, p, thresholds, extreme, migration, cooked }) {
   const sc = meta.scenario;
   const ySel = meta.year;
   const place = meta.place;
@@ -896,7 +898,7 @@ function buildProgression({ bundle, meta, p, thresholds, extreme, migration }) {
   chapters.push({
     id: 'start', kind: 'start', pillar: 'start', year: 2025, already: false, level: baseTier.label, score: round1(baseP.overall),
     title: `Where ${place} starts`,
-    detail: `Screwed Index ${Math.round(baseP.overall)}/100 — ${baseTier.label.toLowerCase()}. Strongest starting pressures: ${topBase}. Extreme Weather Index ${Math.round(baseEwi.index)}/100 (${baseEwi.level}).`,
+    detail: `Local physical hazard ${Math.round(baseP.overall)}/100 — ${baseTier.label.toLowerCase()}. Strongest starting pressures: ${topBase}. Extreme Weather Index ${Math.round(baseEwi.index)}/100 (${baseEwi.level}).`,
   });
 
   // 2. Curated physical-threshold chapters from the threshold scan
@@ -1078,7 +1080,7 @@ function buildProgression({ bundle, meta, p, thresholds, extreme, migration }) {
   const nowChapters = journeyChapters.filter((c) => c.already);
   const futureChapters = journeyChapters.filter((c) => !c.already);
   const lowerFirst = (t) => (t ? t.charAt(0).toLowerCase() + t.slice(1) : t);
-  let summary = `${place} starts at ${Math.round(baseP.overall)}/100 (${baseTier.label.toLowerCase()}) in 2025`;
+  let summary = `${place} starts at ${Math.round(baseP.overall)}/100 on direct local physical hazard (${baseTier.short.toLowerCase()}, local only) in 2025`;
   if (nowChapters.length) {
     summary += ` — already at issue level: ${nowChapters.slice(0, 3).map((c) => c.title.replace(/ is already /, ' — ')).join('; ')}`;
   }
@@ -1194,7 +1196,7 @@ export function synthesizeReport(bundle, { year, scenario, name, workflow = [] }
     place, country: geo.country || '', year: y, scenario: sc, scenarioName: sm.name, scenarioCode: sm.code, scenarioBlurb: sm.blurb,
     windowLabel: win.windowLabel, windowCenter: win.center, interpolated: win.interpolated,
     generatedAt: new Date().toISOString(), dataVersion: '2026-12',
-    lat: geo.lat, lon: geo.lon,
+    lat: geo.lat, lon: geo.lon, warmingC: warmingFor(sc, y),
   };
   const tier = scoreTier(p.overall);
   const observed = buildObserved(bundle, p, meta);
@@ -1203,13 +1205,16 @@ export function synthesizeReport(bundle, { year, scenario, name, workflow = [] }
   migration.crossBorder = lookupCrossBorder({ iso3: geo.iso3, countryName: geo.countryOfficial || geo.country, year: y, scenario: sc });
   const extreme = lookupExtreme({ bundle, geo, year: y, scenario: sc });
   const thresholds = buildThresholds(bundle, sc, y, p);
-  const progression = buildProgression({ bundle, meta, p, thresholds, extreme, migration });
+  const systemic = buildSystemic({ bundle, meta, p, extreme });
+  const humanToll = buildHumanToll({ bundle, meta, p, systemic });
+  const cooked = buildCooked({ p, meta, systemic, humanToll });
+  const progression = buildProgression({ bundle, meta, p, thresholds, extreme, migration, cooked });
   const summary = buildSummary({ meta, p, hazards, bundle, migration });
   const timeline = buildTimeline(bundle, sc, y);
   const scenarios = buildScenarios(bundle, y, sc);
   const breakdown = buildBreakdown(p);
-  const actions = buildActions({ p, hazards, summary, meta, bundle, migration, extreme });
-  const receipts = buildReceipts(bundle, p, meta, migration);
+  const actions = buildActions({ p, hazards, summary, meta, bundle, migration, extreme, systemic, humanToll });
+  const receipts = buildReceipts(bundle, p, meta, migration, systemic, humanToll);
 
   return {
     meta,
@@ -1242,6 +1247,9 @@ export function synthesizeReport(bundle, { year, scenario, name, workflow = [] }
     extreme,
     thresholds,
     progression,
+    systemic,
+    humanToll,
+    cooked,
     actions,
     receipts,
     workflow,
@@ -1252,7 +1260,11 @@ export function synthesizeReport(bundle, { year, scenario, name, workflow = [] }
   };
 }
 
-function buildActions({ p, hazards, summary, meta, bundle, migration, extreme }) {
+function speakLevel(levels) {
+  const arr = Array.from(new Set(levels));
+  return arr.map((x) => (x === 'Very high' ? 'Very high' : x)).join(' → ');
+}
+function buildActions({ p, hazards, summary, meta, bundle, migration, extreme, systemic, humanToll }) {
   const actions = [];
   const place = meta.place;
   const H = hazards.heat.score, D = hazards.dry.score, W = hazards.wet.score, WS = hazards.water.score ?? 0, C = p.coastal.applicable ? p.coastal.score : 0;
@@ -1380,6 +1392,40 @@ function buildActions({ p, hazards, summary, meta, bundle, migration, extreme })
     }
   }
 
+  // Distant food-system & supply-chain exposure action (teleconnected; country/global evidence)
+  if (systemic && (systemic.isUK || systemic.highIncome)) {
+    const uk = systemic.ukExposure;
+    const shef = uk?.sheffieldContext ? ` ${uk.sheffieldContext}` : '';
+    actions.push({
+      id: 'food-chain', kind: 'community', icon: 'wheat',
+      title: 'Treat food as a supply-chain plan, not just a shelf',
+      body: `${uk ? `The UK imports ~40% of food by value, 44% of food/feed/drink imports come from five countries, 18% of import volume enters via the Short Straits, and ~70% of fertiliser is imported.${shef}` : 'High-income importing economies are exposed to global breadbasket, fertiliser and shipping shocks mainly through prices and critical inputs, even when local harvests hold up.'} A temperate local climate is not a food-security all-clear. Support local food partnerships and emergency-food networks, map households vulnerable to price shocks, and ask your council for a food-supply and affordability plan that covers price spikes, critical inputs and cold-chain/processing single points of failure — not only local flooding. At national level the Public Accounts Committee (Dec 2026) called the UK alarmingly exposed and recommended a comprehensive food strategy, a severe food-supply disruption risk on the National Risk Register, and key food assets in the Critical National Infrastructure Knowledge Base.`,
+      links: [
+        { label: 'Defra — UK Food Security Report 2024', url: 'https://www.gov.uk/government/statistics/united-kingdom-food-security-report-2024' },
+        { label: 'Public Accounts Committee (2026) — resilience of the UK food supply', url: 'https://publications.parliament.uk/pa/cm5902/cmselect/cmpubacc/717/report.html' },
+        { label: 'Oxford ECI — UK systemic resilience (2025)', url: 'https://www.eci.ox.ac.uk/sites/default/files/2025-05/UK_Systemic_Resilience_Report_2025%5BWeb%5D.pdf' },
+      ],
+    });
+  }
+
+  // Heat-health & human-toll action (especially where heat-only deaths rise with ageing and low cooling access)
+  if (humanToll && (humanToll.local?.available || humanToll.level === 'High' || humanToll.level === 'Very high' || humanToll.level === 'Extreme')) {
+    const loc = humanToll.local;
+    const localTxt = loc?.available
+      ? ` Here, illustrative scalings put heat-only deaths at ~${loc.climateOnly.annualDeaths ?? '—'}/yr on a constant-population, no-adaptation warming-level lens, rising to ~${loc.ageingStress.annualDeaths ?? '—'}/yr (range ${loc.ageingStress.rangeLow ?? '—'}–${loc.ageingStress.rangeHigh ?? '—'}) in the HECC RCP8.5 ageing-population stress test${loc.isSheffield ? '; 17% of Sheffield residents are 65+, 27.8% face income deprivation and only 1.7% of Yorkshire & Humber households have AC' : ''}.`
+      : '';
+    actions.push({
+      id: 'heat-health', kind: 'community', icon: 'heart',
+      title: 'Heat is a health emergency, not just a temperature',
+      body: `Globally, heat-related deaths already average ~546,000/yr (2012–2021), and England recorded 5,258 interim heat-associated deaths in May–September 2026 — the highest since UKHSA monitoring began. Most UK heat deaths come from moderate heat, ageing, care homes and hospitals, housing that overheats and lack of cooling, not only days above 35°C.${localTxt} Check on older and isolated neighbours, make sure care homes and hospitals have heat plans, push for shaded streets, cool public spaces and cooling access for vulnerable households, and back the UKHSA heat-health alerts.`,
+      links: [
+        { label: 'UKHSA — Heat mortality monitoring report: England 2025', url: 'https://www.gov.uk/government/statistics/heat-mortality-monitoring-report-england-2025/heat-mortality-monitoring-report-england-2025' },
+        { label: 'UKHSA — Health Effects of Climate Change 2023 (temperature chapter)', url: 'https://assets.publishing.service.gov.uk/media/659ff712e96df5000df844bf/HECC-report-2023-chapter-2-temperature.pdf' },
+        { label: 'Lancet Countdown 2025', url: 'https://lancetcountdown.org/2025-report/' },
+      ],
+    });
+  }
+
   // System action with the exact gap numbers.
   const gap = summary.gap;
   const extraBits = [];
@@ -1387,10 +1433,16 @@ function buildActions({ p, hazards, summary, meta, bundle, migration, extreme })
   if (gap.extraHi39 >= 5) extraBits.push(`+${fmtNum(gap.extraHi39)} days that feel like 39°C or hotter`);
   if (gap.extraRx5 >= 5) extraBits.push(`+${fmtNum(gap.extraRx5)} mm in the heaviest 5-day rain`);
   const extraText = extraBits.length ? extraBits.join(' and ') : 'measurably higher hazards across the board';
+  const sysGapTxt = systemic
+    ? ` Global systemic risk runs from ${systemic.level.toLowerCase()} under ${meta.scenarioCode} (warming-linked screening band); across the four pathways in 2100 it spans ${speakLevel(Object.values(systemic.pathwayLevels || {}).map((x) => x.level))}.`
+    : '';
+  const tollGapTxt = humanToll
+    ? ` The global heat-mortality band spans ${humanToll.projections.ssp126.band} under SSP1-2.6 to ${humanToll.projections.ssp585.band} under SSP5-8.5 (~${(humanToll.projections.ssp126.central / 1e6).toFixed(1)}M vs ~${(humanToll.projections.ssp585.central / 1e6).toFixed(1)}M heatwave deaths/yr in the 2090s, central, heatwave-only).`
+    : '';
   actions.push({
     id: 'system', kind: 'system', icon: 'zap',
     title: 'The biggest lever is still emissions',
-    body: `At this location, the difference between rapid cuts (SSP1-2.6) and very high emissions (SSP5-8.5) in 2100 is ${gap.scoreGap} points on this index — including ${extraText} every year. That gap is not fate; it is the sum of decisions about electricity, transport, buildings, food and industry this decade. Vote, organise, divest, and push for the policies with the biggest carbon cuts.`,
+    body: `At this location, the difference between rapid cuts (SSP1-2.6) and very high emissions (SSP5-8.5) in 2100 is ${gap.scoreGap} points on the local physical index — including ${extraText} every year.${sysGapTxt}${tollGapTxt} That gap is not fate; it is the sum of decisions about electricity, transport, buildings, food and industry this decade. Vote, organise, divest, and push for the policies with the biggest carbon cuts.`,
     links: [
       { label: 'IPCC AR6 WGIII: Climate Change 2022 — Mitigation of Climate Change', url: 'https://www.ipcc.ch/report/ar6/wg3/' },
       { label: 'Project Drawdown: ranked climate solutions', url: 'https://drawdown.org/solutions' },
@@ -1419,7 +1471,7 @@ function chooseCommunityAsk({ H, D, W, WS, C, hazards }) {
   return 'climate-proofed drainage, shade and cooling plans written into the next local budget';
 }
 
-function buildReceipts(bundle, p, meta, migration) {
+function buildReceipts(bundle, p, meta, migration, systemic, humanToll) {
   const g = bundle.geo;
   const r = [];
   r.push({
@@ -1494,6 +1546,35 @@ function buildReceipts(bundle, p, meta, migration) {
     name: 'Extreme Weather Index inputs', org: 'CHAZ / World Bank CCKP; IPCC AR6 WGI',
     url: 'https://climateknowledgeportal.worldbank.org/', status: 'ok',
     detail: `CHAZ 0.5° tropical-cyclone annual exceedance probability (1951–2014 vs. SSP2-4.5 2035–2064) sampled near ${g.lat.toFixed(2)}°, ${g.lon.toFixed(2)}°; wildfire-weather proxy from CMIP6 heat, SPEI-12, dry spells and rainfall; AMOC weakening/collapse watch from IPCC AR6 WGI Ch.9 (low-likelihood, high-impact, not a probability).`,
+  });
+  if (systemic) {
+    const mods = systemic.modifierNotes?.length ? ` Place modifiers: ${systemic.modifierNotes.join('; ')}.` : '';
+    const comps = systemic.components.map((c) => `${c.title} — ${c.level} (${c.confidence})`).join('; ');
+    const cb = systemic.corridor?.inbound
+      ? ` Inbound corridor ceiling for ${systemic.corridor.countryName}: ${fmtNum(systemic.corridor.inbound.migrants)} people by ${systemic.corridor.inbound.dataYear} (${fmtNum(systemic.corridor.inbound.shareOfPopulationPct, 1)}% of 2024 population) — upper bound along existing diaspora ties, not a forecast.`
+      : '';
+    r.push({
+      name: 'Global & systemic chain risk (screening)', org: 'IPCC AR6 WGII; Global Tipping Points Report; Lancet Countdown; Sun et al. 2024; Oxford ECI 2025; Defra; Tigchelaar et al. 2018; Armstrong McKay et al. 2022',
+      url: 'https://www.ipcc.ch/report/ar6/wg2/', status: 'ok',
+      detail: `Shared-exposure screening band for ~${systemic.warmingC.toFixed(1)}°C warming: score ${fmtNum(systemic.score, 1)}/100 (${systemic.level}) = warming-linked baseline ${fmtNum(systemic.base, 1)} + modifiers ${systemic.modifier >= 0 ? '+' : ''}${systemic.modifier}.${mods} Components: ${comps}.${cb} This is a shared global/country exposure, NOT a local collapse probability; thresholds and modifiers are a disclosed communication heuristic, AMOC is a watch score and never drives the score alone.`,
+    });
+  }
+  if (humanToll) {
+    const sel = humanToll.selected;
+    const loc = humanToll.local;
+    const locTxt = loc?.available
+      ? ` Local UK lens (illustrative scaling, not a forecast): ${loc.climateOnly.ratePer100k} per 100,000/yr ≈ ${loc.climateOnly.annualDeaths}/yr climate-only constant-population at ~${loc.warmingC.toFixed(1)}°C (Jenkins et al. 2022 warming-level relationship${loc.isSheffield ? ', scaled by Yorkshire & Humber / UK baseline ratio' : ''}); HECC 2023 RCP8.5 high-warming ageing-population reference stress test: ${loc.ageingStress.ratePer100k} per 100,000/yr ≈ ${loc.ageingStress.annualDeaths}/yr (range ${loc.ageingStress.rangeLow ?? '—'}–${loc.ageingStress.rangeHigh ?? '—'}).`
+      : ' No defensible local heat-mortality rate is scaled for this place; global/regional context shown instead.';
+    r.push({
+      name: 'Human lives impacted (evidence lens)', org: 'Lancet Countdown 2025; Chen et al. 2026; Bressler 2021; Carleton et al. 2022; UKHSA; HECC 2023; Jenkins et al. 2022; Liu et al. 2017; Climate Impact Lab 2026',
+      url: 'https://doi.org/10.1016/j.ebiom.2026.106419', status: 'ok',
+      detail: `Global heatwave-related deaths (Chen et al. 2026, heatwave-only, 2090s) under ${sel.scenarioCode}: ${fmtNum(sel.central)}/yr central (95% UI ${fmtNum(sel.low)}–${fmtNum(sel.high)}); stylised 5–10%/decade adaptation range ${fmtNum(sel.adaptedLow)}–${fmtNum(sel.adaptedHigh)}/yr. Ordinal human-toll band: ${humanToll.level} (${humanToll.bandScale}).${locTxt} Definitions differ — heatwave-only vs all-heat (observed ~546,000/yr 2012–2021) vs heat-associated episodes; exposure counts are not deaths; net temperature mortality (heat minus cold) can be negative in UK 2050 projections with adaptation and is shown as context, not a pass.`,
+    });
+  }
+  r.push({
+    name: 'Research council & fact-check synthesis', org: 'HOW COOKED? model fact-check (four research briefs + council review)',
+    url: 'https://github.com/asahinyener/how-screwed/blob/main/research/COUNCIL_REVIEW.md', status: 'ok',
+    detail: 'The systemic and human-toll layers and the full-picture verdict were added after four independent fact-check briefs (health/Sheffield, tipping/systemic/mortality, food/water/supply chains, model red-team). research/COUNCIL_REVIEW.md records agreements, disagreements and final modelling decisions; the local physical index arithmetic is unchanged and labelled local-only.',
   });
   r.push({
     name: 'Boundaries and place names', org: 'Natural Earth',

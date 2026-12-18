@@ -14,7 +14,7 @@ export function RealityCheck({ report }: { report: Report }) {
 
   if (!o.ok) {
     return (
-      <section className="block reality-block" aria-label="Observed heat reality check">
+      <section className="block reality-block" id="sec-reality" aria-label="Observed heat reality check">
         <div className="eyebrow">REALITY CHECK · OBSERVED VS PROJECTED</div>
         <h3 className="section-title">The median is not a ceiling.</h3>
         <div className="reality-unavailable">
@@ -35,7 +35,7 @@ export function RealityCheck({ report }: { report: Report }) {
   const latestLabel = `${latest.year}${latest.ytd ? ` (to ${latest.lastDate})` : ''}`;
 
   return (
-    <section className="block reality-block" aria-label="Observed heat reality check">
+    <section className="block reality-block" id="sec-reality" aria-label="Observed heat reality check">
       <div className="eyebrow">REALITY CHECK · OBSERVED VS PROJECTED</div>
       <h3 className="section-title">The median is not a ceiling.</h3>
       <p className="section-desc">

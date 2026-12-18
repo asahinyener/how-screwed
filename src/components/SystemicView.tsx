@@ -1,0 +1,137 @@
+import type { ComponentType } from 'react';
+import { ArrowUpRight, Flame, Globe2, Info, Snowflake, Users, Waves, Wheat, Zap } from 'lucide-react';
+import type { SystemicData } from '../types';
+
+const LEVEL_COLOR: Record<string, string> = {
+  Low: '#7fe3b6', Moderate: '#f4df5a', High: '#ff9d45', 'Very high': '#ff5b3d', Extreme: '#ff3d8b',
+};
+const COMP_ICON: Record<string, ComponentType<{ size?: number; strokeWidth?: number }>> = {
+  tipping: Snowflake, food: Wheat, trade: Globe2, compound: Zap, ecosystem: Waves,
+};
+
+export function SystemicView({ systemic: s }: { systemic: SystemicData }) {
+  const col = LEVEL_COLOR[s.level] || '#ff9d45';
+  return (
+    <section className="block systemic-section" id="sec-systemic" aria-label="Global and systemic chain risk">
+      <div className="eyebrow">GLOBAL &amp; SYSTEMIC CHAIN RISK · SHARED EXPOSURE</div>
+      <h3 className="section-title">Locally mild can still be globally cooked.</h3>
+      <p className="section-desc">
+        The local physical index only measures what happens at this grid cell. It does not see imported food, global breadbasket failures, supply chains, finance, conflict, migration or distant tipping points. This is a second, separate layer: <b>shared global exposure</b> at ~{s.warmingC.toFixed(1)}°C of warming — not a local collapse probability.
+      </p>
+
+      <div className="sys-card">
+        <div className="sys-head">
+          <div>
+            <div className="mig-panel-label">SYSTEMIC CHAIN RISK · {s.warmingC.toFixed(1)}°C GLOBAL WARMING</div>
+            <div className="sys-score-row">
+              <div className="sys-score" style={{ color: col }}>{Math.round(s.score)}<small>/100</small></div>
+              <div>
+                <div className="sys-level" style={{ color: col }}>{s.level} systemic exposure</div>
+                <div className="sys-sub">
+                  Warming-linked baseline {Math.round(s.base)} + place modifiers {s.modifier >= 0 ? '+' : ''}{s.modifier} · shared-exposure screening band, not a probability
+                  {s.floor ? ` · ${s.floor} floor applied at late century` : ''}
+                </div>
+              </div>
+            </div>
+          </div>
+          <div className="sys-flag" style={{ color: col, borderColor: `${col}55` }}>{s.level}</div>
+        </div>
+        <p className="sys-headline">{s.headline}</p>
+        {s.modifierNotes.length > 0 && (
+          <ul className="sys-mods">
+            {s.modifierNotes.map((m, i) => <li key={i}><Info size={11} /> {m}</li>)}
+          </ul>
+        )}
+
+        {s.corridor?.inbound && (
+          <div className="sys-corridor">
+            <Users size={14} />
+            <span>
+              <b>Corridor context · upper bound, not a forecast:</b> {s.corridor.countryName} inbound ceiling ~{(s.corridor.inbound.migrants / 1e6).toFixed(1)}M people by {s.corridor.inbound.dataYear}
+              {s.corridor.inbound.shareOfPopulationPct !== null ? ` (≈${s.corridor.inbound.shareOfPopulationPct.toFixed(1)}% of 2024 population)` : ''} along existing 2024 diaspora ties{s.corridor.inbound.topOrigins.length ? ` — top corridors: ${s.corridor.inbound.topOrigins.map((o) => `${o.name} (${(o.potential / 1e6).toFixed(2)}M)`).join(', ')}` : ''}. Assumes every projected internal climate migrant could move abroad and fixed 2024 diaspora shares; ignores policy, cost and future corridors.
+              {s.corridor.world ? ` High-income countries host ${s.corridor.world.highIncomeSharePct.toFixed(0)}% of the world's ${(s.corridor.world.stock2024 / 1e6).toFixed(0)}M international migrants (UN DESA 2024).` : ''}
+            </span>
+          </div>
+        )}
+
+        {s.ukExposure && (
+          <div className="sys-uk">
+            <div className="sys-subhead">UK-SPECIFIC EXPOSURE CHANNELS</div>
+            <div className="sys-uk-grid">
+              <div><b>~{s.ukExposure.foodImportsPct}%</b><span>of UK food is imported by value (60% production-to-supply, 2025) — exposed to global breadbasket and price shocks; all rice, 84% of fruit, 47% of fresh veg imported</span></div>
+              <div><b>{s.ukExposure.tradeAtRisk}</b><span>UK trade at risk annually from climate shocks (Oxford ECI 2025)</span></div>
+              <div><b>{s.ukExposure.portLosses}</b><span>annual UK trade losses from climate-related port interruptions</span></div>
+              <div><b>{s.ukExposure.supplyShockGdp}</b><span>from a major natural-capital supply-chain shock (scenario)</span></div>
+            </div>
+            <div className="sys-uk-chips">
+              <span><b>{s.ukExposure.suppliersPct}%</b> of food/feed/drink imports from five countries</span>
+              <span><b>{s.ukExposure.shortStraitsPct}%</b> of import volume via the Short Straits (42% of dairy &amp; eggs)</span>
+              <span><b>~{s.ukExposure.fertiliserImportsPct}%</b> of fertiliser demand imported</span>
+            </div>
+            <p className="sys-uk-note">{s.ukExposure.amocArable}. {s.ukExposure.note}</p>
+            {s.ukExposure.sheffieldContext && <p className="sys-uk-shef">{s.ukExposure.sheffieldContext}</p>}
+          </div>
+        )}
+
+        <div className="sys-subhead">COMPONENT PROFILE · QUALITATIVE BANDS WITH CONFIDENCE</div>
+        <div className="sys-components">
+          {s.components.map((c) => {
+            const Icon = COMP_ICON[c.key] || Flame;
+            const cCol = LEVEL_COLOR[c.level] || '#ff9d45';
+            return (
+              <article key={c.key} className="sys-comp" style={{ ['--sc' as string]: cCol }}>
+                <div className="sys-comp-head">
+                  <div className="sys-comp-title">
+                    <span className="sys-comp-icon"><Icon size={15} strokeWidth={2.2} /></span>
+                    <div>
+                      <b>{c.title}</b>
+                      <small>Confidence: {c.confidence}</small>
+                    </div>
+                  </div>
+                  <span className="sys-comp-level" style={{ color: cCol, borderColor: `${cCol}55` }}>{c.level}</span>
+                </div>
+                <div className="sys-comp-stats">
+                  {c.stats.map((st, i) => (
+                    <div key={i}>
+                      <span>{st.label}</span>
+                      <b>{st.value}</b>
+                      {st.note && <small>{st.note}</small>}
+                    </div>
+                  ))}
+                </div>
+                <p className="sys-comp-detail">{c.detail}</p>
+                <div className="sys-comp-source">{c.source}</div>
+              </article>
+            );
+          })}
+        </div>
+
+        <div className="sys-metrics">
+          <div className="sys-subhead">GLOBAL CONTEXT AT HIGH WARMING</div>
+          <div className="sys-metrics-grid">
+            {s.globalMetrics.map((m, i) => (
+              <div key={i} className="sys-metric">
+                <span>{m.label}</span>
+                <b>{m.value}</b>
+                <small>{m.context}</small>
+                <em>{m.source}</em>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        <div className="evidence-note">
+          <Info size={13} />
+          <span>{s.note}</span>
+        </div>
+        <div className="sys-sources">
+          {s.sources.map((src) => (
+            <a key={src.key} href={src.url} target="_blank" rel="noreferrer">
+              {src.label} <ArrowUpRight size={12} />
+            </a>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}

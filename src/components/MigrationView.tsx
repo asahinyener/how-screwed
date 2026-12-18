@@ -161,7 +161,7 @@ export function MigrationView({ migration, scenario, onScenarioChange, onOpenMet
   if (!m.covered) {
     const g = m.global || { upTo: 216000000, lowEnd: 44000000, countriesModelled: 112 };
     return (
-      <section className="block migration-section" aria-label="Climate migration">
+      <section className="block migration-section" id="sec-migration" aria-label="Climate migration">
         <div className="eyebrow">CLIMATE MIGRATION · GROUNDSWELL (WORLD BANK) + UN DESA CORRIDORS</div>
         <h3 className="section-title">Who moves in — and who leaves?</h3>
         <div className="migration-card uncovered">
@@ -223,7 +223,7 @@ export function MigrationView({ migration, scenario, onScenarioChange, onOpenMet
   const yearShown = m.dataYear || 2050;
 
   return (
-    <section className="block migration-section" aria-label="Climate migration">
+    <section className="block migration-section" id="sec-migration" aria-label="Climate migration">
       <div className="eyebrow">CLIMATE MIGRATION · GROUNDSWELL (WORLD BANK) + UN DESA CORRIDORS</div>
       <h3 className="section-title">Will people move in here — or leave?</h3>
       <p className="section-desc">

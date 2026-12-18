@@ -20,15 +20,24 @@ export const LEVEL_COLORS: Record<string, string> = {
   Low: '#7fe3b6',
   Moderate: '#f4df5a',
   High: '#ff9d45',
+  'Very high': '#ff5b3d',
   Severe: '#ff5b3d',
   Extreme: '#ff3d8b',
   'No data': '#8f9994',
   'Not applicable': '#8f9994',
 };
 
+export function bandPosition(level: string | undefined | null): number {
+  return ({ Low: 10, Moderate: 30, High: 50, 'Very high': 70, Extreme: 90, Severe: 82 } as Record<string, number>)[level || ''] ?? 50;
+}
+
+const LEVEL_TIER_COLORS: Record<string, string> = {
+  Low: '#7fe3b6', Moderate: '#f4df5a', High: '#ff9d45', 'Very high': '#ff5b3d', Extreme: '#ff3d8b',
+};
+
 export function tierColor(tier: Tier | string | undefined | null): string {
   const key = typeof tier === 'string' ? tier : tier?.key;
-  return TIER_COLORS[key || ''] || '#f4df5a';
+  return TIER_COLORS[key || ''] || LEVEL_TIER_COLORS[key || ''] || '#f4df5a';
 }
 export function levelColor(level: string): string {
   return LEVEL_COLORS[level] || '#f4df5a';

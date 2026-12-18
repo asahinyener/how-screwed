@@ -17,11 +17,11 @@ export function ExtremeView({ extreme, onShowOnMap }: { extreme: ExtremeData; on
   const col = levelColor(e.level);
   const comps = [...e.components].sort((a, b) => b.score - a.score);
   return (
-    <section className="block extreme-section" aria-label="Extreme weather events index">
+    <section className="block extreme-section" id="sec-extreme" aria-label="Extreme weather events index">
       <div className="eyebrow">EXTREME WEATHER &amp; TIPPING POINTS</div>
       <h3 className="section-title">The weather gets weirder — not just warmer</h3>
       <p className="section-desc">
-        A second, separate index for acute extremes and high-impact wildcards: heatwaves, wildfire weather, extreme rainfall, tropical cyclones and — for Europe and the US Northeast coast — the AMOC collapse watch. It is not part of the physical Screwed Index. It also drives the global <b>Extreme</b> map layer — switch to it to watch danger spots spread across the timeline movie.
+        A second, separate index for acute extremes and high-impact wildcards: heatwaves, wildfire weather, extreme rainfall, tropical cyclones and — for Europe and the US Northeast coast — the AMOC collapse watch. It is not part of the direct local physical hazard index. It also drives the global <b>Extreme</b> map layer — switch to it to watch danger spots spread across the timeline movie.
       </p>
       {onShowOnMap && (
         <button className="text-link extreme-map-link" onClick={onShowOnMap}>

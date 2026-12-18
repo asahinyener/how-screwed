@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
 import {
-  ArrowRight, ArrowUpRight, Check, CloudRain, Droplets, Info, MapPin, Share2, ShieldCheck, Sparkles,
-  ThermometerSun, Users, Waves, Zap, Circle, Loader2, TriangleAlert,
+  ArrowRight, ArrowUpRight, Check, CloudRain, Droplets, HeartPulse, Info, MapPin, Share2, ShieldCheck, Sparkles,
+  ThermometerSun, Users, Waves, Wheat, Zap, Circle, Loader2, TriangleAlert,
 } from 'lucide-react';
 import type { ActionItem, Hazard, Report, ScenarioKey } from '../types';
 import { HazardCard } from './HazardCard';
@@ -11,8 +11,10 @@ import { ThresholdTimeline } from './ThresholdTimeline';
 import { ExtremeView } from './ExtremeView';
 import { RealityCheck } from './RealityCheck';
 import { ProgressionView } from './ProgressionView';
+import { SystemicView } from './SystemicView';
+import { HumanTollView } from './HumanTollView';
 import {
-  coords, fmt, fmtSigned, hazardColor, hazardSortValue, scoreRounded, tierColor, fmtCompact,
+  bandPosition, coords, fmt, fmtSigned, hazardColor, hazardSortValue, scoreRounded, tierColor, fmtCompact,
 } from '../lib/format';
 
 interface Props {
@@ -29,6 +31,7 @@ interface Props {
 
 const ACTION_ICONS: Record<string, React.ComponentType<{ size?: number; strokeWidth?: number }>> = {
   thermometer: ThermometerSun, waves: Waves, droplets: Droplets, users: Users, zap: Zap, shield: ShieldCheck,
+  wheat: Wheat, heart: HeartPulse,
 };
 const ACTION_KIND: Record<string, { label: string; color: string }> = {
   self: { label: 'For you', color: '#d6ff4b' },
@@ -64,8 +67,9 @@ function ActionCard({ action }: { action: ActionItem }) {
 
 export function ReportView({ report, shared, onShare, onOpenMethod, onYearChange, onScenarioChange, onShowExtreme, onOpenStory, onOpenClip }: Props) {
   const r = report;
-  const tier = r.score.tier;
+  const tier = r.cooked.tier;
   const color = tierColor(tier);
+  const cooked = r.cooked;
   const gap = r.gap;
   const ordered = useMemo(() => Object.values(r.hazards).sort((a, b) => hazardSortValue(b) - hazardSortValue(a)), [r.hazards]);
 
@@ -95,7 +99,7 @@ export function ReportView({ report, shared, onShare, onOpenMethod, onYearChange
   return (
     <div className="report">
       {/* ---------------- HERO / VERDICT ---------------- */}
-      <section className="hero">
+      <section className="hero" id="sec-overview">
         <div className="hero-top">
           <div className="eyebrow">
             VERDICT · {r.meta.year} · {r.meta.scenarioCode}
@@ -124,38 +128,52 @@ export function ReportView({ report, shared, onShare, onOpenMethod, onYearChange
         </div>
 
         <div className="score-block">
-          <div className="score-big" style={{ color }}>
-            {scoreRounded(r.score.value)}
+          <div className={`score-big score-band ${tier.short.length > 5 ? 'long' : ''}`} style={{ color }}>
+            {tier.short}
           </div>
           <div className="score-right">
             <div className="tier-label" style={{ color }}>
               {tier.label}
             </div>
             <div className="score-sub">
-              Screwed Index <span>/ 100</span>
-              {r.score.low !== null && r.score.high !== null && (
-                <em>
-                  model range {scoreRounded(r.score.low)}–{scoreRounded(r.score.high)}
-                </em>
-              )}
+              Full-picture verdict <span>· worst of local &amp; systemic, never an average</span>
             </div>
             <div className="score-meter" aria-hidden="true">
-              <span className="score-meter-marker" style={{ left: `${Math.max(1, Math.min(99, r.score.value))}%` }} />
+              <span className="score-meter-marker" style={{ left: `${bandPosition(cooked.level)}%` }} />
             </div>
             <div className="score-meter-labels" aria-hidden="true">
-              <span>Lower hazard</span>
-              <span>In trouble</span>
-              <span>Existential</span>
+              <span>Low</span>
+              <span>Very high</span>
+              <span>Extreme</span>
             </div>
           </div>
         </div>
 
-        <p className="verdict-line">{r.summary.verdictShort}</p>
-        <p className="one-breath">{r.summary.oneBreath}</p>
+        <div className="hero-cooked-breakdown">
+          <div>
+            <span>Direct local physical · local only</span>
+            <b style={{ color: tierColor(cooked.localTier) }}>{scoreRounded(cooked.localScore)}<small>/100</small></b>
+            <em>{cooked.localLevel}{r.score.low !== null && r.score.high !== null ? ` · model spread ${scoreRounded(r.score.low)}–${scoreRounded(r.score.high)}` : ''}</em>
+          </div>
+          <div>
+            <span>Global systemic risk · shared</span>
+            <b style={{ color: tierColor(cooked.systemicLevel) }}>{scoreRounded(cooked.systemicScore)}<small>/100</small></b>
+            <em>{cooked.systemicLevel} · shared exposure, not a local probability</em>
+          </div>
+          <div>
+            <span>Human toll · global context</span>
+            <b style={{ color: tierColor(r.humanToll.level) }}>{(r.humanToll.selected.central / 1e6).toFixed(1)}M<small>/yr</small></b>
+            <em>{r.humanToll.level} · 2090s heatwave deaths, 95% UI {(r.humanToll.selected.low / 1e6).toFixed(1)}–{(r.humanToll.selected.high / 1e6).toFixed(1)}M</em>
+          </div>
+        </div>
+
+        <p className="verdict-line">{cooked.verdictShort}</p>
+        <p className="one-breath">{cooked.headline} {r.summary.oneBreath}</p>
         <div className="hero-pills">
           <span className="pill strong">{r.meta.scenarioCode} · {r.meta.scenarioName}</span>
           <span className="pill">{isInterpolated ? `≈ 20-yr ${winLabel}` : `${winLabel} 20-yr average`}</span>
-          <span className="pill">Land-stress index {scoreRounded(r.score.landScore)}</span>
+          <span className="pill">Local physical {scoreRounded(cooked.localScore)}/100 · local only</span>
+          <span className="pill">Systemic {scoreRounded(cooked.systemicScore)}/100 · {cooked.systemicLevel}</span>
           {r.extreme && (
             <span className="pill" style={{ borderColor: 'rgba(244,223,90,.35)' }}>
               Extreme weather {scoreRounded(r.extreme.index)}/100 · {r.extreme.level}
@@ -181,9 +199,15 @@ export function ReportView({ report, shared, onShare, onOpenMethod, onYearChange
       {/* ---------------- REALITY CHECK ---------------- */}
       <RealityCheck report={r} />
 
+      {/* ---------------- GLOBAL & SYSTEMIC CHAIN RISK ---------------- */}
+      {r.systemic && <SystemicView systemic={r.systemic} />}
+
+      {/* ---------------- HUMAN LIVES IMPACTED ---------------- */}
+      {r.humanToll && <HumanTollView humanToll={r.humanToll} onScenarioChange={onScenarioChange} />}
+
       {/* ---------------- GAP BETWEEN FUTURES ---------------- */}
-      <section className="gap-card">
-        <div className="eyebrow">THE GAP BETWEEN FUTURES · 2100</div>
+      <section className="gap-card" id="sec-gap">
+        <div className="eyebrow">THE GAP BETWEEN FUTURES · LOCAL PHYSICAL HAZARD · {gap.year ?? 2100}</div>
         <h3 className="gap-title">The gap is the point.</h3>
         <div className="gap-bars">
           <div className="gap-col">
@@ -212,7 +236,13 @@ export function ReportView({ report, shared, onShare, onOpenMethod, onYearChange
           </div>
         </div>
         <p className="gap-copy">
-          At this location, that gap means <b>{gapExtra}</b> every year by 2100. One path is a hard century; the other is a different place. The difference is policy, not luck.
+          At this location, that local-only gap means <b>{gapExtra}</b> every year by {gap.year ?? 2100}. It is modest and not monotonic — WRI water-stress pathways and the 2080 data horizon produce wiggles, and some pathways can dip before rising. The bigger policy lever is global: the systemic screening band across 2100 runs{' '}
+          {(['ssp126', 'ssp245', 'ssp370', 'ssp585'] as const).map((k, i) => (
+            <span key={k}>
+              {i > 0 && ' → '}<b>{r.systemic.pathwayLevels?.[k]?.scenarioCode || k}: {r.systemic.pathwayLevels?.[k]?.level} ({scoreRounded(r.systemic.pathwayLevels?.[k]?.score)})</b>
+            </span>
+          ))}
+          . Human toll rises separately from {r.humanToll.projections.ssp126.band} (SSP1-2.6) to {r.humanToll.projections.ssp585.band} (SSP5-8.5). The difference is policy, not luck.
         </p>
         <div className="future-switch">
           <span className="future-switch-label">Switch pathway for {r.meta.year}:</span>
@@ -234,7 +264,7 @@ export function ReportView({ report, shared, onShare, onOpenMethod, onYearChange
       </section>
 
       {/* ---------------- TIMELINE ---------------- */}
-      <section className="block chart-block">
+      <section className="block chart-block" id="sec-timeline">
         <TimelineChart timeline={r.timeline} scenario={r.meta.scenario} color={color} year={r.meta.year} onYearChange={onYearChange} />
       </section>
 
@@ -242,10 +272,10 @@ export function ReportView({ report, shared, onShare, onOpenMethod, onYearChange
       {r.thresholds && <ThresholdTimeline thresholds={r.thresholds} year={r.meta.year} />}
 
       {/* ---------------- SCORE ANATOMY ---------------- */}
-      <section className="block anatomy">
-        <div className="eyebrow">HOW THE NUMBER IS BUILT</div>
-        <h3 className="section-title">A weighted blend — with a worst-hazard penalty</h3>
-        <p className="section-desc">{r.score.formulaNote}</p>
+      <section className="block anatomy" id="sec-anatomy">
+        <div className="eyebrow">HOW THE LOCAL INDEX IS BUILT</div>
+        <h3 className="section-title">Direct local physical hazard — a weighted blend with a worst-hazard penalty</h3>
+        <p className="section-desc">{r.score.formulaNote} This 0–100 number is <b>local only</b>: it excludes global systemic chain risk and human toll, which are shown separately above.</p>
         <div className="breakdown-list">
           {r.score.breakdown.map((b) => (
             <div className="bd-row" key={b.key}>
@@ -271,7 +301,7 @@ export function ReportView({ report, shared, onShare, onOpenMethod, onYearChange
       {r.extreme && <ExtremeView extreme={r.extreme} onShowOnMap={onShowExtreme} />}
 
       {/* ---------------- HAZARDS ---------------- */}
-      <section className="block hazards">
+      <section className="block hazards" id="sec-hazards">
         <div className="eyebrow">WHAT ACTUALLY HAPPENS HERE</div>
         <h3 className="section-title">Five ways this place gets tested</h3>
         <p className="section-desc">
@@ -295,7 +325,7 @@ export function ReportView({ report, shared, onShare, onOpenMethod, onYearChange
       )}
 
       {/* ---------------- ACTIONS ---------------- */}
-      <section className="block actions-section">
+      <section className="block actions-section" id="sec-actions">
         <div className="eyebrow">OKAY. NOW WHAT?</div>
         <h3 className="section-title">Fear is only useful if it points somewhere.</h3>
         <p className="section-desc">
@@ -309,7 +339,7 @@ export function ReportView({ report, shared, onShare, onOpenMethod, onYearChange
       </section>
 
       {/* ---------------- RECEIPTS ---------------- */}
-      <section className="block receipts">
+      <section className="block receipts" id="sec-receipts">
         <div className="eyebrow">RECEIPTS &amp; RESEARCH TRAIL</div>
         <h3 className="section-title">Show your work. Here&apos;s ours.</h3>
         <p className="section-desc">

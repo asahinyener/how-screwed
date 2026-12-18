@@ -343,7 +343,7 @@ export function drawClip(ctx: CanvasRenderingContext2D, t: number, report: Repor
       title: `${place}, ${loc.country || 'the world'}`,
       lines: [
         `A ${report.meta.scenarioName.toLowerCase()} pathway (${sc}) story: how the local hazard index, extreme weather and migration pressure change over the century.`,
-        `Snapshot in ${report.meta.year}: Screwed Index ${Math.round(report.score.value)}/100 — ${report.score.tier.label}.`,
+        `Snapshot in ${report.meta.year}: full-picture risk ${report.cooked.level} (${report.cooked.tier.label}) — worst of local and systemic. Direct local hazard ${Math.round(report.score.value)}/100 (local only) · systemic chain risk ${Math.round(report.systemic.score)}/100 (${report.systemic.level}) · global human-toll band ${report.humanToll.level} (~${(report.humanToll.selected.central / 1e6).toFixed(1)}M heatwave deaths/yr, 2090s).`,
       ],
       tiny: 'Animated from public climate projections, Groundswell, CHAZ, Open-Meteo and UN DESA data. Screening tool, not a forecast for one year.',
     };
@@ -356,7 +356,7 @@ export function drawClip(ctx: CanvasRenderingContext2D, t: number, report: Repor
     const ch = CHAPTER_AT(plan.chapters, yearFloat, report.progression.chapters.find((c) => c.kind === 'start') || null);
     const scoreNow = scoreAt(report, yearFloat);
     yearBig = String(Math.round(yearFloat));
-    yearSub = `${sc} · Screwed Index ${Math.round(scoreNow)}/100`;
+    yearSub = `${sc} · local physical hazard ${Math.round(scoreNow)}/100`;
     const tail = ch ? tailShort(ch) : '';
     caption = {
       kicker: `PLACE PROGRESSION · ${Math.round(yearFloat)}`,
@@ -366,7 +366,7 @@ export function drawClip(ctx: CanvasRenderingContext2D, t: number, report: Repor
         ...(ch?.detail ? [ch.detail] : []),
         ...(tail ? [tail] : []),
       ],
-      tiny: 'Land climate stress = heat + drying + rain-flood (65% weighted blend + 35% worst hazard), model median. Place reports add water stress & coastal exposure.',
+      tiny: 'Direct local physical hazard = heat + drying + rain-flood (65% weighted blend + 35% worst hazard), model median. Local only — excludes water stress, coast, global systemic risk and human toll; place reports add water stress & coastal exposure.',
     };
     pinLabel = `${place} · ${Math.round(scoreNow)}/100`;
   } else if (scene.id === 'extreme') {
@@ -452,12 +452,12 @@ export function drawClip(ctx: CanvasRenderingContext2D, t: number, report: Repor
     legendKind = 'land';
     drawRasterAtYear(ctx, cam, assets.frames.land, 2100, 0.82);
     yearBig = String(report.meta.year);
-    yearSub = `${sc} · selected snapshot`;
+    yearSub = `${sc} · full-picture risk ${report.cooked.level}`;
     caption = {
-      kicker: 'HOW SCREWED? · THE TAKEAWAY',
+      kicker: 'HOW COOKED? · THE TAKEAWAY',
       title: `${place} · ${sc}`,
       lines: [
-        `In ${report.meta.year}: Screwed Index ${Math.round(report.score.value)}/100 — ${report.score.tier.label}. Extreme Weather Index ${Math.round(report.extreme.index)}/100 (${report.extreme.level}).`,
+        `In ${report.meta.year}: full-picture risk ${report.cooked.level} (${report.cooked.tier.label}) — worst of direct local physical hazard (${Math.round(report.score.value)}/100, local only) and global systemic chain risk (${Math.round(report.systemic.score)}/100, ${report.systemic.level}). Global human-toll band: ${report.humanToll.level} (~${(report.humanToll.selected.central / 1e6).toFixed(1)}M heatwave-related deaths/yr, 2090s, heatwave-only).`,
         'Read the chapters, inspect any year, and share the progression link — or this clip — with someone who should see it.',
       ],
       tiny: 'Scenario-conditional 20-year medians with hot-tail model ranges; recent observed heat is reanalysis, not a forecast. Educational screening tool — not insurance, medical, property or evacuation advice.',
@@ -512,7 +512,7 @@ export function drawClip(ctx: CanvasRenderingContext2D, t: number, report: Repor
   ctx.textAlign = 'left';
   ctx.fillStyle = '#f6f2e7';
   ctx.font = '800 24px "Bricolage Grotesque", "Arial", sans-serif';
-  ctx.fillText('HOW SCREWED?', 68, 45);
+  ctx.fillText('HOW COOKED?', 68, 45);
   ctx.font = '500 10.5px "IBM Plex Mono", monospace';
   ctx.fillStyle = 'rgba(214,255,75,0.92)';
   ctx.fillText(`HOW ${place.toUpperCase()} FARES · ${sc}`, 68, 62);
@@ -544,7 +544,7 @@ export function drawClip(ctx: CanvasRenderingContext2D, t: number, report: Repor
     ctx.font = '600 9.2px "IBM Plex Mono", monospace';
     ctx.fillStyle = 'rgba(244,240,229,0.85)';
     ctx.textAlign = 'left';
-    let title = 'SCREWED INDEX · LAND STRESS · 0–100';
+    let title = 'LOCAL PHYSICAL HAZARD · LAND ONLY · 0–100';
     if (legendKind === 'extreme') title = 'EXTREME WEATHER INDEX · 0–100';
     if (legendKind === 'migration') title = 'CLIMATE MIGRATION · NET CHANGE';
     if (legendKind === 'inbound') title = 'INBOUND CEILING · % OF 2024 POPULATION';

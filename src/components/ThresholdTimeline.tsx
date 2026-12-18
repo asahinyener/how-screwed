@@ -19,7 +19,7 @@ function tailText(e: ThresholdEvent): string | null {
 export function ThresholdTimeline({ thresholds, year }: { thresholds: ThresholdsData; year: number }) {
   const events = thresholds.events || [];
   return (
-    <section className="block thresholds-block" aria-label="Threshold timeline">
+    <section className="block thresholds-block" id="sec-thresholds" aria-label="Threshold timeline">
       <div className="eyebrow">WHEN THRESHOLDS FALL · {thresholds.scenarioCode}</div>
       <h3 className="section-title">When this place crosses the line</h3>
       <p className="section-desc">
