@@ -3,7 +3,7 @@ import {
   ArrowRight, ArrowUpRight, Check, CloudRain, Droplets, HeartPulse, Info, MapPin, Share2, ShieldCheck, Sparkles,
   ThermometerSun, Users, Waves, Wheat, Zap, Circle, Loader2, TriangleAlert,
 } from 'lucide-react';
-import type { ActionItem, Hazard, Report, ScenarioKey } from '../types';
+import type { ActionItem, Hazard, Report, ScenarioKey, SymptomsData } from '../types';
 import { HazardCard } from './HazardCard';
 import { TimelineChart } from './TimelineChart';
 import { MigrationView } from './MigrationView';
@@ -14,6 +14,7 @@ import { ProgressionView } from './ProgressionView';
 import { SystemicView } from './SystemicView';
 import { HumanTollView } from './HumanTollView';
 import { ImpactMatrixView } from './ImpactMatrixView';
+import { SymptomsView } from './SymptomsView';
 import {
   bandPosition, coords, fmt, fmtSigned, hazardColor, hazardSortValue, scoreRounded, tierColor, fmtCompact,
 } from '../lib/format';
@@ -21,6 +22,11 @@ import {
 interface Props {
   report: Report;
   shared: boolean;
+  symptomsData?: SymptomsData | null;
+  symptomsLoading?: boolean;
+  symptomFilter?: Record<string, boolean>;
+  onToggleSymptom?: (key: string) => void;
+  onOpenSymptomsMap?: () => void;
   onShare: () => void;
   onOpenMethod: () => void;
   onYearChange: (y: number) => void;
@@ -66,7 +72,7 @@ function ActionCard({ action }: { action: ActionItem }) {
   );
 }
 
-export function ReportView({ report, shared, onShare, onOpenMethod, onYearChange, onScenarioChange, onShowExtreme, onOpenStory, onOpenClip }: Props) {
+export function ReportView({ report, shared, symptomsData, symptomsLoading, symptomFilter, onToggleSymptom, onOpenSymptomsMap, onShare, onOpenMethod, onYearChange, onScenarioChange, onShowExtreme, onOpenStory, onOpenClip }: Props) {
   const r = report;
   const tier = r.cooked.tier;
   const color = tierColor(tier);
@@ -208,6 +214,18 @@ export function ReportView({ report, shared, onShare, onOpenMethod, onYearChange
 
       {/* ---------------- COUNTRY × AXIS IMPACT MATRIX ---------------- */}
       {r.axisMatrix && <ImpactMatrixView matrix={r.axisMatrix} />}
+
+      {/* ---------------- GLOBAL SYMPTOMS & TIMELINE ---------------- */}
+      <SymptomsView
+        data={symptomsData || null}
+        loading={symptomsLoading}
+        year={r.meta.year}
+        filter={symptomFilter || {}}
+        onToggleSymptom={onToggleSymptom || (() => {})}
+        onYearChange={onYearChange}
+        onShowOnMap={onOpenSymptomsMap || (() => {})}
+        scenarioCode={r.meta.scenarioCode}
+      />
 
       {/* ---------------- GAP BETWEEN FUTURES ---------------- */}
       <section className="gap-card" id="sec-gap">

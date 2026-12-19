@@ -1,6 +1,6 @@
 import type { ComponentType } from 'react';
 import {
-  BookOpen, Check, ClipboardCheck, Expand, Film, Flame, Globe2, HeartPulse, Info, LayoutGrid, MapPin, Milestone, ReceiptText, Share2, ShieldCheck, TriangleAlert, Users, Zap,
+  BookOpen, BellRing, Check, ClipboardCheck, Expand, Film, Flame, Globe2, HeartPulse, Info, LayoutGrid, ListChecks, MapPin, Milestone, ReceiptText, Share2, ShieldCheck, TriangleAlert, Users, Zap,
 } from 'lucide-react';
 import type { DossierSection, Report } from '../types';
 import { bandPosition, coords, fmt, scoreRounded, tierColor } from '../lib/format';
@@ -11,6 +11,7 @@ const EXPLORE: { id: string; label: string; title: string; Icon: ComponentType<{
   { id: 'systemic', label: 'Global risk', title: 'Global chain risk — food, trade, tipping points, ecosystems (shared worldwide)', Icon: Globe2, kind: 'dossier', section: 'systemic' },
   { id: 'humantoll', label: 'Human toll', title: 'Worldwide heat deaths and the local estimate', Icon: HeartPulse, kind: 'dossier', section: 'humantoll' },
   { id: 'matrix', label: 'Impacts', title: 'Country × axis impact matrix — ten axis agents (heat, food, water, infrastructure, trade, conflict, migration, ecosystems, tipping, adaptation)', Icon: LayoutGrid, kind: 'dossier', section: 'matrix' },
+  { id: 'symptoms', label: 'Symptoms', title: 'Global symptom checklist & timeline — damage thresholds popping up on the world map', Icon: ListChecks, kind: 'dossier', section: 'symptoms' },
   { id: 'hazards', label: 'Hazards', title: 'Local heat, drying, rain, water and coast — local only', Icon: Flame, kind: 'dossier', section: 'hazards' },
   { id: 'extreme', label: 'Extremes', title: 'Local extreme weather index and tipping-point watch', Icon: Zap, kind: 'dossier', section: 'extreme' },
   { id: 'migration', label: 'Migration', title: 'Climate migration and the corridor ceiling', Icon: Users, kind: 'dossier', section: 'migration' },

@@ -7,6 +7,7 @@ import { randomCity, poolStats, searchPlaces } from './geo.js';
 import { researchAndSynthesize, reportFor, STEP_DEFS } from './research.js';
 import { renderMapPng, renderMapFlatPng, MAP_CORNERS } from './mapRaster.js';
 import { crossBorderMapData } from './crossborder.js';
+import { getSymptomsPayload } from './symptoms.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.join(__dirname, '..');
@@ -35,6 +36,7 @@ app.get('/api/meta', (_req, res) => {
       crossborder: 'UN DESA International Migrant Stock 2024 bilateral matrix + World Bank Groundswell country totals (corridor-weighted ceiling, not a forecast)',
       extreme: 'CHAZ 0.5° tropical cyclones via CCKP + CMIP6 indicators + IPCC AR6 AMOC assessment (wildfire-weather proxy; low-likelihood/high-impact AMOC watch)',
       observed: 'Open-Meteo Historical Weather API (ERA5 / best-match reanalysis) recent observed daily max temperature',
+      symptoms: 'Baked 0.5° symptom-threshold timeline from CCKP CMIP6 medians, Extreme Weather Index archive and Groundswell internal-migration grid',
     },
   });
 });
@@ -140,6 +142,18 @@ app.get('/api/map-flat.png', (req, res) => {
 });
 
 app.get('/api/map-corners', (_req, res) => res.json({ corners: MAP_CORNERS }));
+
+app.get('/api/symptoms', (req, res) => {
+  try {
+    const raw = String(req.query.scenario || 'ssp370');
+    const sc = SCENARIOS.includes(raw) ? raw : 'ssp370';
+    res.set('Cache-Control', 'public, max-age=3600');
+    res.json(getSymptomsPayload(sc));
+  } catch (e) {
+    console.error('symptoms error', e);
+    res.status(500).json({ error: 'symptoms_failed', message: e.message });
+  }
+});
 
 app.get('/api/crossborder-map', (req, res) => {
   try {

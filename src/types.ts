@@ -1,5 +1,5 @@
 export type ScenarioKey = 'ssp126' | 'ssp245' | 'ssp370' | 'ssp585';
-export type MapMode = 'land' | 'heat' | 'dry' | 'wet' | 'extreme' | 'migration' | 'inbound';
+export type MapMode = 'land' | 'heat' | 'dry' | 'wet' | 'extreme' | 'migration' | 'inbound' | 'symptoms';
 
 export interface Tier {
   key: string;
@@ -340,7 +340,7 @@ export interface CrossBorderMapData {
   caveats: string[];
   note: string;
 }
-export type DossierSection = 'overview' | 'progression' | 'reality' | 'systemic' | 'humantoll' | 'matrix' | 'hazards' | 'extreme' | 'migration' | 'actions' | 'receipts';
+export type DossierSection = 'overview' | 'progression' | 'reality' | 'systemic' | 'humantoll' | 'matrix' | 'symptoms' | 'hazards' | 'extreme' | 'migration' | 'actions' | 'receipts';
 export interface SystemicComponent {
   key: string; title: string; level: string; confidence: string;
   stats: { label: string; value: string; note?: string }[];
@@ -430,6 +430,33 @@ export interface AxisMatrixData {
   generatedAt: string | null;
   year?: number; scenarioCode?: string;
   note: string;
+}
+export interface SymptomSource { key?: string; label: string; url: string }
+export interface SymptomDef {
+  key: string; title: string; short: string; icon: string; color: string;
+  thresholdText: string; thresholdShort: string; description: string;
+  source: string; horizon?: number;
+  sources: SymptomSource[];
+}
+export interface SymptomYearSeries {
+  cells: number[]; newCells: number[]; areaMkm2: number[]; newAreaMkm2: number[]; countries: number[];
+}
+export interface SymptomEvent {
+  id: string; symptomKey: string; lat: number; lon: number; country: string; iso3: string | null;
+  firstYear: number; already: boolean; severity: number; baseline: number | null;
+  series: (number | null)[];
+}
+export interface SymptomsData {
+  scenario: ScenarioKey; scenarioCode: string; scenarioName: string;
+  meta: {
+    generatedAt: string; grid: { nlat: number; nlon: number; lat_min: number; lon_min: number; res: number };
+    years: { start: number; end: number; count: number }; landCells: number;
+    cellResolutionNote: string; crossingNote: string; caveat: string;
+    sources: Record<string, { label: string; url: string }>;
+  };
+  symptoms: SymptomDef[];
+  byYear: Record<string, SymptomYearSeries>;
+  events: SymptomEvent[];
 }
 export interface Report {
   meta: {

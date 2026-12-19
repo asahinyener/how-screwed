@@ -1,5 +1,5 @@
 import type { ComponentType } from 'react';
-import { CloudRain, Earth, Globe2, Sun, ThermometerSun, Users, Zap } from 'lucide-react';
+import { BellRing, CloudRain, Earth, Globe2, Sun, ThermometerSun, Users, Zap } from 'lucide-react';
 import type { MapMode } from '../types';
 
 export const LAYER_ICONS: Record<MapMode, ComponentType<{ size?: number; strokeWidth?: number }>> = {
@@ -10,6 +10,7 @@ export const LAYER_ICONS: Record<MapMode, ComponentType<{ size?: number; strokeW
   extreme: Zap,
   migration: Users,
   inbound: Earth,
+  symptoms: BellRing,
 };
 
 export const LAYER_INFO: Record<MapMode, { tab: string; title: string; what: string; source: string; caveat?: string }> = {
@@ -53,6 +54,13 @@ export const LAYER_INFO: Record<MapMode, { tab: string; title: string; what: str
     what: 'Projected net climate-driven population change at 0.5°: blue = leaving sooner / arriving less, pink = in-migration relative to a no-climate world. 112 low- and middle-income countries, 2030–2050.',
     source: 'World Bank Groundswell 1/8° spatial population & migration projections (SEDAC), binned to 0.5°.',
     caveat: 'Internal movement inside countries only; rich countries are mostly not covered — see Into rich countries.',
+  },
+  symptoms: {
+    tab: 'Symptoms',
+    title: 'Global symptom pop-ups',
+    what: 'Damage-threshold checklist plotted on the 0.5° world grid: dangerous heat (≥10 days ≥35°C/yr), humid killer heat (≥10 days feels ≥39°C/yr), oven-hot days (≥5 days ≥40°C/yr), severe drought (SPEI-12 ≤ −1.5), rain-flood whiplash (5-day rain ≥1.3× baseline & +15 mm), Extreme Weather Index ≥40/100, and Groundswell climate out-/in-migration hotspots (net −/+5% by 2050). Dots show hotspots; bubbles pop up when a threshold is first crossed as the timeline plays.',
+    source: 'World Bank CCKP CMIP6 multi-model medians (0.5°), Extreme Weather Index archive (CHAZ + CMIP6 + IPCC AR6 AMOC watch), World Bank Groundswell 0.5° internal-migration grid.',
+    caveat: 'Screening thresholds on ~50 km cells; crossing year is the first interpolated year where the median crosses, not an event date or forecast. Grid-cell and land-area counts are not people counts. Groundswell is internal movement only to 2050; its SSP1-2.6 slice is sparse, so migration symptoms there are a partial lower-bound sample. Counts cover every land cell; map popups are a representative sample. Checklist toggles filter what appears on the map.',
   },
   inbound: {
     tab: 'Into rich countries',

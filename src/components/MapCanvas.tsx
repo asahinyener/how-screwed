@@ -1,12 +1,14 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import type { ComponentType } from 'react';
 import { Map as MlMap, Marker, AttributionControl, setWorkerUrl, type ImageSource } from 'maplibre-gl';
 import workerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?url';
 import 'maplibre-gl/dist/maplibre-gl.css';
 
 setWorkerUrl(workerUrl);
-import { Crosshair, Film, Globe2, Info, Layers, Minus, Pause, Play, Plus } from 'lucide-react';
-import type { CrossBorderMapData, MapMode, Report, ScenarioKey, VisitedPin } from '../types';
+import { ArrowRight, BellRing, CloudRain, Crosshair, Droplets, Film, Flame, Globe2, Info, Layers, ListChecks, Minus, Pause, Play, Plus, Sun, ThermometerSun, TrendingDown, TrendingUp, X, Zap } from 'lucide-react';
+import type { CrossBorderMapData, MapMode, Report, ScenarioKey, SymptomDef, SymptomEvent, SymptomsData, VisitedPin } from '../types';
 import { scoreRounded, tierColor } from '../lib/format';
+import { END_YEAR, START_YEAR, formatAreaMkm2, formatNumber, formatSymptomValue, shortSymptomValue, symptomCountAtYear } from '../lib/symptoms';
 import { LAYER_ICONS } from '../lib/layers';
 import { LayerInfoModal } from './LayerInfoModal';
 
@@ -60,7 +62,17 @@ const MODE_COPY: Record<MapMode, { tab: string; title: string; sub: string; lege
     sub: 'high-income destinations · corridor-weighted ceiling · whole world · NOT a forecast',
     legend: ['Low', 'High', 'Ceiling'],
   },
+  symptoms: {
+    tab: 'Symptoms',
+    title: 'Global symptom pop-ups',
+    sub: 'damage thresholds crossing · popups wherever expected · play the timeline',
+    legend: ['Low', 'High', 'Extreme'],
+  },
 };
+const SYMPTOM_ICONS: Record<string, ComponentType<{ size?: number; strokeWidth?: number }>> = {
+  heat: ThermometerSun, humid: Droplets, heat40: Flame, drought: Sun, flood: CloudRain, extreme: Zap, migOut: TrendingDown, migIn: TrendingUp,
+};
+const symptomIcon = (icon: string) => SYMPTOM_ICONS[icon] || BellRing;
 
 const LEGEND_GRADIENTS: Record<MapMode, string> = {
   land: 'linear-gradient(90deg, rgba(80,215,170,0) 0%, rgba(120,232,158,0.85) 12%, rgba(214,255,75,0.95) 24%, rgba(255,214,64,1) 38%, rgba(255,148,54,1) 54%, rgba(255,84,54,1) 69%, rgba(255,46,102,1) 83%, rgba(228,64,220,1) 93%, rgba(255,240,255,1) 100%)',
@@ -70,7 +82,42 @@ const LEGEND_GRADIENTS: Record<MapMode, string> = {
   extreme: 'linear-gradient(90deg, rgba(96,224,196,0.15) 0%, rgba(255,228,84,1) 20%, rgba(255,164,54,1) 34%, rgba(255,86,58,1) 48%, rgba(255,46,118,1) 62%, rgba(214,74,246,1) 78%, rgba(255,238,255,1) 92%)',
   migration: 'linear-gradient(90deg, #3e6eff 0%, #459cff 20%, #4ec6fa 38%, rgba(11,17,20,0.85) 50%, #ff7068 62%, #ff4c78 80%, #ff40aa 100%)',
   inbound: 'linear-gradient(90deg, rgba(255,190,210,0.14) 0%, #ffb7ca 22%, #ff6f8e 45%, #ff3473 72%, #eb2da5 88%, #cd3cff 100%)',
+  symptoms: 'linear-gradient(90deg, #ff7a3d, #ff9d45, #ff5b3d, #e0a84b, #6c8cff, #ff3d8b)',
 };
+
+interface SymptomView {
+  activeIds: Set<string>;
+  freshIds: Set<string>;
+  newIds: Set<string>;
+}
+function computeSymptomView(data: SymptomsData | null, filter: Record<string, boolean>, year: number): SymptomView {
+  const activeIds = new Set<string>(), freshIds = new Set<string>(), newIds = new Set<string>();
+  if (!data) return { activeIds, freshIds, newIds };
+  const active = data.events.filter((e) => filter[e.symptomKey] !== false && e.firstYear <= year);
+  for (const e of active) activeIds.add(e.id);
+  const recent = active
+    .filter((e) => e.firstYear > START_YEAR && e.firstYear >= year - 4)
+    .sort((a, b) => b.firstYear - a.firstYear || b.severity - a.severity);
+  for (const e of recent) newIds.add(e.id);
+  // Label at most 5 of the newest crossed popups, kept spaced apart so bubbles do not pile up
+  const newest = active
+    .slice()
+    .sort((a, b) => b.firstYear - a.firstYear || b.severity - a.severity);
+  const labeled: SymptomEvent[] = [];
+  for (const e of newest) {
+    if (labeled.length >= 5) break;
+    if (labeled.every((x) => Math.abs(x.lat - e.lat) + Math.abs(x.lon - e.lon) > 42)) labeled.push(e);
+  }
+  for (const e of labeled) freshIds.add(e.id);
+  return { activeIds, freshIds, newIds };
+}
+function esc(v: string): string {
+  return String(v).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c] as string));
+}
+const symPos = (lat: number, lon: number) => ({
+  left: `${((((lon + 180) % 360) + 360) % 360) / 360 * 100}%`,
+  top: `${Math.max(0, Math.min(100, ((90 - lat) / 180) * 100))}%`,
+});
 
 function fmtPeopleShort(n: number | null | undefined): string {
   if (n === null || n === undefined) return '—';
@@ -86,9 +133,12 @@ const MAP_ATTRIBUTION = '&copy; <a href="https://openfreemap.org/" target="_blan
 /** No-WebGL fallback: a 2:1 equirectangular map built from a static country basemap + baked risk PNGs. */
 function FlatMap({
   scenario, year, mode, report, visited, onPick, onVisitedClick, onOpenDossier,
+  symptomsData, symptomFilter, symptomView, activeSymptomId, onSymptomClick,
 }: {
   scenario: ScenarioKey; year: number; mode: MapMode; report: Report | null; visited: VisitedPin[];
   onPick: (lat: number, lon: number) => void; onVisitedClick: (pin: VisitedPin) => void; onOpenDossier?: () => void;
+  symptomsData?: SymptomsData | null; symptomFilter?: Record<string, boolean>; symptomView?: SymptomView;
+  activeSymptomId?: string | null; onSymptomClick?: (ev: SymptomEvent) => void;
 }) {
   const wrapRef = useRef<HTMLDivElement>(null);
   const [box, setBox] = useState({ w: 0, h: 0 });
@@ -125,7 +175,31 @@ function FlatMap({
       {stageW > 0 && (
         <div className="flat-stage" style={{ width: stageW, height: stageH }} onClick={handleClick}>
           <img className="flat-base" src="/world-fallback.png" alt="" draggable={false} />
-          <img className="flat-overlay" src={`/api/map-flat.png?scenario=${scenario}&year=${year}&mode=${mode}`} alt="" draggable={false} />
+          <img className="flat-overlay" src={`/api/map-flat.png?scenario=${scenario}&year=${year}&mode=${mode === 'symptoms' ? 'land' : mode}`} alt="" draggable={false} />
+          {mode === 'symptoms' && symptomsData && (() => {
+            const symMap = Object.fromEntries(symptomsData.symptoms.map((s) => [s.key, s]));
+            const activeEvents = symptomsData.events.filter((e) => e.firstYear <= year && symptomFilter?.[e.symptomKey] !== false);
+            return activeEvents.map((e) => {
+              const sym = symMap[e.symptomKey];
+              if (!sym) return null;
+              const fresh = Boolean(symptomView?.freshIds.has(e.id));
+              const isNew = Boolean(symptomView?.newIds.has(e.id));
+              const active = activeSymptomId === e.id;
+              return (
+                <button
+                  key={e.id}
+                  className={`symptom-marker flat ${e.lon > 0 ? 'left' : ''} ${fresh ? 'fresh' : ''} ${isNew ? 'new' : ''} ${active ? 'active' : ''}`}
+                  style={{ ...symPos(e.lat, e.lon), ['--sxc' as string]: sym.color }}
+                  onClick={(ev) => { ev.stopPropagation(); onSymptomClick?.(e); }}
+                  aria-label={`${sym.title} in ${e.country}, first crossed ${e.firstYear}`}
+                  title={`${sym.title} · ${e.country} · crossed ${e.firstYear}`}
+                >
+                  <span className="sm-dot" />
+                  <span className="sm-bubble"><b>{sym.title}</b><em>{shortSymptomValue(sym, e, year)}</em></span>
+                </button>
+              );
+            });
+          })()}
           {visited.filter((p) => locKeyFrom(p.lat, p.lon) !== currentKey).map((pin) => (
             <div
               key={pin.key}
@@ -180,6 +254,10 @@ interface Props {
   onModeChange: (m: MapMode) => void;
   onPick: (lat: number, lon: number) => void;
   onVisitedClick: (pin: VisitedPin) => void;
+  symptomsData?: SymptomsData | null;
+  symptomFilter?: Record<string, boolean>;
+  onToggleSymptom?: (key: string) => void;
+  onOpenSymptoms?: () => void;
 }
 
 function makeSelectedPin(report: Report, onOpen?: () => void): HTMLElement {
@@ -231,7 +309,7 @@ function makeVisitedPin(pin: VisitedPin, onClick: () => void): HTMLElement {
   return el;
 }
 
-export function MapCanvas({ scenario, year, mode, metaLabel, report, visited, focus, picking, playing, onTogglePlay, onYearChange, onOpenClip, onOpenDossier, onModeChange, onPick, onVisitedClick }: Props) {
+export function MapCanvas({ scenario, year, mode, metaLabel, report, visited, focus, picking, playing, onTogglePlay, onYearChange, onOpenClip, onOpenDossier, onModeChange, onPick, onVisitedClick, symptomsData, symptomFilter, onToggleSymptom, onOpenSymptoms }: Props) {
   const containerRef = useRef<HTMLDivElement>(null);
   const mapRef = useRef<MlMap | null>(null);
   const [ready, setReady] = useState(false);
@@ -239,6 +317,11 @@ export function MapCanvas({ scenario, year, mode, metaLabel, report, visited, fo
   const [inbound, setInbound] = useState<CrossBorderMapData | null>(null);
   const [layerInfoOpen, setLayerInfoOpen] = useState(false);
   const markersRef = useRef<Marker[]>([]);
+  const symptomMarkersRef = useRef<{ marker: Marker; el: HTMLButtonElement; ev: SymptomEvent; sym: SymptomDef; bTitle: HTMLElement | null; bVal: HTMLElement | null }[]>([]);
+  const [activeSymptomEvent, setActiveSymptomEvent] = useState<SymptomEvent | null>(null);
+  const onSymptomClickRef = useRef((_ev: SymptomEvent) => {});
+  const symptomView = useMemo(() => computeSymptomView(symptomsData || null, symptomFilter || {}, year), [symptomsData, symptomFilter, year]);
+  const symByKey = useMemo(() => Object.fromEntries((symptomsData?.symptoms || []).map((sym) => [sym.key, sym])), [symptomsData]);
   const onPickRef = useRef(onPick);
   const onVisitedRef = useRef(onVisitedClick);
   const onOpenDossierRef = useRef(onOpenDossier);
@@ -246,6 +329,7 @@ export function MapCanvas({ scenario, year, mode, metaLabel, report, visited, fo
   onPickRef.current = onPick;
   onVisitedRef.current = onVisitedClick;
   onOpenDossierRef.current = onOpenDossier;
+  onSymptomClickRef.current = (ev: SymptomEvent) => setActiveSymptomEvent((prev) => (prev?.id === ev.id ? null : ev));
 
   // Initialize map once
   useEffect(() => {
@@ -279,7 +363,7 @@ export function MapCanvas({ scenario, year, mode, metaLabel, report, visited, fo
       try {
         map.addSource('risk', {
           type: 'image',
-          url: `/api/map.png?scenario=${init.scenario}&year=${init.year}&mode=${init.mode}`,
+          url: `/api/map.png?scenario=${init.scenario}&year=${init.year}&mode=${init.mode === 'symptoms' ? 'land' : init.mode}`,
           coordinates: CORNERS,
         });
         const firstSymbol = map.getStyle().layers?.find((l) => l.type === 'symbol')?.id;
@@ -322,7 +406,8 @@ export function MapCanvas({ scenario, year, mode, metaLabel, report, visited, fo
   useEffect(() => {
     if (!ready || !mapRef.current) return;
     const map = mapRef.current;
-    const url = `/api/map.png?scenario=${scenario}&year=${year}&mode=${mode}`;
+    const rasterMode = mode === 'symptoms' ? 'land' : mode;
+    const url = `/api/map.png?scenario=${scenario}&year=${year}&mode=${rasterMode}`;
     const src = map.getSource('risk') as ImageSource | undefined;
     if (src && typeof src.updateImage === 'function') {
       try {
@@ -330,6 +415,11 @@ export function MapCanvas({ scenario, year, mode, metaLabel, report, visited, fo
       } catch {
         /* ignore transient image errors */
       }
+    }
+    try {
+      map.setPaintProperty('risk-layer', 'raster-opacity', mode === 'symptoms' ? 0.3 : 0.82);
+    } catch {
+      /* layer not ready yet */
     }
   }, [ready, scenario, year, mode]);
 
@@ -366,12 +456,67 @@ export function MapCanvas({ scenario, year, mode, metaLabel, report, visited, fo
     }
   }, [ready, report, visited]);
 
-  // Fly to focused location (inbound layer stays on the whole-world view)
+  // Sync symptom popup markers (WebGL)
+  useEffect(() => {
+    const map = mapRef.current;
+    symptomMarkersRef.current.forEach(({ marker }) => marker.remove());
+    symptomMarkersRef.current = [];
+    if (!ready || !map || mode !== 'symptoms' || !symptomsData) return;
+    for (const ev of symptomsData.events) {
+      if (symptomFilter?.[ev.symptomKey] === false) continue;
+      const sym = symByKey[ev.symptomKey];
+      if (!sym) continue;
+      const el = document.createElement('button');
+      el.type = 'button';
+      el.className = `symptom-marker${ev.lon > 0 ? ' left' : ''}`;
+      el.style.setProperty('--sxc', sym.color);
+      el.innerHTML = '<span class="sm-dot"></span><span class="sm-bubble"><b></b><em></em></span>';
+      el.setAttribute('aria-label', `${sym.title} in ${ev.country}, first crossed ${ev.firstYear}`);
+      el.title = `${sym.title} · ${ev.country} · crossed ${ev.firstYear}`;
+      el.addEventListener('click', (e) => { e.stopPropagation(); onSymptomClickRef.current(ev); });
+      const marker = new Marker({ element: el, anchor: 'center' }).setLngLat([ev.lon, ev.lat]).addTo(map);
+      symptomMarkersRef.current.push({
+        marker, el, ev, sym,
+        bTitle: el.querySelector('.sm-bubble b'), bVal: el.querySelector('.sm-bubble em'),
+      });
+    }
+    return () => {
+      symptomMarkersRef.current.forEach(({ marker }) => marker.remove());
+      symptomMarkersRef.current = [];
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [ready, mode, symptomsData, symptomFilter]);
+
+  useEffect(() => {
+    if (mode !== 'symptoms') return;
+    for (const m of symptomMarkersRef.current) {
+      const active = m.ev.firstYear <= year && symptomFilter?.[m.ev.symptomKey] !== false;
+      m.el.style.display = active ? '' : 'none';
+      const isNew = active && m.ev.firstYear > START_YEAR && m.ev.firstYear >= year - 4;
+      const fresh = active && symptomView.freshIds.has(m.ev.id);
+      m.el.classList.toggle('new', isNew);
+      m.el.classList.toggle('fresh', fresh);
+      m.el.classList.toggle('active', active && activeSymptomEvent?.id === m.ev.id);
+      if (m.bTitle) m.bTitle.textContent = (fresh || (active && activeSymptomEvent?.id === m.ev.id)) ? m.sym.title : '';
+      if (m.bVal) m.bVal.textContent = (fresh || (active && activeSymptomEvent?.id === m.ev.id)) ? shortSymptomValue(m.sym, m.ev, year) : '';
+    }
+  }, [ready, mode, year, symptomView, activeSymptomEvent, symptomFilter]);
+
+  useEffect(() => {
+    if (!activeSymptomEvent) return;
+    if (mode !== 'symptoms' || symptomFilter?.[activeSymptomEvent.symptomKey] === false || activeSymptomEvent.firstYear > year) {
+      setActiveSymptomEvent(null);
+    }
+  }, [mode, year, symptomFilter, activeSymptomEvent]);
+
+  // Fly to focused location (world-scale inbound/symptom layers stay on the whole-world view)
   useEffect(() => {
     if (!focus || !mapRef.current) return;
     const map = mapRef.current;
-    if (mode === 'inbound') {
-      map.flyTo({ center: [10, 12], zoom: 0.82, speed: 1.05, essential: true });
+    if (mode === 'inbound' || mode === 'symptoms') {
+      const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches;
+      if (reduced) map.jumpTo({ center: [10, 12], zoom: 0.82 });
+      else map.flyTo({ center: [10, 12], zoom: 0.82, speed: 1.05, essential: true });
       return;
     }
     const small = window.innerWidth < 900;
@@ -387,9 +532,9 @@ export function MapCanvas({ scenario, year, mode, metaLabel, report, visited, fo
     else map.flyTo(opts);
   }, [focus]);
 
-  // Switching to the inbound layer resets the map to the whole-world view (it is a world-scale estimate)
+  // Switching to a world-scale layer (inbound estimates or global symptom pop-ups) resets the map to the whole-world view
   useEffect(() => {
-    if (mode !== 'inbound' || !ready || !mapRef.current) return;
+    if ((mode !== 'inbound' && mode !== 'symptoms') || !ready || !mapRef.current) return;
     const map = mapRef.current;
     const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches;
     if (reduced) map.jumpTo({ center: [10, 12], zoom: 0.82 });
@@ -397,7 +542,7 @@ export function MapCanvas({ scenario, year, mode, metaLabel, report, visited, fo
   }, [mode, ready]);
 
   const copy = MODE_COPY[mode];
-  const modes: MapMode[] = ['land', 'heat', 'dry', 'wet', 'extreme', 'migration', 'inbound'];
+  const modes: MapMode[] = ['land', 'symptoms', 'heat', 'dry', 'wet', 'extreme', 'migration', 'inbound'];
   const isHorizonMode = mode === 'migration' || mode === 'inbound';
   const layerYear = isHorizonMode ? Math.max(2030, Math.min(2050, year)) : Math.max(2025, Math.min(2100, year));
   const playerMin = isHorizonMode ? 2030 : 2025;
@@ -412,7 +557,8 @@ export function MapCanvas({ scenario, year, mode, metaLabel, report, visited, fo
   const resetView = () => {
     const map = mapRef.current;
     if (!map) return;
-    map.flyTo({ center: [12, 22], zoom: 1.3, speed: 1.1, essential: true });
+    if (mode === 'inbound' || mode === 'symptoms') map.flyTo({ center: [10, 12], zoom: 0.82, speed: 1.0, essential: true });
+    else map.flyTo({ center: [12, 22], zoom: 1.3, speed: 1.1, essential: true });
   };
 
   return (
@@ -430,6 +576,11 @@ export function MapCanvas({ scenario, year, mode, metaLabel, report, visited, fo
           onPick={onPick}
           onVisitedClick={onVisitedClick}
           onOpenDossier={onOpenDossier}
+          symptomsData={symptomsData || null}
+          symptomFilter={symptomFilter}
+          symptomView={symptomView}
+          activeSymptomId={activeSymptomEvent?.id || null}
+          onSymptomClick={(ev) => setActiveSymptomEvent((prev) => (prev?.id === ev.id ? null : ev))}
         />
       )}
 
@@ -468,6 +619,46 @@ export function MapCanvas({ scenario, year, mode, metaLabel, report, visited, fo
         </div>
       </div>
 
+      {mode === 'symptoms' ? (
+        <div className={`map-overlay symptom-panel ${!symptomsData ? 'loading' : ''}`}>
+          <div className="sxmap-head">
+            <span className="sxmap-eyebrow">HOW COOKED? SYMPTOMS · <b>{layerYear}</b> · {SCENARIO_CODES[scenario]}</span>
+            {symptomsData && (() => {
+              const iy = Math.max(0, Math.min(75, Math.round(layerYear) - START_YEAR));
+              const checked = symptomsData.symptoms.filter((sym) => symptomFilter?.[sym.key] !== false);
+              const activeN = checked.filter((sym) => (symptomsData.byYear[sym.key]?.cells?.[iy] || 0) > 0).length;
+              const popN = symptomsData.events.filter((e) => e.firstYear <= layerYear && symptomFilter?.[e.symptomKey] !== false).length;
+              return <span className="sxmap-sub">{activeN} of {checked.length} active · {popN} map popups</span>;
+            })()}
+            <button className="sxmap-open" onClick={() => onOpenSymptoms?.()} title="Open the full checklist, global timeline chart and symptom list in the dossier">
+              Timeline &amp; details <ArrowRight size={11} />
+            </button>
+          </div>
+          {!symptomsData ? (
+            <div className="sxmap-loading">Loading global symptom timeline…</div>
+          ) : (
+            <>
+              <div className="sxmap-list">
+                {symptomsData.symptoms.map((sym) => {
+                  const on = symptomFilter?.[sym.key] !== false;
+                  const idxYear = Math.max(0, Math.min(75, Math.round(layerYear) - START_YEAR));
+                  const areas = symptomsData.byYear[sym.key]?.areaMkm2?.[idxYear] ?? 0;
+                  const Icon = symptomIcon(sym.icon);
+                  return (
+                    <label key={sym.key} className={`sxmap-row ${on ? 'on' : 'off'}`} style={{ ['--sxc' as string]: sym.color }} title={`${sym.title}: ${sym.thresholdText} — ${sym.source}`}>
+                      <input type="checkbox" checked={on} onChange={() => onToggleSymptom?.(sym.key)} aria-label={`Show ${sym.title} popups on map`} />
+                      <span className="sxmap-ic"><Icon size={13} strokeWidth={2.2} /></span>
+                      <span className="sxmap-name">{sym.short}</span>
+                      <span className="sxmap-count" title={`${formatAreaMkm2(areas)} of land area hit by ${layerYear}${areas <= 0 ? ' (none crossed yet)' : ''}`}>{areas > 0 ? `${areas >= 10 ? Math.round(areas) : areas.toFixed(1)}M` : '—'}</span>
+                    </label>
+                  );
+                })}
+              </div>
+              <div className="sxmap-foot">Row numbers = land area hit (million km², whole 0.5° grid, not people). Dots = representative hotspots where the median threshold has crossed by {layerYear}; labelled bubbles = up to 5 newest crossings. Click any dot for its metric, source and place dossier.{scenario === 'ssp126' ? ' SSP1-2.6 migration slice is sparse — migration counts are a partial sample.' : ''}</div>
+            </>
+          )}
+        </div>
+      ) : (
       <div className={`map-overlay map-legend ${mode === 'inbound' ? 'inbound-legend' : ''}`}>
         <div className="legend-title">
           {mode === 'migration' ? 'Climate migration · net change'
@@ -527,6 +718,38 @@ export function MapCanvas({ scenario, year, mode, metaLabel, report, visited, fo
           </>
         )}
       </div>
+      )}
+
+      {mode === 'symptoms' && activeSymptomEvent && symByKey[activeSymptomEvent.symptomKey] && (() => {
+        const sym = symByKey[activeSymptomEvent.symptomKey];
+        const Icon = symptomIcon(sym.icon);
+        return (
+          <div className="symptom-pop" role="dialog" aria-label={`${sym.title} popup in ${activeSymptomEvent.country}`} style={{ ['--sxc' as string]: sym.color }}>
+            <button className="symptom-pop-close" onClick={() => setActiveSymptomEvent(null)} aria-label="Close symptom popup"><X size={15} /></button>
+            <div className="spop-head">
+              <span className="spop-icon"><Icon size={18} strokeWidth={2.3} /></span>
+              <div>
+                <div className="spop-kicker">{sym.title.toUpperCase()} · {activeSymptomEvent.country} · {Math.abs(activeSymptomEvent.lat).toFixed(2)}°{activeSymptomEvent.lat >= 0 ? 'N' : 'S'}, {Math.abs(activeSymptomEvent.lon).toFixed(2)}°{activeSymptomEvent.lon >= 0 ? 'E' : 'W'}</div>
+                <div className="spop-value">{formatSymptomValue(sym, activeSymptomEvent, layerYear)}</div>
+              </div>
+            </div>
+            <div className="spop-context">
+              First crossed <b>{activeSymptomEvent.firstYear}</b>{activeSymptomEvent.already ? ' (already crossed at the 2025 start)' : ''} · threshold: {sym.thresholdText}.{' '}
+              {sym.horizon ? `Groundswell ${sym.horizon} horizon value (held fixed after ${sym.horizon}); internal movement only.${scenario === 'ssp126' ? ' SSP1-2.6 migration slice is sparse — treat as partial.' : ''}` : `Value shown for ${layerYear} (${SCENARIO_CODES[scenario]} multi-model median projection).`}
+            </div>
+            <p className="spop-desc">{sym.description}</p>
+            <div className="spop-actions">
+              <button className="spop-open" onClick={() => { const ev = activeSymptomEvent; setActiveSymptomEvent(null); onPick(ev.lat, ev.lon); }}>
+                Open this place dossier <ArrowRight size={13} />
+              </button>
+              <span className="spop-source">Source: {sym.source}</span>
+            </div>
+            <div className="spop-sources">
+              {sym.sources.map((src) => <a key={src.url} href={src.url} target="_blank" rel="noreferrer">{src.label}</a>)}
+            </div>
+          </div>
+        );
+      })()}
 
       <div className="map-player" role="group" aria-label="Timeline movie player">
         <button
@@ -557,7 +780,7 @@ export function MapCanvas({ scenario, year, mode, metaLabel, report, visited, fo
           </div>
           <div className="player-ticks">
             <span>{playerMin}</span>
-            <span>{playing ? (mode === 'inbound' ? 'corridor ceilings shifting…' : 'danger spots spreading…') : isHorizonMode ? '2030 → 2050 · Groundswell data ends 2050' : 'press play · watch the index shift and danger spots spread'}</span>
+            <span>{playing ? (mode === 'inbound' ? 'corridor ceilings shifting…' : mode === 'symptoms' ? 'thresholds popping up around the world…' : 'danger spots spreading…') : isHorizonMode ? '2030 → 2050 · Groundswell data ends 2050' : mode === 'symptoms' ? 'press play · watch damage thresholds pop up across the globe' : 'press play · watch the index shift and danger spots spread'}</span>
             <span>{playerMax}</span>
           </div>
         </div>

@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { BookOpen, ClipboardCheck, Film, Flame, Globe2, HeartPulse, Info, LayoutGrid, Milestone, ReceiptText, ShieldCheck, Sparkles, Users, X, Zap } from 'lucide-react';
+import { BellRing, BookOpen, ClipboardCheck, Film, Flame, Globe2, HeartPulse, Info, LayoutGrid, Milestone, ReceiptText, ShieldCheck, Sparkles, Users, X, Zap } from 'lucide-react';
 import type { ComponentType } from 'react';
-import type { DossierSection, Report, ScenarioKey } from '../types';
+import type { DossierSection, Report, ScenarioKey, SymptomsData } from '../types';
 import { ReportView } from './ReportView';
 
 const TABS: { id: DossierSection; label: string; Icon: ComponentType<{ size?: number; strokeWidth?: number }>; target: string }[] = [
@@ -10,7 +10,8 @@ const TABS: { id: DossierSection; label: string; Icon: ComponentType<{ size?: nu
   { id: 'reality', label: 'Observed', Icon: ClipboardCheck, target: 'sec-reality' },
   { id: 'systemic', label: 'Global risk', Icon: Globe2, target: 'sec-systemic' },
   { id: 'humantoll', label: 'Human toll', Icon: HeartPulse, target: 'sec-humantoll' },
-  { id: 'matrix', label: 'Impact matrix', Icon: LayoutGrid, target: 'sec-matrix' },
+  { id: 'matrix', label: 'Impacts', Icon: LayoutGrid, target: 'sec-matrix' },
+  { id: 'symptoms', label: 'Symptoms', Icon: BellRing, target: 'sec-symptoms' },
   { id: 'hazards', label: 'Hazards', Icon: Flame, target: 'sec-hazards' },
   { id: 'extreme', label: 'Extremes', Icon: Zap, target: 'sec-extreme' },
   { id: 'migration', label: 'Migration', Icon: Users, target: 'sec-migration' },
@@ -19,12 +20,18 @@ const TABS: { id: DossierSection; label: string; Icon: ComponentType<{ size?: nu
 ];
 
 export function DossierModal({
-  open, report, initialSection, shared, onClose, onShare, onOpenMethod, onYearChange, onScenarioChange, onShowExtreme, onOpenStory, onOpenClip,
+  open, report, initialSection, shared, symptomsData, symptomsLoading, symptomFilter, onToggleSymptom, onOpenSymptomsMap,
+  onClose, onShare, onOpenMethod, onYearChange, onScenarioChange, onShowExtreme, onOpenStory, onOpenClip,
 }: {
   open: boolean;
   report: Report | null;
   initialSection: DossierSection;
   shared: boolean;
+  symptomsData: SymptomsData | null;
+  symptomsLoading: boolean;
+  symptomFilter: Record<string, boolean>;
+  onToggleSymptom: (key: string) => void;
+  onOpenSymptomsMap: () => void;
   onClose: () => void;
   onShare: () => void;
   onOpenMethod: () => void;
@@ -108,6 +115,11 @@ export function DossierModal({
           <ReportView
             report={report}
             shared={shared}
+            symptomsData={symptomsData}
+            symptomsLoading={symptomsLoading}
+            symptomFilter={symptomFilter}
+            onToggleSymptom={onToggleSymptom}
+            onOpenSymptomsMap={onOpenSymptomsMap}
             onShare={onShare}
             onOpenMethod={onOpenMethod}
             onYearChange={onYearChange}

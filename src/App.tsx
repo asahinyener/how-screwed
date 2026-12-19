@@ -9,10 +9,11 @@ import { DossierModal } from './components/DossierModal';
 import { MethodModal } from './components/MethodModal';
 import { StoryModal } from './components/StoryModal';
 import { ClipModal } from './components/ClipModal';
-import type { DossierSection, MapMode, Meta, RandomCity, Report, ScenarioKey, VisitedPin, WorkflowStep } from './types';
+import type { DossierSection, MapMode, Meta, RandomCity, Report, ScenarioKey, SymptomsData, VisitedPin, WorkflowStep } from './types';
+import { defaultSymptomFilter } from './lib/symptoms';
 
 const SCENARIO_KEYS: ScenarioKey[] = ['ssp126', 'ssp245', 'ssp370', 'ssp585'];
-const MAP_MODES: MapMode[] = ['land', 'heat', 'dry', 'wet', 'extreme', 'migration', 'inbound'];
+const MAP_MODES: MapMode[] = ['land', 'heat', 'dry', 'wet', 'extreme', 'migration', 'inbound', 'symptoms'];
 
 const DEFAULT_STEPS = [
   { id: 'locate', title: 'Pinpoint the place' },
@@ -91,6 +92,9 @@ export default function App() {
   const [clipOpen, setClipOpen] = useState(false);
   const [dossierOpen, setDossierOpen] = useState(false);
   const [dossierSection, setDossierSection] = useState<DossierSection>('overview');
+  const [symptomsData, setSymptomsData] = useState<SymptomsData | null>(null);
+  const [symptomsLoading, setSymptomsLoading] = useState(true);
+  const [symptomFilter, setSymptomFilter] = useState<Record<string, boolean>>(() => defaultSymptomFilter());
 
   const yearRef = useRef(year);
   const scenarioRef = useRef(scenario);
@@ -528,6 +532,34 @@ export default function App() {
     if (reportRef.current) syncUrl(reportRef.current);
   }, [syncUrl]);
 
+  useEffect(() => {
+    let cancelled = false;
+    setSymptomsLoading(true);
+    setSymptomsData(null);
+    fetch(`/api/symptoms?scenario=${scenario}`)
+      .then((r) => (r.ok ? r.json() : Promise.reject(new Error('symptoms unavailable'))))
+      .then((d: SymptomsData) => { if (!cancelled) { setSymptomsData(d); setSymptomsLoading(false); } })
+      .catch(() => { if (!cancelled) { setSymptomsData(null); setSymptomsLoading(false); } });
+    return () => { cancelled = true; };
+  }, [scenario]);
+
+  const toggleSymptom = useCallback((key: string) => {
+    setSymptomFilter((prev) => ({ ...prev, [key]: prev[key] === false }));
+  }, []);
+
+  const onShowSymptomsMap = useCallback(() => {
+    setDossierOpen(false);
+    setDossierSection('overview');
+    setStoryOpen(false);
+    storyRef.current = false;
+    setMode('symptoms');
+    modeRef.current = 'symptoms';
+    yearRef.current = 2025;
+    setYear(2025);
+    setPlaying(true);
+    if (reportRef.current) syncUrl(reportRef.current, 'symptoms');
+  }, [syncUrl]);
+
   const scenarioMeta = useMemo(() => meta.scenarios.find((s) => s.key === scenario), [meta, scenario]);
   const placeHint = currentLoc?.name || undefined;
   const errorNearest = error?.extra?.nearestPlace && error.extra.nearestPlace.distanceKm <= 250 ? error.extra.nearestPlace : null;
@@ -630,6 +662,10 @@ export default function App() {
             onModeChange={onModeChange}
             onPick={onPick}
             onVisitedClick={onVisitedClick}
+            symptomsData={symptomsData}
+            symptomFilter={symptomFilter}
+            onToggleSymptom={toggleSymptom}
+            onOpenSymptoms={() => onOpenDossier('symptoms')}
           />
         </section>
       </main>
@@ -647,6 +683,11 @@ export default function App() {
         onShowExtreme={() => { onModeChange('extreme'); setDossierOpen(false); }}
         onOpenStory={onOpenStory}
         onOpenClip={onOpenClip}
+        symptomsData={symptomsData}
+        symptomsLoading={symptomsLoading}
+        symptomFilter={symptomFilter}
+        onToggleSymptom={toggleSymptom}
+        onOpenSymptomsMap={onShowSymptomsMap}
       />
       <MethodModal open={methodOpen} onClose={() => setMethodOpen(false)} />
       {report && (

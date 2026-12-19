@@ -4,7 +4,7 @@ import { ArrowRight, Info, X } from 'lucide-react';
 import type { MapMode } from '../types';
 import { LAYER_ICONS, LAYER_INFO } from '../lib/layers';
 
-const ORDER: MapMode[] = ['land', 'heat', 'dry', 'wet', 'extreme', 'migration', 'inbound'];
+const ORDER: MapMode[] = ['land', 'heat', 'dry', 'wet', 'extreme', 'migration', 'inbound', 'symptoms'];
 
 export function LayerInfoModal({ open, current, onSelect, onClose }: {
   open: boolean;
