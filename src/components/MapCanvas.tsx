@@ -99,14 +99,26 @@ function computeSymptomView(data: SymptomsData | null, filter: Record<string, bo
     .filter((e) => e.firstYear > START_YEAR && e.firstYear >= year - 4)
     .sort((a, b) => b.firstYear - a.firstYear || b.severity - a.severity);
   for (const e of recent) newIds.add(e.id);
-  // Label at most 5 of the newest crossed popups, kept spaced apart so bubbles do not pile up
+  // Label at most 5 of the newest crossed popups: first one per symptom (so one late symptom cannot fill every bubble),
+  // kept spaced apart so bubbles do not pile up; then top up from remaining newest if fewer than 5 symptoms qualify.
   const newest = active
     .slice()
     .sort((a, b) => b.firstYear - a.firstYear || b.severity - a.severity);
   const labeled: SymptomEvent[] = [];
+  const spaced = (e: SymptomEvent) => labeled.every((x) => Math.abs(x.lat - e.lat) + Math.abs(x.lon - e.lon) > 42);
+  const seenSym = new Set<string>();
   for (const e of newest) {
     if (labeled.length >= 5) break;
-    if (labeled.every((x) => Math.abs(x.lat - e.lat) + Math.abs(x.lon - e.lon) > 42)) labeled.push(e);
+    if (seenSym.has(e.symptomKey) || !spaced(e)) continue;
+    labeled.push(e); seenSym.add(e.symptomKey);
+  }
+  if (labeled.length < 5) {
+    const used = new Set(labeled.map((e) => e.id));
+    for (const e of newest) {
+      if (labeled.length >= 5) break;
+      if (used.has(e.id) || !spaced(e)) continue;
+      labeled.push(e); used.add(e.id);
+    }
   }
   for (const e of labeled) freshIds.add(e.id);
   return { activeIds, freshIds, newIds };
@@ -654,7 +666,7 @@ export function MapCanvas({ scenario, year, mode, metaLabel, report, visited, fo
                   );
                 })}
               </div>
-              <div className="sxmap-foot">Row numbers = land area hit (million km², whole 0.5° grid, not people). Dots = representative hotspots where the median threshold has crossed by {layerYear}; labelled bubbles = up to 5 newest crossings. Click any dot for its metric, source and place dossier.{scenario === 'ssp126' ? ' SSP1-2.6 migration slice is sparse — migration counts are a partial sample.' : ''}</div>
+              <div className="sxmap-foot">Row numbers = land area hit (million km², whole 0.5° grid, not people). Dots = representative hotspots where the median threshold has crossed by {layerYear}, balanced across affected regions and years (not every cell); labelled bubbles = up to 5 newest crossings. Blank regions mean no 0.5° median cell crosses these absolute thresholds — not that they are safe. Click any dot for its metric, source and place dossier.{scenario === 'ssp126' ? ' SSP1-2.6 migration slice is sparse — migration counts are a partial sample.' : ''}</div>
             </>
           )}
         </div>

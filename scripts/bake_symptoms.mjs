@@ -21,6 +21,12 @@
  *
  * Crossing year = first interpolated year 2025–2100 (2030–2050 for Groundswell) at which the median
  * crosses the threshold. No probabilities; phase-2 emergency not modelled; cells are ~0.5° (~50 km).
+ *
+ * Representative popups are balanced across affected World Bank regions and crossing-year bands
+ * (sqrt-count quotas, >=1 per affected region/band, spacing >=900 km where possible) so the map
+ * does not cluster only in the tropics. Migration candidates are restricted to Groundswell's 112
+ * modelled origin countries and must satisfy the threshold at the 2050 horizon. See
+ * research/SYMPTOMS_DATA_HANDOFF.md for data-assumption notes and open Groundswell grid bugs.
  */
 import fs from 'node:fs';
 import path from 'node:path';
@@ -97,7 +103,7 @@ const SYMPTOMS = [
     key: 'mig_out', title: 'Climate out-migration', short: 'Out-migr. −5%', icon: 'migOut', color: '#4a9cff',
     thresholdText: 'Groundswell projects a net climate-driven population loss of 5% or more by 2050',
     thresholdShort: '≤ −5% net population by 2050',
-    description: 'Groundswell’s median space-based projection has this cell losing 5% or more of its population relative to a no-climate world by 2050 — internal movement only.',
+    description: 'Groundswell’s median space-based projection has this cell losing 5% or more of its population relative to a no-climate world by 2050 — internal movement inside 112 low- and middle-income countries only. High-income countries (UK, Canada, most of Europe, Australia, Japan and others) are not modelled as origins, so they have no internal-migration symptom here (their exposure to cross-border pressure is covered elsewhere).',
     source: 'World Bank Groundswell 0.5° grid (CIESIN/CIDR/SEDAC) — internal migration within 112 countries, horizon 2050',
     sources: ['groundswell'],
     horizon: 2050,
@@ -106,7 +112,7 @@ const SYMPTOMS = [
     key: 'mig_in', title: 'Climate in-migration', short: 'In-migr. +5%', icon: 'migIn', color: '#ff6f8e',
     thresholdText: 'Groundswell projects a net climate-driven population gain of 5% or more by 2050',
     thresholdShort: '≥ +5% net population by 2050',
-    description: 'Groundswell’s median projection has this cell gaining 5% or more population relative to a no-climate world by 2050 — people moving in, internal movement only.',
+    description: 'Groundswell’s median projection has this cell gaining 5% or more population relative to a no-climate world by 2050 — people moving in, internal movement inside 112 low- and middle-income countries only. High-income countries are not modelled as origins for internal climate migration, so they have no internal-migration symptom here.',
     source: 'World Bank Groundswell 0.5° grid (CIESIN/CIDR/SEDAC) — internal migration within 112 countries, horizon 2050',
     sources: ['groundswell'],
     horizon: 2050,
@@ -157,6 +163,36 @@ function countryForCell(i, lat) {
   if (lat < -60) return { code: null, iso3: 'ata' };
   return { code: null, iso3: null };
 }
+
+// World Bank region per country (from the baked country × axis matrix) for geographically balanced popup sampling
+const AXES_DATA = JSON.parse(fs.readFileSync(path.join(DATA, 'country_axes.json'), 'utf8'));
+const REGION_BY_ISO = {};
+for (const c of Object.values(AXES_DATA.countries || {})) {
+  if (c && c.iso3 && c.region) REGION_BY_ISO[String(c.iso3).toUpperCase()] = c.region;
+}
+const REGION_ORDER = [
+  'Sub-Saharan Africa', 'Middle East, North Africa, Afghanistan & Pakistan', 'South Asia', 'East Asia & Pacific',
+  'Europe & Central Asia', 'Latin America & Caribbean', 'North America', 'Other',
+];
+// Territories / non-World-Bank entities present in the 0.5° country grid: fold into the nearest World Bank region.
+const REGION_OVERRIDES = {
+  ESH: 'Middle East, North Africa, Afghanistan & Pakistan', SOL: 'Sub-Saharan Africa', TWN: 'East Asia & Pacific',
+  KOS: 'Europe & Central Asia', CYN: 'Europe & Central Asia', ALA: 'Europe & Central Asia', GGY: 'Europe & Central Asia',
+  FLK: 'Latin America & Caribbean', SPM: 'North America', ATF: 'Other', SGS: 'Other', ATA: 'Other',
+};
+function regionForCell(ci, lat) {
+  if (ci.iso3) {
+    const code = ci.iso3.toUpperCase();
+    if (code === 'ATA') return 'Other';
+    const r = REGION_BY_ISO[code] || REGION_OVERRIDES[code];
+    if (r) return r;
+  }
+  return 'Other';
+}
+// Groundswell covers 112 low- and middle-income countries (origins). The baked 0.5° grid has coast/border spillover
+// into non-modelled countries (e.g. Mexican cells binned inside Texas); restrict migration popups to modelled origins.
+const GS_MANIFEST = JSON.parse(fs.readFileSync(path.join(DATA, 'groundswell_manifest.json'), 'utf8'));
+const GROUNDSWELL_ORIGINS = new Set(Object.keys(GS_MANIFEST.countries || {}).map((c) => c.toUpperCase()));
 
 const LAND_IDXS = [];
 for (let i = 0; i < N; i++) if (LAND[i]) LAND_IDXS.push(i);
@@ -288,10 +324,6 @@ function crosses(key, val, baselineRx = null) {
   }
   return false;
 }
-const FLOOD_BASE_VAR = 'rx5day';
-function flatIdx(re, lon) {
-  return Math.round((lon - GRID.lon_min) / GRID.res);
-}
 function haversineKm(lat1, lon1, lat2, lon2) {
   const R = 6371.0088, rad = Math.PI / 180;
   const dLat = (lat2 - lat1) * rad, dLon = (lon2 - lon1) * rad;
@@ -299,32 +331,72 @@ function haversineKm(lat1, lon1, lat2, lon2) {
   return 2 * R * Math.asin(Math.min(1, Math.sqrt(a)));
 }
 
+/** Four crossing-year bands: 2025-2034 / 2035-2056 / 2057-2078 / 2079-2100; migration (2030-2050) uses four ~5-year bands. */
+function binFor(fy, key) {
+  if (key === 'mig_out' || key === 'mig_in') return fy <= 2034 ? 0 : fy <= 2040 ? 1 : fy <= 2046 ? 2 : 3;
+  return fy <= 2034 ? 0 : fy <= 2056 ? 1 : fy <= 2078 ? 2 : 3;
+}
+
+/**
+ * Allocate quotas by sqrt(count) (D'Hondt-style) with a floor of one popup for every affected region
+ * and every populated year bin, so the sample covers the whole globe instead of only the highest-severity tropics.
+ */
+function allocate(groups, limit) {
+  const keys = Object.keys(groups).filter((k) => groups[k].length > 0);
+  const out = {};
+  let left = Math.min(limit, keys.reduce((s, k) => s + groups[k].length, 0));
+  if (keys.length > left) {
+    keys.sort((a, b) => groups[b].length - groups[a].length).slice(0, left).forEach((k) => { out[k] = 1; });
+    left = 0;
+  } else {
+    for (const k of keys) { out[k] = 1; left--; }
+  }
+  while (left > 0) {
+    let best = null, bestScore = -1;
+    for (const k of keys) {
+      if ((out[k] || 0) >= groups[k].length) continue;
+      const score = Math.sqrt(groups[k].length) / ((out[k] || 0) + 1);
+      if (score > bestScore) { bestScore = score; best = k; }
+    }
+    if (best === null) break;
+    out[best] = (out[best] || 0) + 1;
+    left--;
+  }
+  return keys.filter((k) => (out[k] || 0) > 0).map((k) => [k, out[k]]);
+}
+
+/**
+ * Pick up to `limit` representative popup events per symptom.
+ * 1. Split candidate cells by World Bank region; quotas use sqrt(cell count) with at least one per affected region.
+ * 2. Inside each region split by crossing-year band; quotas again use sqrt(count) with at least one per populated band.
+ * 3. Inside each (region, band) take the highest end-of-century severity cells, spaced at least minKm apart if possible
+ *    (spacing relaxed 900 -> 650 -> 400 -> 200 -> 0 km only when a band has too few far-apart cells).
+ */
 function pickEvents(cands, key, limit = 20, minKm = 900) {
   if (!cands.length) return [];
-  const bins = [[], [], [], []];
-  for (const c of cands) {
-    const b = c.fy <= 2034 ? 0 : c.fy <= 2056 ? 1 : c.fy <= 2078 ? 2 : 3;
-    bins[b].push(c);
-  }
-  for (const b of bins) b.sort((a, b2) => b2.sev - a.sev);
-  const rest = cands.slice().sort((a, b) => b.sev - a.sev || a.fy - b.fy);
+  const regionGroups = {};
+  for (const c of cands) (regionGroups[c.region] ||= []).push(c);
   const chosen = [];
-  const chosenSet = new Set();
-  const far = (c, min = minKm) => chosen.every((x) => haversineKm(c.lat, c.lon, x.lat, x.lon) >= min);
-  const add = (c) => { chosen.push(c); chosenSet.add(c.i); };
-  for (const b of bins) {
-    let taken = 0;
-    for (const c of b) {
-      if (taken >= 5 || chosen.length >= limit) break;
-      if (far(c)) { add(c); taken++; }
+  const used = new Set();
+  for (const [region, regionQuota] of allocate(regionGroups, limit)) {
+    const byBin = [[], [], [], []];
+    for (const c of regionGroups[region]) byBin[binFor(c.fy, key)].push(c);
+    for (const list of byBin) list.sort((a, b) => b.sev - a.sev || a.fy - b.fy || a.i - b.i);
+    for (const [binStr, need] of allocate(byBin, regionQuota)) {
+      const list = byBin[Number(binStr)];
+      let remaining = need;
+      for (const relax of [minKm, 650, 400, 200, 0]) {
+        if (remaining <= 0) break;
+        for (const c of list) {
+          if (remaining <= 0) break;
+          if (used.has(c.i)) continue;
+          if (relax > 0 && chosen.some((x) => haversineKm(c.lat, c.lon, x.lat, x.lon) < relax)) continue;
+          chosen.push(c); used.add(c.i); remaining--;
+        }
+      }
     }
   }
-  for (const c of rest) {
-    if (chosen.length >= limit) break;
-    if (chosenSet.has(c.i)) continue;
-    if (far(c)) add(c);
-  }
-  return chosen;
+  return chosen.sort((a, b) => a.fy - b.fy || b.sev - a.sev || a.i - b.i);
 }
 
 const OUT_SCENARIOS = {};
@@ -382,6 +454,19 @@ for (const sc of ['ssp126', 'ssp245', 'ssp370', 'ssp585']) {
         migEndSet = true;
       }
     }
+    // Groundswell horizon is 2050: only count a migration crossing if the 2050 value itself is on that side of the threshold,
+    // and report the first year along the path that reaches the 2050-side threshold (avoids transient dips that recover).
+    for (const mkey of ['mig_out', 'mig_in']) {
+      if (first[mkey] === undefined) continue;
+      const okEnd = mkey === 'mig_out' ? migEndVal <= -5 : migEndVal >= 5;
+      if (!okEnd) { delete first[mkey]; continue; }
+      let fy = first[mkey];
+      for (let y = 2030; y <= 2050; y++) {
+        const v = get.migAt(i, y);
+        if (mkey === 'mig_out' ? v <= -5 : v >= 5) { fy = y; break; }
+      }
+      first[mkey] = fy;
+    }
     // end values at 2100 for severity; migration at 2050
     const endVals = {
       heat35: get.at('heat35', i, 2100),
@@ -393,9 +478,11 @@ for (const sc of ['ssp126', 'ssp245', 'ssp370', 'ssp585']) {
       mig_out: migEndVal,
       mig_in: migEndVal,
     };
+    const inGroundswell = Boolean(ci.iso3) && GROUNDSWELL_ORIGINS.has(ci.iso3.toUpperCase());
     for (const sym of SYMPTOMS) {
       const fy = first[sym.key];
       if (fy === undefined) continue;
+      if ((sym.key === 'mig_out' || sym.key === 'mig_in') && !inGroundswell) continue;
       const yi = fy - START_YEAR;
       newCells[sym.key][yi]++;
       newArea[sym.key][yi] += area;
@@ -414,7 +501,7 @@ for (const sc of ['ssp126', 'ssp245', 'ssp370', 'ssp585']) {
         case 'mig_out': sev = -endVals.mig_out; break;
         case 'mig_in': sev = endVals.mig_in; break;
       }
-      candidates[sym.key].push({ i, row, col, fy, lat, lon, ci, sev: Number.isFinite(sev) ? sev : 0 });
+      candidates[sym.key].push({ i, row, col, fy, lat, lon, ci, region: regionForCell(ci, lat), sev: Number.isFinite(sev) ? sev : 0 });
     }
   }
   // cumulative arrays + events
@@ -459,6 +546,7 @@ for (const sc of ['ssp126', 'ssp245', 'ssp370', 'ssp585']) {
         lat: c.lat, lon: c.lon,
         country: nameForIso(iso3),
         iso3: iso3 ? iso3.toUpperCase() : null,
+        region: c.region,
         firstYear: c.fy,
         already: c.fy === 2025 && sym.key !== 'mig_out' && sym.key !== 'mig_in',
         severity: Math.round(c.sev * 100) / 100,
@@ -468,7 +556,9 @@ for (const sc of ['ssp126', 'ssp245', 'ssp370', 'ssp585']) {
     }
   }
   OUT_SCENARIOS[sc] = { byYear, events };
-  console.log(`${sc}: ${events.length} popup events · ${LAND_IDXS.length} land cells · ${Math.round((Date.now() - t0) / 100) / 10}s · event sample:`, events.slice(0, 2).map((e) => `${e.symptomKey} ${e.firstYear} ${e.country} (${e.lat.toFixed(1)},${e.lon.toFixed(1)})`).join(' | '));
+  const regCount = {};
+  for (const e of events) regCount[e.region] = (regCount[e.region] || 0) + 1;
+  console.log(`${sc}: ${events.length} popup events · ${LAND_IDXS.length} land cells · ${Math.round((Date.now() - t0) / 100) / 10}s · regions:`, JSON.stringify(regCount));
 }
 
 const out = {
@@ -478,8 +568,8 @@ const out = {
     cellResolutionNote: 'All thresholds evaluated on the baked 0.5° (~50 km) lattice, land cells only.',
     years: { start: 2025, end: 2100, count: YEARS },
     landCells: LAND_IDXS.length,
-    crossingNote: 'First interpolated year (2025–2100; Groundswell 2030–2050) at which the 20-year multi-model median crosses the threshold. Not a forecast of an event date; cells are ~50 km and smooth local extremes. Extreme-weather and migration symptoms use their own scenarios/horizons; migration is internal movement only and the optimistic Groundswell slice covers fewer cells.',
-    caveat: 'Screening thresholds chosen from the app’s existing place-threshold logic and published impacts; counts are grid-cell/area summaries, not people or damages. No probabilities of collapse or conflict.',
+    crossingNote: 'First interpolated year (2025–2100; Groundswell 2030–2050) at which the 20-year multi-model median crosses the threshold. Not a forecast of an event date; cells are ~50 km and smooth local extremes. Extreme-weather and migration symptoms use their own scenarios/horizons; migration is internal movement inside 112 low- and middle-income countries only (high-income countries are not modelled) and the optimistic Groundswell slice covers fewer cells.',
+    caveat: 'Screening thresholds chosen from the app’s existing place-threshold logic and published impacts; counts are grid-cell/area summaries, not people or damages. Representative popups are balanced across affected World Bank regions and crossing-year bands (not a random or cell-proportional sample). No probabilities of collapse or conflict.',
     sources: SOURCE_LINKS,
   },
   symptoms: SYMPTOMS.map((s) => ({ ...s, sources: s.sources.map((k) => ({ key: k, ...SOURCE_LINKS[k] })) })),

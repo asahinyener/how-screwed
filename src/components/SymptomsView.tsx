@@ -152,7 +152,7 @@ export function SymptomsView({
       <div className="eyebrow">HOW COOKED? · GLOBAL SYMPTOM CHECKLIST &amp; TIMELINE</div>
       <h3 className="section-title">Watch damage thresholds pop up around the world.</h3>
       <p className="section-desc">
-        Each symptom is a damage threshold applied to every land cell on the 0.5° world grid. As the global timeline plays, a cell pops up on the map in the year its median projection first crosses that threshold. Tick or untick symptoms to choose what appears on the map; counts below cover <b>all grid cells</b>, while the map plots a representative, spatially spread set of popups.
+        Each symptom is a damage threshold applied to every land cell on the 0.5° world grid. As the global timeline plays, a cell pops up on the map in the year its median projection first crosses that threshold. Tick or untick symptoms to choose what appears on the map; counts below cover <b>all grid cells</b>, while the map plots a representative set of popups <b>balanced across affected world regions and crossing-year bands</b> (not proportional to cell counts). Because the thresholds are absolute high-danger levels, some temperate regions never cross any of them on median projections — blank does not mean safe.
       </p>
 
       <div className="sx-card">
@@ -264,7 +264,7 @@ export function SymptomsView({
             These are <b>screening symptoms</b> — threshold summaries on ~50 km model cells, not records of damages, deaths or probabilities. Crossing year is the first interpolated year where the 20-year multi-model median crosses the threshold. Each symptom uses its own archive: CMIP6 medians for heat, heat index, SPEI-12 and 5-day rain; the app’s Extreme Weather Index for extreme-weather load (including a low-likelihood AMOC watch); and Groundswell for internal migration to 2050 (net climate-driven population change versus a no-climate world, covering 112 countries).
           </p>
           <p>
-            Counts are grid cells, countries and land area — <b>not people</b>. Local medians can miss single heatwaves and city heat islands; Groundswell only measures movement inside countries to 2050. Use this as a global warning radar, then open a place dossier for local detail and sources.
+            Counts are grid cells, countries and land area — <b>not people</b>. Local medians can miss single heatwaves and city heat islands; Groundswell only measures internal movement inside 112 low- and middle-income countries to 2050, so high-income countries have no internal-migration symptom here. At 2100 under SSP5-8.5, about 46% of land cells cross at least one of the six physical thresholds (31% by 2050); 21 countries/territories — including the UK, Ireland, the Nordics, the Baltics and Belgium — never cross any on the median path, so their symptom layer is blank even though their systemic and human-toll risk is high. Use this as a global warning radar, then open a place dossier for local detail and sources.
           </p>
           {data.scenario === 'ssp126' && (
             <p className="sx-warn">
