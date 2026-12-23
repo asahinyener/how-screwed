@@ -1,13 +1,9 @@
-/** GloFAS v4 river discharge via Open-Meteo Flood API (free, cached by ~1 km cell). */
+/** GloFAS v4 river discharge via Open-Meteo Flood API (free, one record per ~5 km cell). */
 import { haversineKm, normalizeLon } from './geo.js';
+import { openMeteo } from './openMeteo.js';
+import { bakedRiver } from './openMeteoBaked.js';
 
 const memory = new Map();
-// Remember the smallest Open-Meteo quota reported by response headers so we don't burn time on a doomed 110-call request.
-let quota = { remaining: null, resetAt: 0 };
-
-function quotaTight() {
-  return quota.remaining !== null && Date.now() < quota.resetAt && quota.remaining < 112;
-}
 
 function gumbelQuantile(mean, sd, T) {
   const beta = (sd * Math.sqrt(6)) / Math.PI;
@@ -89,44 +85,24 @@ function round(v, d = 0) {
   return Math.round((Number(v) + Number.EPSILON) * f) / f;
 }
 
+/** GloFAS cells are 0.05° wide, so every point in one cell shares one record. */
+export const riverCell = (lat, lon) => `${Math.floor(Number(lat) * 20 + 1e-6)},${Math.floor(normalizeLon(Number(lon)) * 20 + 1e-6)}`;
+const atPoint = (rec, lat, lon) => (rec.ok ? { ...rec, distanceKm: round(haversineKm(Number(lat), Number(lon), rec.snapped.lat, rec.snapped.lon), 1) } : rec);
+
 export async function fetchRiver(lat, lon) {
-  const key = `${Number(lat).toFixed(2)},${Number(lon).toFixed(2)}`;
-  if (memory.has(key)) return memory.get(key);
-  if (quotaTight()) {
-    return { ok: false, error: 'Open-Meteo quota is nearly exhausted — river lookup skipped to avoid a rate-limit stall' };
-  }
+  const cell = riverCell(lat, lon), known = memory.get(cell) || bakedRiver(cell);
+  if (known) return atPoint(known, lat, lon);
+  // The service's own record starts in 1997: asking for earlier years costs 45% more and returns only blanks.
   const url =
     `https://flood-api.open-meteo.com/v1/flood?latitude=${encodeURIComponent(lat)}&longitude=${encodeURIComponent(lon)}` +
-    `&start_date=1984-01-01&end_date=2025-12-31&daily=river_discharge&timezone=GMT`;
-  for (let attempt = 0; attempt < 2; attempt++) {
-    try {
-      const res = await fetch(url, { signal: AbortSignal.timeout(28000), headers: { 'User-Agent': 'how-screwed.app/1.0' } });
-      const rem = Number(res.headers.get('x-ratelimit-remaining'));
-      const reset = Number(res.headers.get('x-ratelimit-reset'));
-      if (Number.isFinite(rem) && rem >= 0) {
-        quota = { remaining: rem, resetAt: Number.isFinite(reset) && reset > 0 ? reset * 1000 : Date.now() + 3600 * 1000 };
-      }
-      if (res.status === 429) {
-        const wait = Math.min(4, Number(res.headers.get('retry-after') || 2));
-        if (attempt === 0) {
-          await new Promise((r) => setTimeout(r, wait * 1000));
-          continue;
-        }
-        throw new Error('Open-Meteo rate limit reached');
-      }
-      if (!res.ok) throw new Error(`Open-Meteo Flood HTTP ${res.status}`);
-      const data = await res.json();
-      const out = summarize(data, lat, lon);
-      memory.set(key, out);
-      if (memory.size > 300) memory.delete(memory.keys().next().value);
-      return out;
-    } catch (e) {
-      if (attempt === 1) {
-        const out = { ok: false, error: e.message || 'Flood API unavailable' };
-        memory.set(key, out);
-        return out;
-      }
-    }
+    `&start_date=1997-01-01&end_date=2025-12-31&daily=river_discharge&timezone=GMT`;
+  try {
+    const out = summarize(await openMeteo(url, { timeoutMs: 28000 }), lat, lon);
+    if (memory.size >= 2000) memory.delete(memory.keys().next().value);
+    // A point right on a border may be answered from the neighbouring cell: file it under the cell that answered.
+    memory.set(out.ok ? riverCell(out.snapped.lat, out.snapped.lon) : cell, out);
+    return out;
+  } catch (e) {
+    return { ok: false, error: e.message || 'Flood API unavailable' };
   }
-  return { ok: false, error: 'Flood API unavailable' };
 }

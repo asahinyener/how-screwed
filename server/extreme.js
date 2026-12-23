@@ -13,6 +13,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { interpSeries, readGrid, GRID, periodBlend } from './grid.js';
 import { heatScore, wetScore, hazardLevel, interp, round1, round2 } from './scoring.js';
+import { lookupFireWeather } from './fireWeather.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const DATA = path.join(__dirname, 'data');
@@ -63,6 +64,22 @@ export function wildfireWeather(hd35, spei12, cdd, pr) {
   return { score, hot, arid, spell, lowRain };
 }
 
+/** Wildfire weather, faded out where it is too dry for enough plants to grow and burn. */
+export function fireDanger(hd35, spei12, cdd, pr, basePr) {
+  return round2(wildfireWeather(hd35, spei12, cdd, pr).score * interp(Math.max(0, basePr ?? pr ?? 0), [[80, 0], [250, 1]]));
+}
+
+/**
+ * Hurricane danger at a year, or null outside cyclone regions. Yearly odds of a hurricane-strength storm move from
+ * CHAZ history to CHAZ mid-century; strength adds 5% per degree beyond today, for the stronger, wetter storms IPCC AR6 expects.
+ */
+export function stormScore(lat, lon, year, warming) {
+  const hist = chazCell('tccat1', 'hist', lat, lon);
+  if (hist < 0.01) return null;
+  const odds = hist + (chazCell('tccat1', 'fut', lat, lon) - hist) * clamp((year - 2005) / 45, 0, 1);
+  return round2(clamp(interp(odds * 100, [[0.5, 15], [1.5, 28], [3, 42], [6, 58], [10, 72], [15, 82], [25, 92], [40, 100]]) * (1 + 0.05 * Math.max(0, warming - 1.3)), 0, 100));
+}
+
 export function cycloneComponents({ aepAnyHist, aepAnyFut, aepSevHist, aepSevFut, scenario }) {
   const tcFootprint = aepAnyHist >= 0.01;
   const tcScale = { ssp126: 0.92, ssp245: 1.0, ssp370: 1.05, ssp585: 1.1 }[scenario] || 1;
@@ -72,6 +89,13 @@ export function cycloneComponents({ aepAnyHist, aepAnyFut, aepSevHist, aepSevFut
     ? round2(clamp(tcBase * tcScale * clamp(0.85 + 0.15 * sevRatio, 0.92, 1.08), 0, 100))
     : round2(clamp(aepAnyHist * 100 * 1.5, 0, 8));
   return { cyclone, tcFootprint, sevRatio };
+}
+
+/** Annual chance of a hurricane-strength storm here (CHAZ, 2035–2064), or null outside cyclone regions. */
+export function cycloneChance(lat, lon) {
+  const hist = chazCell('tccat1', 'hist', lat, lon), fut = chazCell('tccat1', 'fut', lat, lon), major = ['3', '4', '5'].reduce((a, n) => a + chazCell(`tccat${n}`, 'fut', lat, lon), 0);
+  if (hist < 0.01) return null;
+  return { any: Math.round(fut * 1000) / 10, major: Math.round(major * 1000) / 10, score: Math.round(cycloneComponents({ aepAnyHist: hist, aepAnyFut: fut, aepSevHist: 0.01, aepSevFut: 0.01, scenario: 'ssp245' }).cyclone) };
 }
 
 /** Combine components with the same weights used by the report and the baked map. */
@@ -208,9 +232,9 @@ export function lookupExtreme({ bundle, geo, year, scenario }) {
     {
       key: 'heat', title: 'Extreme heat', score: heat, level: hazardLevel(heat), active: true, weight: comb.weights.heat,
       stats: [
-        { label: 'Days above 35°C', value: round1(hd35), unit: 'days/yr', decimals: 0 },
-        { label: 'Days above 40°C', value: round1(hd40), unit: 'days/yr', decimals: 0 },
-        { label: 'Days that feel ≥39°C', value: round1(hi39), unit: 'days/yr', decimals: 0 },
+        { label: 'Days above 35°C', value: round1(hd35), unit: 'days/yr', decimals: hd35 < 10 ? 1 : 0 },
+        { label: 'Days above 40°C', value: round1(hd40), unit: 'days/yr', decimals: hd40 < 30 ? 1 : 0 },
+        { label: 'Days that feel ≥39°C', value: round1(hi39), unit: 'days/yr', decimals: hi39 < 10 ? 1 : 0 },
       ],
       mechanism: `Heatwaves are becoming more frequent, longer and more intense. By ${y}, expect about ${Math.round(hd35)} days above 35°C and ${Math.round(hd40)} above 40°C; humid heat pushes the feels-like temperature to 39°C or more on about ${Math.round(hi39)} days.`,
     },
@@ -266,8 +290,14 @@ export function lookupExtreme({ bundle, geo, year, scenario }) {
       return { key: c.key, label: map[c.key], score: c.score, level: c.level };
     });
 
+  const fireWeather = lookupFireWeather({ lat, lon, year: y, scenario: sc, iso3: geo.iso3 || null });
+  const fireWeatherWithLegacy = {
+    ...fireWeather,
+    legacyProxy: { score: wild.score, hot: wild.hot, arid: wild.arid, spell: wild.spell, lowRain: wild.lowRain, stats: { hd35, spei12, cdd, pr } },
+  };
   return {
     index: comb.index, level: hazardLevel(comb.index), avg: comb.avg, worst: comb.worst, worstKey: comb.worstKey,
+    fireWeather: fireWeatherWithLegacy,
     components: comps.map((c) => ({ ...c, weight: undefined, weightPct: Math.round((comb.weights[c.key] || 0) * 100) })),
     events: activeEvents,
     scenario: sc,

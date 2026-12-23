@@ -2,8 +2,7 @@
  * How Cooked? — systemic/global chain risk and human-toll evidence layer.
  *
  * The original 0–100 index is a DIRECT LOCAL physical hazard score (heat, drying, rain-flood,
- * basin water stress, coastal exposure). Fact-checking (see research/factcheck_*.md and
- * research/COUNCIL_REVIEW.md) showed that this local-only score can look reassuring for
+ * basin water stress, coastal exposure). On its own, this local-only score can look reassuring for
  * temperate, high-latitude, food-importing cities even under SSP5-8.5. This module adds,
  * separately and transparently:
  *   1. Global & systemic chain risk (0–100 screening band; shared exposure, not a local probability)
@@ -92,7 +91,7 @@ const SOURCES = {
   hecc: { label: 'UKHSA Health Effects of Climate Change (HECC) 2023 — temperature chapter', url: 'https://assets.publishing.service.gov.uk/media/659ff712e96df5000df844bf/HECC-report-2023-chapter-2-temperature.pdf' },
   jenkins: { label: 'Jenkins et al. (2022), Environmental Research Letters — UK heat mortality warming levels', url: 'https://doi.org/10.1088/1748-9326/ac9cf3' },
   liu: { label: 'Liu et al. (2017), Building and Environment — Sheffield overheating & mortality', url: 'https://doi.org/10.1016/j.buildenv.2017.05.028' },
-  ukhsa: { label: 'UKHSA heat mortality monitoring reports (2024, 2025, 2026 interim)', url: 'https://www.gov.uk/government/statistics/heat-mortality-monitoring-report-england-2025/heat-mortality-monitoring-report-england-2025' },
+  ukhsa: { label: 'UKHSA heat mortality monitoring reports (2024, 2025, 2026 interim)', url: 'https://www.gov.uk/government/publications/interim-heat-mortality-monitoring-report-england-may-and-june-2026/interim-heat-mortality-monitoring-report-england-summer-2026' },
   lancet: { label: 'Lancet Countdown 2025 report', url: 'https://doi.org/10.1016/S0140-6736(25)01919-1' },
   chen: { label: 'Chen et al. (2026), eBioMedicine — global heatwave mortality projections', url: 'https://doi.org/10.1016/j.ebiom.2026.106419' },
   bressler: { label: 'Bressler (2021), Nature Communications — mortality cost of carbon', url: 'https://doi.org/10.1038/s41467-021-24487-w' },
@@ -114,7 +113,7 @@ const SOURCES = {
   amckay: { label: 'Armstrong McKay et al. (2022), Science — climate tipping points', url: 'https://doi.org/10.1126/science.abn7950' },
   gtp: { label: 'Global Tipping Points Report 2025', url: 'https://global-tipping-points.org/resources-gtp/report-2025/' },
   baker: { label: 'Baker et al. (2025), Nature — Atlantic overturning under climate extremes', url: 'https://doi.org/10.1038/s41586-024-08544-0' },
-  ditlevsen: { label: 'Ditlevsen & Ditlevsen (2023; correction 2025), Nature Communications — AMOC warning', url: 'https://doi.org/10.1038/s41467-023-39810-w' },
+  ditlevsen: { label: 'Ditlevsen & Ditlevsen (2023; author correction 2025, DOI 10.1038/s41467-025-63201-y), Nature Communications — AMOC warning', url: 'https://doi.org/10.1038/s41467-023-39810-w' },
   ritchie: { label: 'Ritchie et al. (2020), Nature Food — GB land use after AMOC tipping', url: 'https://doi.org/10.1038/s43016-019-0011-3' },
   cil: { label: 'Climate Impact Lab (2026) — mortality and adaptation (UK regions and global)', url: 'https://impactlab.org/research/human-health-measuring-the-impact-of-rising-temperatures-on-mortality-to-target-adaptation-planning/' },
 };
@@ -193,7 +192,7 @@ export function buildSystemic({ bundle, meta, p, extreme }) {
     modifier += 3;
     modifierNotes.push('North Atlantic / Europe AMOC exposure (+3)');
   }
-  // Explicit late-century floors from the council review (Shared exposure; never below these).
+  // Explicit late-century floors (Shared exposure; never below these).
   const floorScore = year >= 2080
     ? (sc === 'ssp585' ? 65 : sc === 'ssp245' ? 45 : sc === 'ssp126' ? 25 : 0)
     : 0;
@@ -226,9 +225,9 @@ export function buildSystemic({ bundle, meta, p, extreme }) {
       stats: [
         { label: 'Hunger risk by 2050', value: '8–80 million', note: 'additional people at risk vs no-climate world (RCP6.0); up to 183 million under high vulnerability and warming' },
         { label: 'Synchronised maize shock', value: '~0% → 7% at 2°C → 86% at 4°C', note: 'top 4 exporters each losing >10% in the same year (Tigchelaar et al. 2018)' },
-        { label: isUK ? 'UK food imports' : 'Import exposure', value: isUK ? '~40% by value' : 'Varies by country', note: isUK ? '60% production-to-supply (2025); all rice, 84% of fruit, 47% of fresh veg imported; ~70% of fertiliser imported' : 'Import-dependent economies are exposed to global price and breadbasket shocks; the size of that exposure varies by country' },
+        { label: isUK ? 'UK food imports' : 'Import exposure', value: isUK ? '~40% by value' : 'Varies by country', note: isUK ? '60% production-to-supply (2025); all rice, 84% of fruit, 47% of fresh veg imported; ~60% of nitrogen fertiliser imported; no phosphate-rock reserves; fertiliser products imported from >60 countries' : 'Import-dependent economies are exposed to global price and breadbasket shocks; the size of that exposure varies by country' },
       ],
-      detail: `Even where local harvests hold up, heat, drought and export restrictions in breadbaskets transmit through prices and supply chains. The 2023 Lancet Countdown attributed an additional ~123 million people in moderate or severe food insecurity to droughts and heatwaves; AR6 projects 8–80 million more at risk of hunger by 2050 (RCP6.0), with up to 183 million additional undernourished in low-income countries under high vulnerability and warming. A single economic stress test projects 556 million–1.36 billion additional severely food-insecure people by 2050 under RCP8.5 (Kompas et al. 2024) — an upper-tail stress test, not a central forecast.${isUK ? ` The UK imports ~40% of food by value; 44% of food/feed/drink imports come from five countries; 18% of import volume enters via the Short Straits${isSheffield ? '; and Sheffield already reported 22% adult food insecurity in 2021' : ''} — so global price shocks can hit household budgets even if shelves stay stocked.` : ' Rich importing countries are not insulated from global price shocks: import dependence, supplier concentration and household affordability decide who feels a shock first.'}`,
+      detail: `Even where local harvests hold up, heat, drought and export restrictions in breadbaskets transmit through prices and supply chains. The 2025 Lancet Countdown (data year 2023) estimated that 123.7 million more people experienced moderate or severe food insecurity in association with drought and heatwave days; AR6 projects 8–80 million more at risk of hunger by 2050 (RCP6.0), with up to 183 million additional undernourished in low-income countries under high vulnerability and warming. A single-model economic stress test projects 556 million (RCP4.5-SSP2), 935 million (RCP8.5-SSP2) to 1.36 billion (RCP8.5-SSP3) additional severely food-insecure people by 2050 (Kompas et al. 2024) — an upper-tail stress test, not a central forecast.${isUK ? ` The UK imports ~40% of food by value; 44% of food/feed/drink imports come from five countries; 18% of import volume enters via the Short Straits${isSheffield ? '; and Sheffield already reported 22% adult food insecurity in 2021' : ''} — so global price shocks can hit household budgets even if shelves stay stocked.` : ' Rich importing countries are not insulated from global price shocks: import dependence, supplier concentration and household affordability decide who feels a shock first.'}`,
       source: `IPCC AR6 WGII Ch.5/16; Lancet Countdown 2025; Tigchelaar et al. 2018; Kompas et al. 2024; Tabari & Hosseinzadehtalaei 2026${isUK ? '; Defra UKFSR 2024 / UKFSD 2026; PAC 2026; Oxford ECI 2025' : ''}`,
     },
     {
@@ -238,7 +237,7 @@ export function buildSystemic({ bundle, meta, p, extreme }) {
         { label: isUK ? 'UK trade at risk' : 'Trade exposure', value: isUK ? 'US$60+ billion a year' : 'Varies by economy', note: isUK ? 'Oxford ECI 2025 (UK); about US$2.5 billion a year in port-related disruption' : 'Trade openness and imports (% GDP) set how much global price and supply shocks pass through; see World Bank indicators below' },
         { label: isUK ? 'UK supply-chain shock' : 'Supply-chain shock', value: isUK ? '≥6% GDP loss within a decade' : 'Global input shocks', note: isUK ? 'major supply-chain shock scenario (Oxford ECI 2025) — share of GDP lost within a decade' : 'A major global supply-chain shock can cut output through imported inputs and demand (Sun et al. 2024; IPCC AR6 WGII)' },
       ],
-      detail: `Interconnected economies transmit climate shocks across borders through ports, shipping, just-in-time supply chains, fertiliser, energy and finance. Sun et al. (2024) estimate global GDP losses of 0.6–4.6% by 2060 across SSPs; under SSP5-8.5 ~3.9%, with ~38% due to indirect supply-chain effects.${isUK ? ' UK-specific dependencies include the Short Straits (18% of food/feed/drink import volume; 42% of dairy and eggs), five countries supplying 44% of imports, ~70% of fertiliser imported, and 70–90% of food-grade CO₂ imported from the Netherlands.' : ''} Any city in an open, importing economy is exposed through these channels even if local hazard is modest.`,
+      detail: `Interconnected economies transmit climate shocks across borders through ports, shipping, just-in-time supply chains, fertiliser, energy and finance. Sun et al. (2024) estimate global GDP losses of 0.6–4.6% by 2060 across SSPs; under SSP5-8.5 ~3.9%, with ~38% due to indirect supply-chain effects.${isUK ? ' UK-specific dependencies include the Short Straits (18% of food/feed/drink import volume; 42% of dairy and eggs), five countries supplying 44% of imports, ~60% of nitrogen fertiliser imported; no phosphate-rock reserves; fertiliser products imported from >60 countries, and 70–90% of food-grade CO₂ imported from the Netherlands.' : ''} Any city in an open, importing economy is exposed through these channels even if local hazard is modest.`,
       source: `Sun et al. 2024 (Nature); IPCC AR6 WGII Ch.16${isUK ? '; Oxford ECI 2025; Defra UKFSR 2024 / UKFSD 2026; PAC 2026' : ''}`,
     },
     {
@@ -264,7 +263,7 @@ export function buildSystemic({ bundle, meta, p, extreme }) {
   ];
 
   const globalMetrics = [
-    { label: 'People facing water scarcity', value: '~4 billion at ~4°C', context: '800 million–3 billion at 2°C; exposure, not deaths (present-day population, climate only)', source: 'IPCC AR6 WGII FAQ 3 / SYR' },
+    { label: 'People facing water scarcity', value: '~4 billion at ~4°C', context: '800 million–3 billion at 2°C, up to ~4 billion at 4°C with a 9 billion population, climate change alone; exposure, not deaths', source: 'IPCC AR6 WGII FAQ 3 / SYR' },
     { label: 'Deadly heat exposure', value: '~48% (RCP2.6) → ~74% (RCP8.5) of people', context: '≥20 days/yr of conditions linked to lethal heat events by 2100', source: 'Mora et al. 2017' },
     { label: 'Outside human climate niche', value: '1–3 billion people', context: 'Within 50 years if people do not migrate; about 3.5 billion in areas with mean annual temperature above 29°C by 2070 (RCP8.5/SSP3). Exposure, not deaths.', source: 'Xu et al. 2020' },
     { label: 'Coral reefs & fisheries', value: '>99% reef loss at 2°C; ocean biomass −15.5%', context: 'SSP5-8.5 2080–2099; about 200 million fishery livelihoods at severe risk at ≥1.5°C', source: 'IPCC AR6 WGII; SR1.5' },
@@ -276,12 +275,12 @@ export function buildSystemic({ bundle, meta, p, extreme }) {
     foodImportsPct: 40,
     suppliersPct: 44,
     shortStraitsPct: 18,
-    fertiliserImportsPct: 70,
+    fertiliserImportsPct: 60,
     tradeAtRisk: 'US$60+ billion a year',
     portLosses: 'US$2.5 billion a year',
     supplyShockGdp: '≥6% GDP loss within a decade (scenario)',
     amocArable: 'GB arable share ~32% → ~7% under AMOC collapse (Ritchie et al. 2020)',
-    note: 'UK-specific exposure channels: ~40% of food imported by value (60% production-to-supply, 2025; all rice, 84% of fruit, 47% of fresh veg imported), 44% of food/feed/drink imports from five countries, 18% of import volume via the Short Straits, ~70% of fertiliser imported, trade and ports, finance, and AMOC-sensitive agriculture. These are shared systemic exposures, not a local collapse probability.',
+    note: 'UK-specific exposure channels: ~40% of food imported by value (60% production-to-supply, 2025; all rice, 84% of fruit, 47% of fresh veg imported), 44% of food/feed/drink imports from five countries, 18% of import volume via the Short Straits, ~60% of nitrogen fertiliser imported; no phosphate-rock reserves; fertiliser products imported from >60 countries, trade and ports, finance, and AMOC-sensitive agriculture. These are shared systemic exposures, not a local collapse probability.',
     sheffieldContext: isSheffield
       ? 'Sheffield context: 22% of adults reported some food insecurity in 2021 and 2.5% went hungry (Sheffield Food Strategy, 2022); S6 Foodbank fed 46,359 people in 2025. A global price shock lands on household budgets even if supermarket shelves stay stocked; the PAC (Dec 2026) found the UK has no comprehensive food-supply contingency plan.'
       : null,
@@ -326,7 +325,9 @@ export function buildHumanToll({ bundle, meta, p, systemic }) {
   const g = bundle.geo || {};
   const iso = g.iso3 ? String(g.iso3).toLowerCase() : null;
   const isUK = iso === 'gbr';
-  const warming = warmingFor(sc, year);
+  // Global 2090s burden labels use end-of-century pathway warming; UK local scaling uses selected-year warming.
+  const warming2100 = warmingFor(sc, 2100);
+  const warmingYear = warmingFor(sc, year);
 
   const projections = {};
   for (const key of SCENARIOS) {
@@ -345,7 +346,7 @@ export function buildHumanToll({ bundle, meta, p, systemic }) {
   const selected = projections[sc];
   const level = selected.band;
 
-  const headline = `Worldwide total: under ${meta.scenarioCode} (~${warming.toFixed(1)}°C by 2100), heatwave-related deaths are projected at about ${fmtMillions(selected.central)} a year in the 2090s (95% uncertainty range ${fmtMillions(selected.low)}–${fmtMillions(selected.high)}) — worldwide burden band: ${level}. With stylised adaptation of 5–10% per decade that could fall by 38–62% (to about ${fmtMillions(selected.adaptedLow)}–${fmtMillions(selected.adaptedHigh)} a year). These are worldwide heatwave-only projections; they exclude most food-, water-, conflict- and disease-related deaths.`;
+  const headline = `Worldwide total: under ${meta.scenarioCode} (~${warming2100.toFixed(1)}°C by 2100), heatwave-related deaths are projected at about ${fmtMillions(selected.central)} a year in the 2090s (95% uncertainty range ${fmtMillions(selected.low)}–${fmtMillions(selected.high)}) — worldwide burden band: ${level}. With stylised adaptation of 5–10% per decade that could fall by 38–62% (to about ${fmtMillions(selected.adaptedLow)}–${fmtMillions(selected.adaptedHigh)} a year). These are worldwide heatwave-only projections (2090s, SSP2 population baseline, no adaptation); they exclude most food-, water-, conflict- and disease-related deaths.`;
 
   // ---- UK / Sheffield local evidence lens ----
   let local = null;
@@ -359,7 +360,7 @@ export function buildHumanToll({ bundle, meta, p, systemic }) {
       ? 'Population: 582,493 (ONS 2024 estimate via Sheffield City Council).'
       : (pop ? `Nearest populated place population ~${fmtInt(pop)} (Natural Earth urban population, illustrative).` : 'Population unavailable for local scaling.');
     // Jenkins et al. 2022 climate-only UK rate per 100,000 (derived from UK deaths / ~63.6m implied HECC baseline population)
-    const ukRateClimate = interp(warming, [[1.2, 2.19], [1.5, 3.75], [2.0, 4.93], [4.0, 14.07], [4.6, 16.5]]);
+    const ukRateClimate = interp(warmingYear, [[1.2, 2.19], [1.5, 3.75], [2.0, 4.93], [4.0, 14.07], [4.6, 16.5]]);
     const regionalFactor = isSheffield ? (1.41 / 2.52) : 1.0; // Yorkshire & Humber vs UK baseline HECC 2023
     const rateClimate = Number((ukRateClimate * regionalFactor).toFixed(2));
     // HECC 2023 RCP8.5 (~4.3°C) no-adaptation dynamic population rates (per 100,000/yr) at 2030s/2050s/2070s
@@ -382,7 +383,7 @@ export function buildHumanToll({ bundle, meta, p, systemic }) {
       isSheffield,
       population: pop,
       populationNote: popNote,
-      warmingC: warming,
+      warmingC: warmingYear,
       climateOnly: {
         ratePer100k: rateClimate,
         annualDeaths: annualClimate,
@@ -394,7 +395,7 @@ export function buildHumanToll({ bundle, meta, p, systemic }) {
         rangeLow: annualAgeingLow,
         rangeHigh: annualAgeingHigh,
         referenceOnly: true,
-        rangeLabel: 'HECC 2023 RCP8.5 (~4.3°C) high-warming reference stress test with dynamic population & ageing, no adaptation; nearest period used; values after 2075 hold the 2070s rate. This is an RCP8.5 reference, not the selected pathway when warming is lower.',
+        rangeLabel: 'HECC 2023 RCP8.5 (UKCP18; ≈4.4°C in AR6, ~4.3°C UKCP18 framing) high-warming reference stress test with dynamic population & ageing, no adaptation; values are linearly interpolated between 2010s/2030s/2050s/2070s knots and after 2075 hold the 2070s rate (2100 likely higher). For non-Sheffield UK places the UK-wide rate is applied to local population (not a regional rate). This is an RCP8.5 reference, not the selected pathway when warming is lower.',
       },
       vuln: isSheffield ? {
         pop65Pct: 17.0, pop75Pct: 8.2, incomeDeprivationPct: 27.8, acHouseholdsPct: 1.7, uhiC: '~2°C (spring transect; likely larger in summer)',
@@ -439,10 +440,10 @@ export function buildHumanToll({ bundle, meta, p, systemic }) {
     { label: `Heatwave deaths worldwide — ${SCENARIO_CODES[sc]}, 2090s`, value: `~${fmtMillions(selected.central)} a year`, context: `95% uncertainty range ${fmtMillions(selected.low)}–${fmtMillions(selected.high)} a year; with stylised adaptation of 5–10% per decade, about ${fmtMillions(selected.adaptedLow)}–${fmtMillions(selected.adaptedHigh)} a year. Heatwave-only (at least 2 days above the local 95th-percentile daily mean), includes population ageing; not directly comparable to all-heat estimates.`, type: 'Modelled projection', source: 'Chen et al. 2026' },
     { label: 'Cumulative direct temperature-related deaths, 2020–2100', value: '~83 million total', context: 'Worldwide central estimate at ~4.1°C (~4.6M in 2100); ~9M on the optimal ~2.4°C mitigation path. Direct heat only; excludes food, water, conflict and disease pathways — the author calls it a possible vast underestimate.', type: 'Modelled projection', source: 'Bressler 2021' },
     { label: 'Global mortality rate increase by 2100', value: '+73 per 100,000 people', context: 'Worldwide, RCP8.5 with income growth and adaptation; +221 without adaptation or income growth; worth about 3.2% of global GDP (IQR −5.4% to 9.1%). Temperature-related mortality only.', type: 'Modelled projection', source: 'Carleton et al. 2022' },
-    { label: 'People facing water scarcity worldwide', value: '~4 billion people', context: 'At ~4°C of warming (800 million–3 billion at 2°C); this is exposure, not deaths.', type: 'Exposure', source: 'IPCC AR6 WGII/SYR' },
+    { label: 'People facing water scarcity worldwide', value: '~4 billion people', context: 'At ~4°C of warming with a 9 billion population, climate change alone (800 million–3 billion at 2°C); this is exposure, not deaths.', type: 'Exposure', source: 'IPCC AR6 WGII/SYR' },
     { label: 'People exposed to deadly heat worldwide', value: '~48% → ~74% of people', context: 'RCP2.6 vs RCP8.5 by 2100: share facing at least 20 days a year of conditions linked to lethal heat events; exposure, not deaths.', type: 'Exposure', source: 'Mora et al. 2017' },
     { label: 'People outside the human climate niche', value: '1–3 billion people', context: 'Within 50 years if people do not migrate; about 3.5 billion in areas with mean annual temperature above 29°C by 2070 under RCP8.5/SSP3. Exposure, not deaths.', type: 'Exposure', source: 'Xu et al. 2020' },
-    { label: 'Additional people at risk of hunger by 2050', value: '8–80 million people', context: 'Across scenarios (RCP6.0); up to 183 million additional undernourished people in low-income countries under high vulnerability and warming (SSP3-RCP6.0). A single economic stress test reaches 0.56–1.36 billion severely food insecure under RCP8.5 — an upper-tail estimate, not central.', type: 'Modelled projection', source: 'IPCC AR6 WGII Ch.16/FAQ3; Kompas et al. 2024' },
+    { label: 'Additional people at risk of hunger by 2050', value: '8–80 million people', context: 'Across scenarios (RCP6.0); up to 183 million additional undernourished people in low-income countries under high vulnerability and warming (SSP3-RCP6.0). A single-model economic stress test reaches 0.56 billion (RCP4.5-SSP2), 0.94 billion (RCP8.5-SSP2) or 1.36 billion (RCP8.5-SSP3) additional severely food insecure by 2050 — an upper-tail estimate, not central.', type: 'Modelled projection', source: 'IPCC AR6 WGII Ch.16/FAQ3; Kompas et al. 2024' },
     { label: 'Extra people in moderate or severe food insecurity (2023)', value: '+123 million people', context: 'Worldwide, associated with droughts and heatwaves; observed attribution.', type: 'Observed', source: 'Lancet Countdown 2025' },
     { label: 'People exposed to coastal flooding at 2 m sea-level rise', value: '~480 million people', context: 'Worldwide annual coastal flooding exposure in a low-likelihood, high-impact sea-level tail (2 m); not a forecast.', type: 'Exposure', source: 'Global Tipping Points Report 2023' },
   ];
@@ -459,7 +460,7 @@ export function buildHumanToll({ bundle, meta, p, systemic }) {
     level,
     band: level,
     bandScale: 'Ordinal worldwide burden band from central 2090s heatwave-related deaths (Chen et al. 2026, no extra adaptation): Moderate under 6 million · High 6–11 million · Very high 11–15 million · Extreme over 15 million deaths a year. A simple screening label, not a probability; heatwave-only definition.',
-    warmingC: warming,
+    warmingC: warming2100,
     scenario: sc,
     selected,
     projections,
@@ -473,7 +474,7 @@ export function buildHumanToll({ bundle, meta, p, systemic }) {
       regionalNote,
     },
     local,
-    note: `Human-toll band is an ordinal screening label mapped from the central Chen et al. 2026 heatwave mortality projection for the selected pathway; it is not a probability and no 0–100 toll score is produced. It excludes most food-, water-, conflict- and disease-mediated deaths; stylised adaptation could cut heat mortality 38–62%; exposure counts are not deaths.${isUK ? ' UK local numbers are illustrative scalings from regional/national models, not a forecast for any individual place.' : ''}`,
+    note: `Human-toll band is an ordinal screening label mapped from the central Chen et al. 2026 heatwave mortality projection for the selected pathway; it is not a probability and no 0–100 toll score is produced. It excludes most food-, water-, conflict- and disease-mediated deaths; the paper's SSP5-8.5 stylised adaptation sensitivity could cut heat mortality 38–62%; exposure counts are not deaths.${isUK ? ' UK local numbers are illustrative scalings from regional/national models, not a forecast for any individual place.' : ''}`,
     sources: src('lancet', 'chen', 'bressler', 'carleton', 'xu', 'mora17', 'ar6_wg2', 'gtp', 'kompas', ...(isUK ? ['hecc', 'jenkins', 'ukhsa', 'cil'] : []), ...(isSheffield ? ['liu'] : [])),
   };
 }
@@ -491,13 +492,19 @@ function worstBand(a, b) {
 }
 
 export function buildCooked({ p, meta, systemic, humanToll }) {
+  const observedMode = meta.dataMode === 'observed';
   const localScore = round1(p.overall);
   const localTier = scoreTier(localScore);
   const localLevel = localTier.short;
   const systemicLevel = systemic.level;
   const humanLevel = humanToll.level;
-  const overallLevel = worstBand(localLevel, systemicLevel);
-  const tier = { key: TIER_KEY_BY_LEVEL[overallLevel], label: `${overallLevel} risk`, short: overallLevel };
+  // In observed-history mode the top-line verdict reflects the actual observed heat + rain
+  // screen; global systemic risk and the 2090s human-toll projections stay as separate
+  // context and are not blended into an observed-year verdict.
+  const overallLevel = observedMode ? localLevel : worstBand(localLevel, systemicLevel);
+  const tier = observedMode
+    ? { key: localTier.key, label: `${localTier.label} (observed year, partial)`, short: localTier.short }
+    : { key: TIER_KEY_BY_LEVEL[overallLevel], label: `${overallLevel} risk`, short: overallLevel };
   const localLow = localLevel === 'Low';
   const sysSevere = systemicLevel === 'High' || systemicLevel === 'Very high';
   const scenarioCode = meta.scenarioCode || SCENARIO_CODES[meta.scenario] || 'the selected pathway';
@@ -509,10 +516,14 @@ export function buildCooked({ p, meta, systemic, humanToll }) {
 
   const place = meta.place || 'This place';
   const localWord = (word) => word.toLowerCase();
-  const headline = `Overall risk is ${tone(overallLevel)}. It is the worse of two scores, never an average: ${place}'s own local hazard is ${localWord(localLevel)} (${Math.round(localScore)}/100, local only), while global chain risk is ${tone(systemicLevel)} (${Math.round(systemic.score)}/100, shared worldwide exposure to food, trade, tipping points and conflict). Human toll is tracked separately as a worldwide issue: about ${centralTxt} heatwave-related deaths a year in the 2090s (95% range ${lowTxt}–${highTxt}; ${humanLevel}; heatwave-only, includes population ageing, excludes most food, water, conflict and disease deaths).`;
+  const observedHeadline = `Observed ${meta.year} at ${place}: the actual reanalysis heat + rain-extreme screen is ${localWord(localLevel)} (${Math.round(localScore)}/100, partial — SPEI-12 drying, basin water stress and coastal exposure are not single-year observations and are excluded, not scored as zero). Shared global chain risk is ${tone(systemicLevel)} (${Math.round(systemic.score)}/100, projection context), and the ~${centralTxt} worldwide heatwave deaths a year figure is a 2090s projection — not an observed ${meta.year} count.`;
+  const observedVerdict = `Observed ${meta.year} history at ${place}: ${Math.round(localScore)}/100 on the partial local screen (${localWord(localLevel)}; heat + rain extremes only). Compare with the ${scenarioCode} same-year and 2050 forecasts in the Reality check — one observed year is weather, not climate.`;
+  const headline = observedMode ? observedHeadline : `Overall risk is ${tone(overallLevel)}. It is the worse of two scores, never an average: ${place}'s own local hazard is ${localWord(localLevel)} (${Math.round(localScore)}/100, local only), while global chain risk is ${tone(systemicLevel)} (${Math.round(systemic.score)}/100, shared worldwide exposure to food, trade, tipping points and conflict). Human toll is tracked separately as a worldwide issue: about ${centralTxt} heatwave-related deaths a year in the 2090s (95% range ${lowTxt}–${highTxt}; ${humanLevel}; heatwave-only, includes population ageing, excludes most food, water, conflict and disease deaths).`;
 
   let verdictShort;
-  if (localLow && sysSevere) {
+  if (observedMode) {
+    verdictShort = observedVerdict;
+  } else if (localLow && sysSevere) {
     verdictShort = `${place}'s own climate hazard is low (${Math.round(localScore)}/100, local only), but the wider world it depends on is in trouble: global chain risk is ${tone(systemicLevel)} (${Math.round(systemic.score)}/100) and worldwide heatwave deaths could reach about ${centralTxt} a year in the 2090s (${humanLevel} burden band — a worldwide total, heatwave-only). Locally mild does not mean safe under ${scenarioCode}.`;
   } else if (localLow) {
     verdictShort = `${place}'s own climate hazard is low (${Math.round(localScore)}/100, local only), and global chain risk is ${tone(systemicLevel)} (${Math.round(systemic.score)}/100). Worldwide heatwave deaths are projected at about ${centralTxt} a year in the 2090s (${humanLevel} burden band — a worldwide total). Not safe — but far less dangerous than high-emissions pathways.`;
@@ -538,9 +549,11 @@ export function buildCooked({ p, meta, systemic, humanToll }) {
     humanTollLevel: humanLevel,
     humanTollBand: humanLevel,
     humanTollCentral: humanToll.selected.central,
-    rule: 'worst-dimension',
+    rule: observedMode ? 'observed-partial-local' : 'worst-dimension',
     headline,
     verdictShort,
-    formulaNote: 'How Cooked? full-picture band = worse of direct local physical hazard band and global & systemic chain-risk band (worst-dimension rule, never an average or weighted sum). Local physical arithmetic is unchanged. The global human-toll band is shown alongside as equal context and is named in the verdict copy, but is not folded into the place band because it is a global burden shared across places.',
+    formulaNote: observedMode
+      ? 'Observed-history band = partial direct local screen from observed heat and rain extremes only (65% weighted blend + 35% worst hazard; SPEI-12 drying, water stress and coastal exposure not observed and excluded, not scored as zero). Shared global chain risk and the 2090s human-toll band are shown as separate projection context, not blended into this observed-year verdict.'
+      : 'How Cooked? full-picture band = worse of direct local physical hazard band and global & systemic chain-risk band (worst-dimension rule, never an average or weighted sum). Local physical arithmetic is unchanged. The global human-toll band is shown alongside as equal context and is named in the verdict copy, but is not folded into the place band because it is a global burden shared across places.',
   };
 }

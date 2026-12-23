@@ -1,7 +1,7 @@
 /**
- * Country × axis research matrix and ten axis "agents".
+ * Country × impact-area matrix.
  *
- * Each axis has its own deterministic research agent. It combines:
+ * Each axis is scored by fixed rules that combine:
  *   1. Real country indicators from the baked World Bank matrix (server/data/country_axes.json)
  *      — demographics, health spending, food imports, undernourishment, freshwater, electricity,
  *      trade openness, debt, forest cover, etc., with data year and coverage;
@@ -10,10 +10,10 @@
  *   3. Published global/regional evidence anchors (Chen et al. 2026, HECC/Jenkins/Liu, Sun et al.
  *      2024, Oxford ECI 2025, Groundswell + UN DESA, IPCC AR6, etc.).
  *
- * Every agent returns a transparent 0–100 screening score (higher = more exposed / lower capacity),
+ * Every area returns a transparent 0–100 screening score (higher = more exposed / lower capacity),
  * an ordinal band, key country metrics, an impact estimate with definition/context, a confidence
  * label, a data-basis label (country data vs income/region proxy) and sources. Where a country
- * indicator is missing, the agent uses the income-group/region/world average and says so.
+ * indicator is missing, we use the income-group/region/world average and say so.
  * No country-specific death toll is fabricated outside the documented UK heat-health evidence lens.
  */
 import fs from 'node:fs';
@@ -25,16 +25,16 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const DATA = JSON.parse(fs.readFileSync(path.join(__dirname, 'data', 'country_axes.json'), 'utf8'));
 
 export const AXES = [
-  { key: 'heatHealth', title: 'Heat & health', agent: 'Heat & health agent', question: 'How many people are vulnerable to dangerous heat, and how strong is the health system?' },
-  { key: 'food', title: 'Food & agriculture', agent: 'Food & agriculture agent', question: 'How exposed is food supply to local crop stress and global food-system shocks?' },
-  { key: 'water', title: 'Water', agent: 'Water agent', question: 'Is freshwater scarce per person, and how stressed is the local basin?' },
-  { key: 'infrastructure', title: 'Energy & infrastructure', agent: 'Energy & infrastructure agent', question: 'How exposed are power, buildings and transport to local extremes?' },
-  { key: 'trade', title: 'Trade & supply chains', agent: 'Trade & supply chains agent', question: 'How exposed is the economy to imported food, inputs and global supply-chain shocks?' },
-  { key: 'conflict', title: 'Conflict & fragility', agent: 'Conflict & fragility agent', question: 'What is the country fragility context, and how does climate interact with conflict risk?' },
-  { key: 'migration', title: 'Migration & displacement', agent: 'Migration & displacement agent', question: 'What do climate-migration projections or corridor ceilings show for this country?' },
-  { key: 'ecosystems', title: 'Ecosystems & fisheries', agent: 'Ecosystems & fisheries agent', question: 'How exposed are forests, soil, reefs and fisheries?' },
-  { key: 'tipping', title: 'Tipping points & sea level', agent: 'Tipping points & sea-level agent', question: 'How close are Earth-system tipping watches and sea-level rise for this place?' },
-  { key: 'adaptation', title: 'Adaptation & fiscal capacity', agent: 'Adaptation & fiscal capacity agent', question: 'Can the country fund and deliver adaptation when impacts arrive?' },
+  { key: 'heatHealth', title: 'Heat & health', question: 'How many people are vulnerable to dangerous heat, and how strong is the health system?' },
+  { key: 'food', title: 'Food & agriculture', question: 'How exposed is food supply to local crop stress and global food-system shocks?' },
+  { key: 'water', title: 'Water', question: 'Is freshwater scarce per person, and how stressed is the local basin?' },
+  { key: 'infrastructure', title: 'Energy & infrastructure', question: 'How exposed are power, buildings and transport to local extremes?' },
+  { key: 'trade', title: 'Trade & supply chains', question: 'How exposed is the economy to imported food, inputs and global supply-chain shocks?' },
+  { key: 'conflict', title: 'Conflict & fragility', question: 'What is the country fragility context, and how does climate interact with conflict risk?' },
+  { key: 'migration', title: 'Migration & displacement', question: 'What do climate-migration projections or corridor ceilings show for this country?' },
+  { key: 'ecosystems', title: 'Ecosystems & fisheries', question: 'How exposed are forests, soil, reefs and fisheries?' },
+  { key: 'tipping', title: 'Tipping points & sea level', question: 'How close are Earth-system tipping watches and sea-level rise for this place?' },
+  { key: 'adaptation', title: 'Adaptation & fiscal capacity', question: 'Can the country fund and deliver adaptation when impacts arrive?' },
 ];
 
 const clamp = (v, lo = 0, hi = 100) => Math.max(lo, Math.min(hi, v));
@@ -175,8 +175,8 @@ export function buildAxisMatrix({ bundle, meta, p, hazards, extreme, migration, 
   const olderPeople = pop !== null && pop65 !== null ? (pop * pop65) / 100 : null;
   const waterRatio = p.water?.ratio ?? null;
 
-  // ---------- 10 axis agents ----------
-  const agents = [];
+  // ---------- the ten areas ----------
+  const areas = [];
 
   // 1. Heat & health
   {
@@ -190,24 +190,24 @@ export function buildAxisMatrix({ bundle, meta, p, hazards, extreme, migration, 
     const level = band(score);
     const localToll = humanToll.local?.available ? humanToll.local : null;
     const healthExp = ind('healthExp'), oop = ind('oopHealth');
-    agents.push({
-      key: 'heatHealth', title: 'Heat & health', agent: 'Heat & health agent', question: AXES[0].question,
+    areas.push({
+      key: 'heatHealth', title: 'Heat & health', question: AXES[0].question,
       score, level, confidence: localToll ? 'Medium–High' : confidenceFor(b, 'local projections'), basis: basisLabel(b, 'local climate projections'), countrySpecific: b.basis === 'country',
       metrics: [
         { label: `People aged 65+ (${countryName})`, value: olderPeople !== null ? `${(olderPeople / 1e6).toFixed(1)} million` : 'Country data missing', note: pop65 !== null ? `${pop65.toFixed(1)}% of ${fmtM(pop)} people (World Bank, ${indYear('pop65') || 'latest'})` : 'Using an income/region proxy for age structure' },
-        { label: `Local heat by ${meta.year}`, value: `${hd30.toFixed(1)} days ≥30°C`, note: `${hd35.toFixed(1)} days ≥35°C · ${tr.toFixed(1)} tropical nights · about +${(h.tas - h.baseTas).toFixed(1)}°C mean warming` },
+        { label: `Local heat by ${meta.year}`, value: hd30 === null ? 'Local heat data unavailable' : `${fmtNum(hd30,1)} days ≥30°C`, note: `${fmtNum(hd35,1)} days ≥35°C · ${fmtNum(tr,1)} tropical nights · about +${fmtNum((h.tas ?? 0) - (h.baseTas ?? 0),1)}°C mean warming` },
         { label: `Health spending (${countryName})`, value: healthExp !== null ? `${healthExp.toFixed(1)}% of GDP` : 'Country data missing', note: oop !== null ? `${oop.toFixed(1)}% paid out-of-pocket (World Bank, ${indYear('oopHealth') || 'latest'})` : `Income group: ${incomeName}` },
       ],
       estimate: localToll ? {
         label: `Heat-only deaths in ${localToll.place} — illustrative local estimate`,
         value: `~${localToll.climateOnly.annualDeaths === null || localToll.climateOnly.annualDeaths === undefined ? '—' : Number(localToll.climateOnly.annualDeaths).toLocaleString('en-US')} a year at ${localToll.warmingC.toFixed(1)}°C`,
-        context: `Local scaling: ${localToll.climateOnly.ratePer100k} per 100,000 a year, constant population and no adaptation (Jenkins et al. 2022). HECC 2023 RCP8.5 ageing-population stress test (nearest period): ~${Number(localToll.ageingStress.annualDeaths).toLocaleString('en-US')} a year${localToll.ageingStress.rangeLow !== null && localToll.ageingStress.rangeHigh !== null ? ` (range ${Number(localToll.ageingStress.rangeLow).toLocaleString('en-US')}–${Number(localToll.ageingStress.rangeHigh).toLocaleString('en-US')})` : ''}. Not a forecast.`,
+        context: `Local scaling: ${localToll.climateOnly.ratePer100k} per 100,000 a year, constant population and no adaptation (Jenkins et al. 2022). HECC 2023 RCP8.5 ageing-population stress test (linear interpolation between 2010s/2030s/2050s/2070s knots; 2070s held after 2075; UK-wide rates for non-Sheffield UK places): ~${Number(localToll.ageingStress.annualDeaths).toLocaleString('en-US')} a year${localToll.ageingStress.rangeLow !== null && localToll.ageingStress.rangeHigh !== null ? ` (range ${Number(localToll.ageingStress.rangeLow).toLocaleString('en-US')}–${Number(localToll.ageingStress.rangeHigh).toLocaleString('en-US')})` : ''}. Not a forecast.`,
       } : {
         label: 'Heat-health impact score',
         value: `${Math.round(score)}/100 · ${level}`,
         context: `Screening estimate from country age structure and health-system capacity plus local projected heat. No country-specific death forecast is invented for places without a documented local heat-health model.`,
       },
-      detail: `Heat-health impact is ${level.toLowerCase()} here. ${pop65 !== null ? `In ${countryName}, about ${pop65.toFixed(1)}% of people are aged 65+ (${olderPeople !== null ? (olderPeople / 1e6).toFixed(1) + ' million people' : 'older population'}), and health spending is ${healthExp !== null ? healthExp.toFixed(1) + '% of GDP' : 'not available'}. ` : ''}Locally, the median projection reaches ${hd30.toFixed(1)} days ≥30°C and ${hd35.toFixed(1)} days ≥35°C a year by ${meta.year}, with ${tr.toFixed(1)} tropical nights. ${isUK ? 'Most UK heat deaths come from moderate heat, ageing and housing rather than only days above 35°C, so the score blends local heat with who is vulnerable rather than relying on the 35°C threshold alone.' : 'Heat deaths are concentrated among older people and people without cooling or adequate housing, so the score blends local projected heat with age structure and health-system capacity rather than relying on the 35°C threshold alone.'}`,
+      detail: `Heat-health impact is ${level.toLowerCase()} here. ${pop65 !== null ? `In ${countryName}, about ${pop65.toFixed(1)}% of people are aged 65+ (${olderPeople !== null ? (olderPeople / 1e6).toFixed(1) + ' million people' : 'older population'}), and health spending is ${healthExp !== null ? healthExp.toFixed(1) + '% of GDP' : 'not available'}. ` : ''}Locally, the median projection reaches ${fmtNum(hd30,1)} days ≥30°C and ${fmtNum(hd35,1)} days ≥35°C a year by ${meta.year}, with ${fmtNum(tr,1)} tropical nights. ${isUK ? 'Most UK heat deaths come from moderate heat, ageing and housing rather than only days above 35°C, so the score blends local heat with who is vulnerable rather than relying on the 35°C threshold alone.' : 'Heat deaths are concentrated among older people and people without cooling or adequate housing, so the score blends local projected heat with age structure and health-system capacity rather than relying on the 35°C threshold alone.'}`,
       sources: src('wb', 'chen', 'ar6wg2', ...(isUK ? ['jenkins', 'hecc'] : []), ...(isSheffield ? ['liu'] : [])),
     });
   }
@@ -226,12 +226,12 @@ export function buildAxisMatrix({ bundle, meta, p, hazards, extreme, migration, 
     // World Bank reports 2.5% as the minimum threshold for prevalence of undernourishment (values below it are recorded as 2.5).
     const underIsFloor = under !== null && under <= 2.5;
     const isShef = isSheffield;
-    agents.push({
-      key: 'food', title: 'Food & agriculture', agent: 'Food & agriculture agent', question: AXES[1].question,
-      score, level, confidence: confidenceFor(b, 'local crop projections'), basis: basisLabel(b, 'local crop projections'), countrySpecific: b.basis === 'country',
+    areas.push({
+      key: 'food', title: 'Food & agriculture', question: AXES[1].question,
+      score, level, confidence: confidenceFor(b, 'local climate-hazard proxy'), basis: basisLabel(b, 'local climate-hazard proxy'), countrySpecific: b.basis === 'country',
       metrics: isUK ? [
         { label: 'Food imported (UK)', value: '~40% of food by value', note: `Defra 2024/2026: 60% production-to-supply in 2025; 44% of food/feed/drink imports from five countries` },
-        { label: `Local crop hazard (${place})`, value: `${Math.round(localAg)}/100`, note: `Heat, drying, rain and water stress in ${place} by ${meta.year}` },
+        { label: `Local climate-hazard proxy (${place})`, value: `${Math.round(localAg)}/100`, note: `Heat, drying, rain and water stress in ${place} by ${meta.year} — not a crop-model yield projection` },
         isShef
           ? { label: 'Sheffield food insecurity', value: '22% of adults (2021)', note: '2.5% went hungry; S6 Foodbank fed 46,359 people in 2025 — affordability channel' }
           : { label: 'Global food-system stress', value: `${Math.round(globalFood)}/100`, note: `Worldwide food-system stress at ~${warming.toFixed(1)}°C; UK food vulnerability baseline ${Math.round(b.score)}/100` },
@@ -243,13 +243,13 @@ export function buildAxisMatrix({ bundle, meta, p, hazards, extreme, migration, 
       estimate: isUK ? {
         label: 'UK food-import exposure',
         value: '~40% of food imported by value',
-        context: `44% of food/feed/drink imports come from five countries; 18% of import volume enters via the Short Straits (42% of dairy and eggs); ~70% of fertiliser is imported.${isShef ? ' 22% of Sheffield adults reported some food insecurity in 2021 and 2.5% went hungry (Sheffield Food Strategy 2022).' : ''} Global food-system stress at ~${warming.toFixed(1)}°C adds price and supply-chain risk.`,
+        context: `44% of food/feed/drink imports come from five countries; 18% of import volume enters via the Short Straits (42% of dairy and eggs); ~60% of nitrogen fertiliser is imported (and no phosphate-rock reserves).${isShef ? ' 22% of Sheffield adults reported some food insecurity in 2021 and 2.5% went hungry (Sheffield Food Strategy 2022).' : ''} Global food-system stress at ~${warming.toFixed(1)}°C adds price and supply-chain risk.`,
       } : {
         label: underPeople !== null && !underIsFloor ? 'People undernourished today (country data)' : 'Food-system impact score',
         value: underPeople !== null && !underIsFloor ? `~${fmtM(underPeople)} people (${under.toFixed(1)}%)` : `${Math.round(score)}/100 · ${level}`,
         context: `World Bank, ${indYear('undernourish') || 'latest'}${underIsFloor ? ' (undernourishment at or below the 2.5% minimum reporting threshold)' : ''}. Climate food-system impact score: ${Math.round(score)}/100 (${level}) — blends country food vulnerability (${Math.round(b.score)}/100), local crop hazard (${Math.round(localAg)}/100) and global food-system stress at ~${warming.toFixed(1)}°C (${Math.round(globalFood)}/100).`,
       },
-      detail: `Food-system impact is ${level.toLowerCase()} here. ${isUK ? 'The UK imports about 40% of its food by value and is exposed to global breadbasket, fertiliser and shipping shocks mainly through prices and critical inputs, even where local harvests hold up.' : `${under === null ? 'Country undernourishment data is missing' : underIsFloor ? `In ${countryName}, the World Bank reports undernourishment at or below its 2.5% minimum reporting threshold (${indYear('undernourish') || 'latest'})` : `In ${countryName}, about ${under.toFixed(1)}% of people are undernourished today`}; agriculture is ${agri !== null ? agri.toFixed(1) + '% of GDP' : 'a small or unrecorded share of GDP'}. Local crop hazard is ${Math.round(localAg)}/100 by ${meta.year}.`} At ~${warming.toFixed(1)}°C, global food-system stress is ${level === 'Low' ? 'moderate' : 'high'}: AR6 projects 8–80 million more people at risk of hunger by 2050 (RCP6.0) and synchronised maize-export losses reach 86% at 4°C. ${isUK ? 'A rich importing country is not insulated from global food-price and supply shocks even where local harvests hold up.' : incomeKey === 'HIC' ? 'A high-income importing economy is not insulated from global food-price and supply shocks even where local harvests hold up.' : (incomeKey === 'LIC' || incomeKey === 'LMC' ? 'A lower-income agrarian economy faces both local crop stress and global food-price shocks, with less fiscal room to buffer them.' : 'This economy faces both local crop stress and global food-price shocks.')}`,
+      detail: `Food-system impact is ${level.toLowerCase()} here. ${isUK ? 'The UK imports about 40% of its food by value and is exposed to global breadbasket, fertiliser and shipping shocks mainly through prices and critical inputs, even where local harvests hold up.' : `${under === null ? 'Country undernourishment data is missing' : underIsFloor ? `In ${countryName}, the World Bank reports undernourishment at or below its 2.5% minimum reporting threshold (${indYear('undernourish') || 'latest'})` : `In ${countryName}, about ${under.toFixed(1)}% of people are undernourished today`}; agriculture is ${agri !== null ? agri.toFixed(1) + '% of GDP' : 'a small or unrecorded share of GDP'}. The local climate-hazard proxy is ${Math.round(localAg)}/100 by ${meta.year} (not a crop-yield model).`} At ~${warming.toFixed(1)}°C, global food-system stress is ${level === 'Low' ? 'moderate' : 'high'}: AR6 projects 8–80 million more people at risk of hunger by 2050 (RCP6.0) and the annual probability that the top four maize exporters each lose >10% in the same year is ~7% at 2°C and 86% at 4°C (global; no adaptation or breeding gains assumed). ${isUK ? 'A rich importing country is not insulated from global food-price and supply shocks even where local harvests hold up.' : incomeKey === 'HIC' ? 'A high-income importing economy is not insulated from global food-price and supply shocks even where local harvests hold up.' : (incomeKey === 'LIC' || incomeKey === 'LMC' ? 'A lower-income agrarian economy faces both local crop stress and global food-price shocks, with less fiscal room to buffer them.' : 'This economy faces both local crop stress and global food-price shocks.')}`,
       sources: src('wb', 'ar6wg2', 'tigchelaar', 'sun', ...(isUK ? ['defra', 'pac', 'oxford'] : []), ...(isShef ? ['sheffieldFood'] : [])),
     });
   }
@@ -266,20 +266,20 @@ export function buildAxisMatrix({ bundle, meta, p, hazards, extreme, migration, 
     const level = band(score);
     const freshKnots = [[200, 98], [500, 85], [1000, 65], [1700, 48], [3000, 28], [6000, 12], [12000, 4]];
     const freshScore = fresh !== null ? interp(fresh, freshKnots) : null;
-    agents.push({
-      key: 'water', title: 'Water', agent: 'Water agent', question: AXES[2].question,
+    areas.push({
+      key: 'water', title: 'Water', question: AXES[2].question,
       score, level, confidence: confidenceFor(b, 'WRI basin data'), basis: basisLabel(b, 'local basin projections'), countrySpecific: b.basis === 'country',
       metrics: [
         { label: `Renewable freshwater per person (${countryName})`, value: fresh !== null ? `${fmtNum(fresh)} m³/yr` : 'Country data missing', note: fresh !== null ? `World Bank, ${indYear('freshwaterPc') || 'latest'}; below 1,700 m³/person/yr is a common water-stress threshold${freshScore !== null ? ` (screening score ${Math.round(freshScore)}/100)` : ''}` : 'Using an income/region proxy' },
         { label: `Local basin withdrawals (${place})`, value: waterRatio !== null ? `${(waterRatio * 100).toFixed(1)}% of renewable supply` : 'WRI data unavailable', note: waterRatio !== null ? `WRI Aqueduct 4.0 sub-basin (${p.water?.label || 'rating'}); 2080 projection is used for 2100` : 'Basin stress excluded from the local score; country water-resource data used instead' },
-        { label: `Drying by ${meta.year} (${place})`, value: `SPEI-12 ${d.spei12.toFixed(2)}`, note: `Longest dry spell ${d.cdd.toFixed(0)} days · rainfall ${(d.pr - d.basePr >= 0 ? '+' : '')}${((d.pr - d.basePr) / (d.basePr || 1) * 100).toFixed(0)}% vs baseline` },
+        { label: `Drying by ${meta.year} (${place})`, value: d.spei12 === null ? 'SPEI-12 unavailable at this cell' : `SPEI-12 ${fmtNum(d.spei12,2)}`, note: d.cdd === null || d.pr === null ? 'Dry-spell/rainfall data missing at this grid cell (common for small islands/ocean-sampled cells)' : `Longest dry spell ${fmtNum(d.cdd,0)} days · rainfall ${d.pr - d.basePr >= 0 ? '+' : ''}${fmtNum(((d.pr - d.basePr) / (d.basePr || 1)) * 100,0)}% vs baseline` },
       ],
       estimate: {
         label: 'Water impact score',
         value: `${Math.round(score)}/100 · ${level}`,
         context: `Blends country freshwater availability (${Math.round(b.score)}/100) with local basin withdrawals (${waterRatio !== null ? (waterRatio * 100).toFixed(1) + '% of renewable supply' : 'n/a'}) and local drying by ${meta.year}. Country freshwater per person is national; the basin figure is the local water constraint.`,
       },
-      detail: `Water stress is ${level.toLowerCase()} here. ${fresh !== null ? `The country has about ${fmtNum(fresh)} m³ of renewable freshwater per person per year (World Bank, ${indYear('freshwaterPc') || 'latest'})${fresh < 1700 ? ', below the common 1,700 m³ water-stress threshold' : ''}. ` : 'Country freshwater data is missing, so the agent leans on an income/region proxy. '}${waterRatio !== null ? `The local WRI Aqueduct basin is projected to use ${(waterRatio * 100).toFixed(1)}% of renewable supply by 2100 (${p.water?.label || '—'})` : 'Local WRI basin data was unavailable'} and SPEI-12 reaches ${d.spei12.toFixed(2)} by ${meta.year}. Water stress is also a food risk: agriculture uses about 70% of global freshwater withdrawals, and AR6 projects up to ~4 billion people in chronic water scarcity at 4°C.`,
+      detail: `Water stress is ${level.toLowerCase()} here. ${fresh !== null ? `The country has about ${fmtNum(fresh)} m³ of renewable freshwater per person per year (World Bank, ${indYear('freshwaterPc') || 'latest'})${fresh < 1700 ? ', below the common 1,700 m³ water-stress threshold' : ''}. ` : 'Country freshwater data is missing, so the agent leans on an income/region proxy. '}${waterRatio !== null ? `The local WRI Aqueduct basin is projected to use ${(waterRatio * 100).toFixed(1)}% of renewable supply by 2100 (${p.water?.label || '—'})` : 'Local WRI basin data was unavailable'} and ${d.spei12 === null ? 'SPEI-12 is unavailable at this ocean/island-sampled cell (so local drying is not scored)' : `SPEI-12 reaches ${fmtNum(d.spei12,2)} by ${meta.year}`}. Water stress is also a food risk: agriculture uses about 70% of global freshwater withdrawals, and AR6 projects up to ~4 billion people in chronic water scarcity at 4°C.`,
       sources: src('wb', 'wri', 'ar6wg2', 'jasechko'),
     });
   }
@@ -294,8 +294,8 @@ export function buildAxisMatrix({ bundle, meta, p, hazards, extreme, migration, 
     const score = round1(weighted([[b.score, 0.55], [localStress, 0.45]]));
     const level = band(score);
     const withoutElec = pop !== null && elec !== null ? (pop * (100 - elec)) / 100 : null;
-    agents.push({
-      key: 'infrastructure', title: 'Energy & infrastructure', agent: 'Energy & infrastructure agent', question: AXES[3].question,
+    areas.push({
+      key: 'infrastructure', title: 'Energy & infrastructure', question: AXES[3].question,
       score, level, confidence: confidenceFor(b, 'local hazard projections'), basis: basisLabel(b, 'local hazard projections'), countrySpecific: b.basis === 'country',
       metrics: [
         { label: `Electricity access (${countryName})`, value: elec !== null ? `${elec.toFixed(1)}% of people` : 'Country data missing', note: withoutElec !== null && withoutElec >= 1000 ? `About ${fmtM(withoutElec)} people without electricity (World Bank, ${indYear('electricity') || 'latest'})` : elec !== null ? 'Nearly universal access in country data' : 'Using an income/region proxy' },
@@ -322,8 +322,8 @@ export function buildAxisMatrix({ bundle, meta, p, hazards, extreme, migration, 
     else if (incomeKey === 'HIC') score += 6;
     score = round1(clamp(score));
     const level = band(score);
-    agents.push({
-      key: 'trade', title: 'Trade & supply chains', agent: 'Trade & supply chains agent', question: AXES[4].question,
+    areas.push({
+      key: 'trade', title: 'Trade & supply chains', question: AXES[4].question,
       score, level, confidence: 'Medium', basis: basisLabel(b, 'global supply-chain evidence'), countrySpecific: b.basis === 'country',
       metrics: [
         { label: `Trade openness (${countryName})`, value: tradeGdp !== null ? `${tradeGdp.toFixed(1)}% of GDP` : 'Country data missing', note: `Sum of exports and imports (World Bank, ${indYear('tradeGdp') || 'latest'})` },
@@ -351,8 +351,8 @@ export function buildAxisMatrix({ bundle, meta, p, hazards, extreme, migration, 
     const globalConflict = interp(warming, [[1.3, 10], [1.8, 18], [2.7, 32], [3.6, 46], [4.4, 60]]);
     const score = round1(weighted([[b.score, 0.85], [globalConflict, 0.15]]));
     const level = band(score);
-    agents.push({
-      key: 'conflict', title: 'Conflict & fragility', agent: 'Conflict & fragility agent', question: AXES[5].question,
+    areas.push({
+      key: 'conflict', title: 'Conflict & fragility', question: AXES[5].question,
       score, level, confidence: 'Low–Medium', basis: basisLabel(b, 'global conflict evidence'), countrySpecific: b.basis === 'country',
       metrics: [
         { label: `Poverty at $2.15/day (${countryName})`, value: poverty !== null ? `${poverty.toFixed(1)}% of people` : 'Country data missing', note: `World Bank, ${indYear('poverty') || 'latest'}; latest survey year varies by country` },
@@ -386,8 +386,8 @@ export function buildAxisMatrix({ bundle, meta, p, hazards, extreme, migration, 
     const score = round1(clamp(localPressure !== null ? weighted([[b.score, 0.4], [localPressure, 0.6]]) : b.score));
     const level = band(score);
     const hasProjection = covered || Boolean(inbound);
-    agents.push({
-      key: 'migration', title: 'Migration & displacement', agent: 'Migration & displacement agent', question: AXES[6].question,
+    areas.push({
+      key: 'migration', title: 'Migration & displacement', question: AXES[6].question,
       score, level, confidence: hasProjection ? 'Medium' : 'Low–Medium', basis: covered ? 'Groundswell country + local projection' : (inbound ? 'Country corridor proxy (upper bound)' : 'Income-group proxy + global context'), countrySpecific: covered || Boolean(inbound),
       metrics: covered ? [
         { label: `Internal climate migrants by 2050 (${countryName})`, value: fmtM(migration.country.migrants), note: `${fmtPct(migration.country.sharePct)} of projected population; range ${fmtM(migration.country.min)}–${fmtM(migration.country.max)} (Groundswell) — internal movement only` },
@@ -427,8 +427,8 @@ export function buildAxisMatrix({ bundle, meta, p, hazards, extreme, migration, 
     ]);
     const score = round1(weighted([[b.score, 0.5], [localEco, 0.5]]));
     const level = band(score);
-    agents.push({
-      key: 'ecosystems', title: 'Ecosystems & fisheries', agent: 'Ecosystems & fisheries agent', question: AXES[7].question,
+    areas.push({
+      key: 'ecosystems', title: 'Ecosystems & fisheries', question: AXES[7].question,
       score, level, confidence: 'Medium', basis: basisLabel(b, 'local hazard projections'), countrySpecific: b.basis === 'country',
       metrics: [
         { label: `Forest cover (${countryName})`, value: forest !== null ? `${forest.toFixed(1)}% of land` : 'Country data missing', note: `World Bank, ${indYear('forest') || 'latest'}; forests regulate water, soil and local cooling` },
@@ -463,20 +463,20 @@ export function buildAxisMatrix({ bundle, meta, p, hazards, extreme, migration, 
     ]));
     const level = band(score);
     const slr = p.slr?.target;
-    agents.push({
-      key: 'tipping', title: 'Tipping points & sea level', agent: 'Tipping points & sea-level agent', question: AXES[8].question,
+    areas.push({
+      key: 'tipping', title: 'Tipping points & sea level', question: AXES[8].question,
       score, level, confidence: 'Low–Medium', basis: amocActive || p.coastal.applicable ? 'Place-specific tipping/coastal indicators + global tipping evidence' : 'Global tipping evidence + place proxy', countrySpecific: amocActive || p.coastal.applicable || b.basis === 'country',
       metrics: [
         { label: 'Global warming', value: `${warming.toFixed(1)}°C above 1850–1900`, note: `${meta.scenarioCode} in ${meta.year}; 5 of 16 tipping elements are already within their lower threshold ranges at ~1.1°C` },
         { label: 'AMOC collapse watch', value: amocActive ? `${Math.round(amoc.score)}/100 (${amoc.level})` : 'Outside direct footprint', note: amocActive ? 'Low-likelihood, high-impact watch score — not a probability. IPCC AR6: abrupt collapse before 2100 unlikely but not ruled out (medium confidence)' : 'This point is outside the North Atlantic AMOC footprint, so no AMOC watch score is applied' },
-        { label: 'Global sea level by 2100', value: slr ? `+${slr.median.toFixed(2)} m` : '—', note: slr ? `Likely range +${slr.low.toFixed(2)}–${slr.high.toFixed(2)} m vs 1995–2014; global mean, not local` : 'Sea-level projection unavailable' },
+        { label: slr?.regional ? 'Regional sea level by 2100' : 'Global sea level by 2100', value: slr ? `+${slr.median.toFixed(2)} m` : '—', note: slr ? `17–83% range +${slr.low.toFixed(2)}–${slr.high.toFixed(2)} m vs 1995–2014; ${slr.regional ? 'AR6 regional 1° grid (includes background VLM; not local subsidence)' : 'global mean, not local'}` : 'Sea-level projection unavailable' },
       ],
       estimate: {
         label: 'Tipping-point exposure score',
         value: `${Math.round(score)}/100 · ${level}`,
-        context: `${amocActive ? `Includes an active AMOC watch score of ${Math.round(amoc.score)}/100 (not a probability). ` : ''}${p.coastal.applicable ? `Coastal exposure at this point is ${Math.round(coastalScore ?? 0)}/100 locally, with global sea level +${slr?.median.toFixed(2) ?? '—'} m by 2100. ` : 'This point is not scored for direct coastal flooding. '}Global tipping exposure at ~${warming.toFixed(1)}°C is ${Math.round(globalTip)}/100. Low-likelihood/high-impact tail, not a forecast.`,
+        context: `${amocActive ? `Includes an active AMOC watch score of ${Math.round(amoc.score)}/100 (not a probability). ` : ''}${p.coastal.applicable ? `Coastal exposure at this point is ${Math.round(coastalScore ?? 0)}/100 locally, with ${slr?.regional ? 'regional AR6 sea level' : 'global sea level'} +${slr?.median.toFixed(2) ?? '—'} m by 2100. ` : 'This point is not scored for direct coastal flooding. '}Global tipping exposure at ~${warming.toFixed(1)}°C is ${Math.round(globalTip)}/100. Low-likelihood/high-impact tail, not a forecast.`,
       },
-      detail: `Tipping-point exposure is ${level.toLowerCase()} here. At ~${warming.toFixed(1)}°C of global warming (${meta.scenarioCode}, ${meta.year}), ${amocActive ? `this place sits in the North Atlantic AMOC watch region (watch score ${Math.round(amoc.score)}/100; abrupt collapse before 2100 is judged unlikely but not ruled out, and process models such as Baker et al. 2025 are more sceptical than statistical estimates such as Ditlevsen). ${isUK ? 'If AMOC collapsed, GB arable land could fall from ~32% to ~7% (Ritchie et al. 2020).' : 'If AMOC collapsed it would reshuffle North Atlantic and European weather, shift tropical rain belts and disrupt fisheries and coastal economies.'}` : 'the main global tipping risks are coral reef loss (>99% at 2°C), ice-sheet commitment, permafrost and biome shifts; this place is outside the direct AMOC watch footprint.'} ${p.coastal.applicable ? `At this coastal point, global mean sea level rises +${slr?.median.toFixed(2)} m by 2100 (likely +${slr?.low.toFixed(2)}–${slr?.high.toFixed(2)} m), on top of local elevation and storm surge.` : ''} This is a risk watch, not a dated forecast or a collapse probability.`,
+      detail: `Tipping-point exposure is ${level.toLowerCase()} here. At ~${warming.toFixed(1)}°C of global warming (${meta.scenarioCode}, ${meta.year}), ${amocActive ? `this place sits in the North Atlantic AMOC watch region (watch score ${Math.round(amoc.score)}/100; abrupt collapse before 2100 is judged unlikely but not ruled out, and process models such as Baker et al. 2025 are more sceptical than statistical estimates such as Ditlevsen). ${isUK ? 'If AMOC collapsed, GB arable land could fall from ~32% to ~7% (Ritchie et al. 2020).' : 'If AMOC collapsed it would reshuffle North Atlantic and European weather, shift tropical rain belts and disrupt fisheries and coastal economies.'}` : 'the main global tipping risks are coral reef loss (>99% at 2°C), ice-sheet commitment, permafrost and biome shifts; this place is outside the direct AMOC watch footprint.'} ${p.coastal.applicable ? `At this coastal point, ${slr?.regional ? 'regional AR6' : 'global mean'} sea level rises +${slr?.median.toFixed(2)} m by 2100 (17–83% range +${slr?.low.toFixed(2)}–${slr?.high.toFixed(2)} m), on top of local elevation and storm surge.` : ''} This is a risk watch, not a dated forecast or a collapse probability.`,
       sources: src('ar6wg1', 'ar6wg2', 'amckay', 'gtp', 'baker', ...(amocActive ? ['ditlevsen'] : []), ...(isUK ? ['ritchie'] : [])),
     });
   }
@@ -490,8 +490,8 @@ export function buildAxisMatrix({ bundle, meta, p, hazards, extreme, migration, 
     const score = round1(b.score ?? 50);
     const level = band(score);
     const capacity = score < 25 ? 'Strong' : score < 45 ? 'Moderate' : score < 65 ? 'Limited' : score < 80 ? 'Weak' : 'Very weak';
-    agents.push({
-      key: 'adaptation', title: 'Adaptation & fiscal capacity', agent: 'Adaptation & fiscal capacity agent', question: AXES[9].question,
+    areas.push({
+      key: 'adaptation', title: 'Adaptation & fiscal capacity', question: AXES[9].question,
       score, level: level, confidence: confidenceFor(b, ''), basis: basisLabel(b, ''), countrySpecific: b.basis === 'country',
       metrics: [
         { label: `GDP per person (PPP, ${countryName})`, value: gdpPc !== null ? `US$${fmtInt(gdpPc)}` : 'Country data missing', note: `World Bank, ${indYear('gdpPcPPP') || indYear('gdpPc') || 'latest'}; higher income means more fiscal and household capacity` },
@@ -509,11 +509,11 @@ export function buildAxisMatrix({ bundle, meta, p, hazards, extreme, migration, 
   }
 
   // ---------- Country × comparator matrix for the heatmap table ----------
-  // Country column = this place's axis agent scores for the selected year/pathway (country indicators + local projections).
+  // Country column = this place's area scores for the selected year/pathway (country indicators + local projections).
   // Region/income/world columns = static baseline vulnerability averages (country indicators only).
-  const agentByKey = Object.fromEntries(agents.map((a) => [a.key, a]));
+  const areaByKey = Object.fromEntries(areas.map((a) => [a.key, a]));
   const cols = [
-    { key: 'country', label: `${countryName} · ${meta.year}`, scoreFor: (k) => (agentByKey[k]?.score ?? null), proxiedFor: (k) => !agentByKey[k]?.countrySpecific },
+    { key: 'country', label: `${countryName} · ${meta.year}`, scoreFor: (k) => (areaByKey[k]?.score ?? null), proxiedFor: (k) => !areaByKey[k]?.countrySpecific },
     { key: 'region', label: `${regionKey || 'Region'} baseline`, scoreFor: (k) => (regionAgg?.[k] ?? worldAgg?.[k] ?? null), proxiedFor: () => false },
     { key: 'income', label: `${incomeName} baseline`, scoreFor: (k) => (incomeAgg?.[k] ?? worldAgg?.[k] ?? null), proxiedFor: () => false },
     { key: 'world', label: 'World baseline', scoreFor: (k) => (worldAgg?.[k] ?? null), proxiedFor: () => false },
@@ -521,7 +521,6 @@ export function buildAxisMatrix({ bundle, meta, p, hazards, extreme, migration, 
   const rows = AXES.map((ax) => ({
     key: ax.key,
     title: ax.title,
-    agent: ax.agent,
     cells: Object.fromEntries(cols.map((col) => {
       let s = col.scoreFor(ax.key);
       let proxied = Boolean(col.proxiedFor?.(ax.key));
@@ -532,7 +531,7 @@ export function buildAxisMatrix({ bundle, meta, p, hazards, extreme, migration, 
       return [col.key, { score: s === null || s === undefined ? null : Math.round(s), level: band(s), proxied }];
     })),
   }));
-  const countryAxes = agents.filter((a) => a.countrySpecific).length;
+  const countryAxes = areas.filter((a) => a.countrySpecific).length;
   return {
     country: {
       iso3: wbCountry?.iso3 || iso3 || null,
@@ -553,10 +552,10 @@ export function buildAxisMatrix({ bundle, meta, p, hazards, extreme, migration, 
     year: meta.year,
     scenarioCode: meta.scenarioCode,
     rows,
-    agents,
-    coverage: { countryAxes, proxyAxes: agents.length - countryAxes, totalAxes: agents.length },
+    areas,
+    coverage: { countryAxes, proxyAxes: areas.length - countryAxes, totalAxes: areas.length },
     source: { label: 'World Bank Open Data (WDI) + place climate projections', url: 'https://data.worldbank.org/' },
     generatedAt: DATA.meta?.generatedAt || null,
-    note: 'Screening indices only: each axis has its own agent combining real country indicators (World Bank), local climate projections for this place and year, and published evidence. Scores run 0–100 (higher = more exposed or lower adaptive capacity). Country baseline cells are static vulnerability indicators; the per-axis cards layer the selected year and pathway on top. Missing country indicators use income-group or regional averages and are labelled as proxies. No country-specific death toll is invented for places without a documented local heat-health model; the human-toll panel carries global deaths separately.',
+    note: 'Screening indices only: each area combines real country indicators (World Bank), local climate projections for this place and year, and published evidence. Scores run 0–100 (higher = more exposed or lower adaptive capacity). Country baseline cells are static vulnerability indicators; the per-axis cards layer the selected year and pathway on top. Missing country indicators use income-group or regional averages and are labelled as proxies. No country-specific death toll is invented for places without a documented local heat-health model; the human-toll panel carries global deaths separately.',
   };
 }

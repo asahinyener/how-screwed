@@ -30,6 +30,81 @@ export function heatScore({ hd35, hd40, tr, hi35, hi39, baseHd35 }) {
   return round2(0.20 * sA + 0.15 * sB + 0.25 * sD + 0.20 * sE + 0.10 * sC + 0.10 * sChange);
 }
 
+/**
+ * Heat relative to what this place is built for (index v2).
+ *
+ * Fixed 35/40 °C thresholds score London, Berlin or Vancouver as ~0 even though heat there already
+ * kills thousands (Europe: >60,000 heat-related deaths in summer 2022, Ballester et al. 2023,
+ * Nature Medicine). Mortality risk rises from roughly each city's own upper temperature
+ * percentiles, not from one global number, so we also score:
+ *   - extra days/yr above the local 1995–2014 95th percentile of daily maximum temperature
+ *   - how much hotter the hottest day of the year becomes
+ * Returns null when the local-relative inputs are missing (the absolute score is then used alone).
+ */
+export function heatChangeScore({ tx95p, txx, baseTxx, wsdi, baseWsdi }) {
+  const has = (v) => v !== null && v !== undefined && Number.isFinite(Number(v));
+  if (!has(tx95p)) return null;
+  const extraDays = Math.max(0, Number(tx95p) - 18.25);
+  const sDays = interp(extraDays, [[0, 0], [10, 14], [20, 28], [40, 48], [60, 62], [90, 76], [130, 87], [200, 96], [300, 100]]);
+  if (!has(txx) || !has(baseTxx)) return round2(sDays);
+  const sPeak = interp(Math.max(0, Number(txx) - Number(baseTxx)), [[0, 0], [1, 15], [2, 32], [3, 48], [4, 62], [5, 75], [6, 85], [8, 100]]);
+  if (!has(wsdi) || !has(baseWsdi)) return round2(0.6 * sDays + 0.4 * sPeak);
+  // Heatwave length: extra days a year spent in runs of 6 or more unusually hot days.
+  const sSpell = interp(Math.max(0, Number(wsdi) - Number(baseWsdi)), [[0, 0], [10, 20], [25, 38], [50, 58], [100, 78], [200, 95], [300, 100]]);
+  return round2(0.5 * sDays + 0.3 * sPeak + 0.2 * sSpell);
+}
+
+/** Either route to dangerous heat counts; when both apply they compound (never above 100). */
+export function combineHeat(absolute, change) {
+  if (change === null || change === undefined) return absolute;
+  if (absolute === null || absolute === undefined) return change;
+  const hi = Math.max(absolute, change), lo = Math.min(absolute, change);
+  return round2(hi + 0.25 * lo * (1 - hi / 100));
+}
+
+/** Two dangers with a shared cause: the worse one counts in full, the other adds a little. Never above 100. */
+export const compound = (a, b) => combineHeat(a ?? null, b ?? null);
+
+/**
+ * What goes into the overall score. Dangers that share a cause are paired first, so one dry spell or one wet
+ * storm is not counted twice: drought with wildfire weather, downpours with river floods.
+ */
+export function families({ heat, dry, fire, wet, flood, water, coastal, storm }) {
+  return { heat, dry: compound(dry, fire), wet: compound(wet, flood), water, coastal, storm };
+}
+
+/** WRI river-flood category (0 low .. 4 extremely high) scored, then scaled by how much heavier 5-day rain gets. */
+// Scored by yearly odds like hurricanes: "extremely high" means about 1 person in 100 or more flooded each year.
+export const RIVER_SCORES = [5, 15, 28, 42, 60];
+export function riverCategory(label) {
+  const s = String(label || '').toLowerCase();
+  return ['low - medium', 'medium - high', 'high', 'extremely'].reduce((c, k, i) => (s.startsWith(k) ? i + 1 : c), s.startsWith('low') ? 0 : null);
+}
+export function floodScore(category, rx5day, baseRx5day) {
+  if (category === null || category === undefined) return null;
+  const change = Number.isFinite(rx5day) && baseRx5day > 0 ? Math.max(0.85, Math.min(1.5, rx5day / baseRx5day)) : 1;
+  return round2(Math.min(100, RIVER_SCORES[category] * change));
+}
+
+/** Worst-first weights: the worst hazard counts 55%, the second 30%, the third 15%. */
+export const RANK_WEIGHTS = [0.55, 0.30, 0.15];
+
+/**
+ * Combine hazards worst-first (an ordered weighted average). Being safe from one hazard does not
+ * make you safer from another, so low scores cannot average a severe one away.
+ * Returns { score, weights } with the weights actually applied to each key.
+ */
+export function combineHazards(pillars) {
+  const active = Object.entries(pillars).filter(([, v]) => v !== null && v !== undefined && Number.isFinite(Number(v)))
+    .sort((a, b) => b[1] - a[1]);
+  const used = RANK_WEIGHTS.slice(0, active.length);
+  const sum = used.reduce((a, b) => a + b, 0) || 1;
+  const weights = {};
+  let score = 0;
+  active.forEach(([k, v], i) => { weights[k] = (used[i] || 0) / sum; score += weights[k] * v; });
+  return { score: round2(score), weights };
+}
+
 export function dryScore({ spei12, cdd, pr, basePr }) {
   const dryness = Math.max(0, -n(spei12));
   const sSpei = interp(dryness, [[0, 0], [0.25, 8], [0.5, 20], [0.75, 35], [1.0, 50], [1.25, 65], [1.5, 78], [2.0, 92], [2.5, 100]]);
@@ -40,25 +115,32 @@ export function dryScore({ spei12, cdd, pr, basePr }) {
   return round2(0.50 * sSpei + 0.25 * sCdd + 0.25 * sPr);
 }
 
-export function wetScore({ rx5day, rx1day, baseRx5day, baseRx1day }) {
+export function wetScore({ rx5day, rx1day, baseRx5day, baseRx1day, r95p, baseR95p }) {
   const rx5 = Math.max(0, n(rx5day));
   const rx1 = Math.max(0, n(rx1day));
   const sRx5 = interp(rx5, [[10, 0], [25, 6], [50, 15], [75, 24], [100, 33], [150, 48], [200, 62], [300, 78], [400, 88], [600, 97], [800, 100]]);
   const sRx1 = interp(rx1, [[5, 0], [10, 5], [25, 15], [50, 30], [75, 42], [100, 52], [150, 68], [200, 80], [300, 93], [400, 100]]);
   const ratio = rx5 / Math.max(n(baseRx5day), 5.0);
   const sRatio = interp(ratio, [[1.0, 0], [1.05, 8], [1.1, 18], [1.2, 35], [1.35, 55], [1.5, 70], [1.75, 85], [2.0, 94], [2.5, 100]]);
-  const sRatioEff = Math.min(sRatio, sRx5 + 30);
+  // Rain falling on extreme days (above the local 95th percentile), as a multiple of the past.
+  const has = (v) => v !== null && v !== undefined && Number.isFinite(Number(v));
+  const sHeavy = has(r95p) && has(baseR95p) ? interp(Number(r95p) / Math.max(Number(baseR95p), 20), [[1, 0], [1.1, 10], [1.25, 28], [1.5, 50], [2, 75], [3, 100]]) : 0;
+  const sRatioEff = Math.min(Math.max(sRatio, sHeavy), sRx5 + 30);
   return round2(0.45 * sRx5 + 0.25 * sRx1 + 0.30 * sRatioEff);
 }
 
 export function landScore(heat, dry, wet) {
-  const avg = 0.40 * heat + 0.35 * dry + 0.25 * wet;
-  return round2(0.65 * avg + 0.35 * Math.max(heat, dry, wet));
+  return combineHazards({ heat, dry, wet }).score;
 }
 
+/**
+ * Water use is a slow pressure (limits, prices), not a danger that hurts people overnight, so it tops out at 70.
+ * Without this, a basin with heavy water use outranked floods, storms and deadly heat.
+ */
+export const WATER_SHARE = 0.7;
 export function waterStressScore(ratio) {
   if (ratio === null || ratio === undefined || Number.isNaN(Number(ratio))) return null;
-  return round2(interp(Math.max(0, Number(ratio)), [[0, 0], [0.1, 8], [0.2, 20], [0.3, 32], [0.4, 45], [0.6, 68], [0.8, 84], [1.0, 94], [1.5, 100]]));
+  return round2(WATER_SHARE * interp(Math.max(0, Number(ratio)), [[0, 0], [0.1, 8], [0.2, 20], [0.3, 32], [0.4, 45], [0.6, 68], [0.8, 84], [1.0, 94], [1.5, 100]]));
 }
 
 export function waterStressLabel(ratio) {

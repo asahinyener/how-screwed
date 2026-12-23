@@ -1,4 +1,17 @@
-/** WRI Aqueduct 4.0 point lookup via the public Esri Living Atlas feature service. */
+/** WRI Aqueduct 4.0 at a point: from the baked table for the app's own cities, else the public Esri Living Atlas service. */
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+let baked = null;
+try { baked = JSON.parse(fs.readFileSync(path.join(path.dirname(fileURLToPath(import.meta.url)), 'data', 'aqueduct_places.json'), 'utf8')); } catch { /* not baked: ask live */ }
+/** [baseline, future] attributes exactly as the service returns them (scripts/bake_aqueduct_places.py), or null. */
+function bakedBasins(lat, lon) {
+  const at = baked?.places[`${Number(lat).toFixed(3)},${Number(lon).toFixed(3)}`];
+  const row = (names, values) => Object.fromEntries(names.map((n, i) => [n, values[i]]));
+  return at ? [row(baked.baseFields, baked.base[at[0]]), row(baked.futureFields, baked.future[at[1]])] : null;
+}
+
 const SERVICE = 'https://services.arcgis.com/P3ePLMYs2RVChkJx/arcgis/rest/services/aqueduct_water_risk/FeatureServer';
 
 const BASE_FIELDS = [
@@ -49,9 +62,8 @@ async function queryLayer(layer, lat, lon, outFields, timeoutMs = 14000) {
 }
 
 export async function fetchAqueduct(lat, lon) {
-  // Sequential queries are gentler on the public feature service; retries absorb its occasional 502/503s.
-  const base = await queryLayer(1, lat, lon, BASE_FIELDS);
-  const future = await queryLayer(0, lat, lon, FUTURE_FIELDS);
+  // Live, both layers at once: each takes one to nine seconds and the visitor waits for both. Retries absorb occasional 502/503s.
+  const [base, future] = bakedBasins(lat, lon) || await Promise.all([queryLayer(1, lat, lon, BASE_FIELDS), queryLayer(0, lat, lon, FUTURE_FIELDS)]);
   if (!base && !future) return { ok: false, error: 'No Aqueduct basin found for this point' };
   const out = {
     ok: true,
@@ -102,5 +114,8 @@ export async function fetchAqueduct(lat, lon) {
 
 function num(v) {
   if (v === null || v === undefined || v === '' || Number.isNaN(Number(v))) return null;
-  return Number(v);
+  const n = Number(v);
+  // WRI Aqueduct uses ±9999 as a missing/no-data sentinel; never treat it as a ratio/score.
+  if (!Number.isFinite(n) || n === 9999 || n === -9999 || Math.abs(n) >= 1000) return null;
+  return n;
 }
