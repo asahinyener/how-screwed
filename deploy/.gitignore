@@ -1,0 +1,5 @@
+# Local deploy settings (DOMAIN, optional overrides) — never commit
+.env
+# Optional local bind-mount cache directory
+cache/
+*.log

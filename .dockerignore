@@ -1,0 +1,15 @@
+node_modules
+.venv
+dist
+.git
+.gitignore
+data/raw
+server/cache/bundle_*.json
+*.log
+server/cache/lowland_*.json
+# Only needed to build data, not to run the app (see server/data/CLIMATE_0P25.md)
+server/data/climate_0p25.bin
+server/data/heat_0p25.bin
+server/data/*.npz
+research
+server/cache/heat_offsets.json

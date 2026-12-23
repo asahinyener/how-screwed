@@ -1,0 +1,88 @@
+# Production Compose stack for a single VM (Oracle Always Free Ampere A1, cheap VPS,
+# or a home server). Run from the deploy/ directory:
+#
+#   cp .env.example .env     # set DOMAIN=your.domain (DNS A/AAAA -> VM public IP)
+#   docker compose --profile proxy up -d --build      # app + Caddy automatic HTTPS
+#   docker compose up -d --build                      # app only (e.g. Cloudflare Tunnel)
+#
+# Ports: app listens on 8787 inside the Compose network and is published only on
+# 127.0.0.1:8787 for local health checks / prewarming. Caddy (optional profile
+# "proxy") publishes 80/443 and terminates TLS.
+#
+# Cache persistence: server/research.js reads CACHE_DIR (default server/cache).
+# The root Dockerfile sets ENV CACHE_DIR=/data/cache and creates /data/cache; the
+# named volume below is mounted there, so report bundles survive restarts,
+# rebuilds and redeploys.
+#
+# Build note: the root Dockerfile is self-contained for clean clones — its build
+# stage runs `node scripts/ensure-data.mjs` to fetch the git-ignored ~310 MB
+# baked archives when they are absent (it skips the download when data/baked/
+# is already present locally).
+#
+# Memory: measured server RSS is ~523 MB after requests; the 1536 MB limit leaves
+# headroom for Node, in-memory report cache and page cache. Give the VM >= 2 GB.
+#
+# Runtime env:
+#   RATE_LIMIT_PER_MIN — per-IP /api request budget per minute (default 600;
+#     0 disables; /api/health is exempt; 429 + Retry-After + X-RateLimit-* headers).
+#   TRUST_PROXY — Express trust proxy (default true). Keep true behind Caddy or
+#     Cloudflare Tunnel so per-IP limits key on the real client address; set
+#     false only if the app is exposed directly without a trusted proxy.
+
+services:
+  app:
+    build:
+      context: ..
+      dockerfile: Dockerfile
+    image: how-screwed:local
+    restart: unless-stopped
+    environment:
+      NODE_ENV: production
+      PORT: "8787"
+      CACHE_DIR: /data/cache
+      RATE_LIMIT_PER_MIN: ${RATE_LIMIT_PER_MIN:-600}
+      TRUST_PROXY: ${TRUST_PROXY:-true}
+    ports:
+      # Loopback only: expose the app through Caddy or Cloudflare Tunnel, not directly.
+      - "127.0.0.1:8787:8787"
+    volumes:
+      - cache-data:/data/cache
+    mem_limit: 1536m
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "node",
+          "-e",
+          "fetch('http://127.0.0.1:8787/api/health').then(r=>{if(!r.ok)process.exit(1)}).catch(()=>process.exit(1))",
+        ]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+    stop_grace_period: 15s
+
+  caddy:
+    image: caddy:2-alpine
+    profiles: ["proxy"]
+    restart: unless-stopped
+    depends_on:
+      app:
+        condition: service_healthy
+    environment:
+      # Default only keeps `docker compose config` valid for local smoke tests;
+      # set a real domain in deploy/.env for automatic Let's Encrypt HTTPS.
+      DOMAIN: ${DOMAIN:-localhost}
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+      - caddy-config:/config
+
+volumes:
+  cache-data:
+  caddy-data:
+  caddy-config:

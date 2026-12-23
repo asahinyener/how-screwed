@@ -7,3 +7,11 @@ data/baked/cckp_0p5.bin
 data/baked/hd30_0p5.bin
 *.log
 .DS_Store
+__pycache__/
+server/cache/lowland_*.json
+# Too big for GitHub; see server/data/CLIMATE_0P25.md
+server/data/climate_0p25.bin
+server/cache/heat_offsets.json
+# Local notes and generated reports
+research/
+validation/
