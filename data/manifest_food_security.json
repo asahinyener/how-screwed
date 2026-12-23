@@ -1,0 +1,11 @@
+{
+ "dataset": "FAOSTAT Suite of Food Security Indicators (Food Security and Nutrition domain)",
+ "producingInstitution": "Food and Agriculture Organization of the United Nations (FAO), Statistics Division",
+ "url": "https://bulks-faostat.fao.org/production/Food_Security_Data_E_All_Data_(Normalized).zip",
+ "portal": "https://www.fao.org/faostat/en/#data/FS",
+ "licence": "FAO statistical database terms \u2014 CC BY 4.0 plus no-endorsement/no-promotion conditions; cite FAO",
+ "note": "National annual / 3-year-average indicators, not city-level. Cereal import dependency measures reliance on imported cereals, distinct from local production climate hazard.",
+ "acquiredAt": "2026-12-20T03:32:38Z",
+ "bytes": 2199068,
+ "sha256": "dc5b604debef710317979d563028b13daf2b8a0e1d5b6a9d2761c1001e114a9b"
+}

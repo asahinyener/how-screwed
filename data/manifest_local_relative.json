@@ -1,0 +1,912 @@
+{
+ "dataset": "CCKP CMIP6 local-relative climate extremes and impact indicators (0.25\u00b0)",
+ "producingInstitution": "World Bank Climate Change Knowledge Portal (CCKP) / NASA NEX-GDDP-CMIP6 multi-model ensemble",
+ "sourceUrl": "https://climateknowledgeportal.worldbank.org/",
+ "doi": "10.57966/b54h-7s87 (CCKP CMIP6 0.25\u00b0); 10.7917/OFSG3345 (NEX-GDDP-CMIP6)",
+ "licence": "CC0 / CMIP6 terms via CCKP (see CCKP data citation and CMIP6 terms of use)",
+ "grid": {
+  "nlat": 721,
+  "nlon": 1440,
+  "lat_min": -90.0,
+  "lon_min": -180.0,
+  "res": 0.25
+ },
+ "baseline": "1995-2014",
+ "periods": {
+  "2020-2039": "2030",
+  "2040-2059": "2050",
+  "2060-2079": "2070",
+  "2080-2099": "2090"
+ },
+ "scenarios": [
+  "ssp126",
+  "ssp245",
+  "ssp370",
+  "ssp585"
+ ],
+ "variables": {
+  "tx95p": {
+   "label": "Days above local 95th-percentile maximum temperature",
+   "units": "days/yr",
+   "baselineNote": "1995\u20132014 local 95th percentile = 5% of days (constant 18.25 days/yr)",
+   "product": "anomaly"
+  },
+  "wsdi": {
+   "label": "Warm Spell Duration Index",
+   "units": "days/yr",
+   "baselineNote": "days in warm spells (\u22656 consecutive days with Tmax above local 1995\u20132014 p90)",
+   "product": "anomaly"
+  },
+  "r95p": {
+   "label": "Precipitation above local 95th-percentile wet day",
+   "units": "mm/yr",
+   "baselineNote": "total annual precipitation from days above local 1995\u20132014 p95",
+   "product": "anomaly"
+  },
+  "gsl": {
+   "label": "Growing season length",
+   "units": "days/yr",
+   "baselineNote": "1995\u20132014 climatology",
+   "product": "anomaly"
+  },
+  "fd": {
+   "label": "Frost days (Tmin < 0\u00b0C)",
+   "units": "days/yr",
+   "baselineNote": "1995\u20132014 climatology",
+   "product": "anomaly"
+  }
+ },
+ "acquiredAt": "2026-12-20T02:50:54Z",
+ "items": [
+  {
+   "v": "tx95p",
+   "scenario": "baseline",
+   "period": "1995-2014",
+   "pct": "median",
+   "key": "data/cmip6-x0.25/tx95p/ensemble-all-historical/climatology-tx95p-annual-mean_cmip6-x0.25_ensemble-all-historical_climatology_median_1995-2014.nc",
+   "rel": "lr/tx95p_historical_1995-2014.nc",
+   "bytes": 4205644,
+   "sha256": "a5de8922123a23f1d70e13ce4d63116eead935d3193629b809a20009dd3922dc"
+  },
+  {
+   "v": "tx95p",
+   "scenario": "ssp126",
+   "period": "2020-2039",
+   "pct": "median",
+   "key": "data/cmip6-x0.25/tx95p/ensemble-all-ssp126/anomaly-tx95p-annual-mean_cmip6-x0.25_ensemble-all-ssp126_climatology_median_2020-2039.nc",
+   "rel": "lr/tx95p_ssp126_2020-2039.nc",
+   "bytes": 8360044,
+   "sha256": "2f60a5849996af1c43af2fc452c9c16553718f17efef66051671acd1a7b97866"
+  },
+  {
+   "v": "tx95p",
+   "scenario": "ssp126",
+   "period": "2040-2059",
+   "pct": "median",
+   "key": "data/cmip6-x0.25/tx95p/ensemble-all-ssp126/anomaly-tx95p-annual-mean_cmip6-x0.25_ensemble-all-ssp126_climatology_median_2040-2059.nc",
+   "rel": "lr/tx95p_ssp126_2040-2059.nc",
+   "bytes": 8360044,
+   "sha256": "4ca1325136486d4a0724270febdc50ec433e88e2e5da9c944bc2e937183bd485"
+  },
+  {
+   "v": "tx95p",
+   "scenario": "ssp126",
+   "period": "2060-2079",
+   "pct": "median",
+   "key": "data/cmip6-x0.25/tx95p/ensemble-all-ssp126/anomaly-tx95p-annual-mean_cmip6-x0.25_ensemble-all-ssp126_climatology_median_2060-2079.nc",
+   "rel": "lr/tx95p_ssp126_2060-2079.nc",
+   "bytes": 8360044,
+   "sha256": "73db26d09a6dcc536a513f92519c29662b5e189ce8230f228bc3b38113890d13"
+  },
+  {
+   "v": "tx95p",
+   "scenario": "ssp126",
+   "period": "2080-2099",
+   "pct": "median",
+   "key": "data/cmip6-x0.25/tx95p/ensemble-all-ssp126/anomaly-tx95p-annual-mean_cmip6-x0.25_ensemble-all-ssp126_climatology_median_2080-2099.nc",
+   "rel": "lr/tx95p_ssp126_2080-2099.nc",
+   "bytes": 8360044,
+   "sha256": "a3f90fd8ccc652520bc7f62af7e1f75abb8b5ac1de00d76731af135d4de2e291"
+  },
+  {
+   "v": "tx95p",
+   "scenario": "ssp245",
+   "period": "2020-2039",
+   "pct": "median",
+   "key": "data/cmip6-x0.25/tx95p/ensemble-all-ssp245/anomaly-tx95p-annual-mean_cmip6-x0.25_ensemble-all-ssp245_climatology_median_2020-2039.nc",
+   "rel": "lr/tx95p_ssp245_2020-2039.nc",
+   "bytes": 8360028,
+   "sha256": "7f3e9066cdb0b58f3402b888e94a9a12e626052d37769b8deae14ed8ce070737"
+  },
+  {
+   "v": "tx95p",
+   "scenario": "ssp245",
+   "period": "2040-2059",
+   "pct": "median",
+   "key": "data/cmip6-x0.25/tx95p/ensemble-all-ssp245/anomaly-tx95p-annual-mean_cmip6-x0.25_ensemble-all-ssp245_climatology_median_2040-2059.nc",
+   "rel": "lr/tx95p_ssp245_2040-2059.nc",
+   "bytes": 8360028,
+   "sha256": "d69186b76613e33bba5391ef1ed1c19757aa20c235cb3022a5e9942e9375bc95"
+  },
+  {
+   "v": "tx95p",
+   "scenario": "ssp245",
+   "period": "2060-2079",
+   "pct": "median",
+   "key": "data/cmip6-x0.25/tx95p/ensemble-all-ssp245/anomaly-tx95p-annual-mean_cmip6-x0.25_ensemble-all-ssp245_climatology_median_2060-2079.nc",
+   "rel": "lr/tx95p_ssp245_2060-2079.nc",
+   "bytes": 8360028,
+   "sha256": "6ae01cc07a4e0268ddda7912453262cd272ea5030d791f0010bf147aef396725"
+  },
+  {
+   "v": "tx95p",
+   "scenario": "ssp245",
+   "period": "2080-2099",
+   "pct": "median",
+   "key": "data/cmip6-x0.25/tx95p/ensemble-all-ssp245/anomaly-tx95p-annual-mean_cmip6-x0.25_ensemble-all-ssp245_climatology_median_2080-2099.nc",
+   "rel": "lr/tx95p_ssp245_2080-2099.nc",
+   "bytes": 8360028,
+   "sha256": "c637cf252c93f0ff24c1a92a764f70becb67f868ffe578c100b0fe6cbe15422b"
+  },
+  {
+   "v": "tx95p",
+   "scenario": "ssp370",
+   "period": "2020-2039",
+   "pct": "median",
+   "key": "data/cmip6-x0.25/tx95p/ensemble-all-ssp370/anomaly-tx95p-annual-mean_cmip6-x0.25_ensemble-all-ssp370_climatology_median_2020-2039.nc",
+   "rel": "lr/tx95p_ssp370_2020-2039.nc",
+   "bytes": 8359964,
+   "sha256": "61d39e17f9cbc4b15f48504d12999041194e23cdb537608b2bfe4064ca6366c3"
+  },
+  {
+   "v": "tx95p",
+   "scenario": "ssp370",
+   "period": "2040-2059",
+   "pct": "median",
+   "key": "data/cmip6-x0.25/tx95p/ensemble-all-ssp370/anomaly-tx95p-annual-mean_cmip6-x0.25_ensemble-all-ssp370_climatology_median_2040-2059.nc",
+   "rel": "lr/tx95p_ssp370_2040-2059.nc",
+   "bytes": 8359964,
+   "sha256": "1daf5a93e5830cf45b2e1f5743e1e90831fa58b4167948184a4b8e482ecb6d41"
+  },
+  {
+   "v": "tx95p",
+   "scenario": "ssp370",
+   "period": "2060-2079",
+   "pct": "median",
+   "key": "data/cmip6-x0.25/tx95p/ensemble-all-ssp370/anomaly-tx95p-annual-mean_cmip6-x0.25_ensemble-all-ssp370_climatology_median_2060-2079.nc",
+   "rel": "lr/tx95p_ssp370_2060-2079.nc",
+   "bytes": 8359964,
+   "sha256": "e45127d0a8e96e47f43aed8754ca5d829e45c8b59fdb8a585df500d810ff2460"
+  },
+  {
+   "v": "tx95p",
+   "scenario": "ssp370",
+   "period": "2080-2099",
+   "pct": "median",
+   "key": "data/cmip6-x0.25/tx95p/ensemble-all-ssp370/anomaly-tx95p-annual-mean_cmip6-x0.25_ensemble-all-ssp370_climatology_median_2080-2099.nc",
+   "rel": "lr/tx95p_ssp370_2080-2099.nc",
+   "bytes": 8359964,
+   "sha256": "bec29f8cb11aeef93bf86417e3bb5eb3239a56c9af8622f17cbdea180d0c5209"
+  },
+  {
+   "v": "tx95p",
+   "scenario": "ssp585",
+   "period": "2020-2039",
+   "pct": "median",
+   "key": "data/cmip6-x0.25/tx95p/ensemble-all-ssp585/anomaly-tx95p-annual-mean_cmip6-x0.25_ensemble-all-ssp585_climatology_median_2020-2039.nc",
+   "rel": "lr/tx95p_ssp585_2020-2039.nc",
+   "bytes": 8360060,
+   "sha256": "df02933d7841b7bc6e8c14b29a8466d7f94b8b93723fc6435a9857dcdd3fc598"
+  },
+  {
+   "v": "tx95p",
+   "scenario": "ssp585",
+   "period": "2040-2059",
+   "pct": "median",
+   "key": "data/cmip6-x0.25/tx95p/ensemble-all-ssp585/anomaly-tx95p-annual-mean_cmip6-x0.25_ensemble-all-ssp585_climatology_median_2040-2059.nc",
+   "rel": "lr/tx95p_ssp585_2040-2059.nc",
+   "bytes": 8360060,
+   "sha256": "b3809635212345f0d451e218bfc7750b857878c30fe62331aab46db372b0a445"
+  },
+  {
+   "v": "tx95p",
+   "scenario": "ssp585",
+   "period": "2060-2079",
+   "pct": "median",
+   "key": "data/cmip6-x0.25/tx95p/ensemble-all-ssp585/anomaly-tx95p-annual-mean_cmip6-x0.25_ensemble-all-ssp585_climatology_median_2060-2079.nc",
+   "rel": "lr/tx95p_ssp585_2060-2079.nc",
+   "bytes": 8360060,
+   "sha256": "539ac37f179f5ee9931683952942112ca57f64da7fc5d6f0545f82433f9a273b"
+  },
+  {
+   "v": "tx95p",
+   "scenario": "ssp585",
+   "period": "2080-2099",
+   "pct": "median",
+   "key": "data/cmip6-x0.25/tx95p/ensemble-all-ssp585/anomaly-tx95p-annual-mean_cmip6-x0.25_ensemble-all-ssp585_climatology_median_2080-2099.nc",
+   "rel": "lr/tx95p_ssp585_2080-2099.nc",
+   "bytes": 8360060,
+   "sha256": "e2a5402f179edb292932ca7a632e60c10f0755ef9689f3e743dfc4413d0426bd"
+  },
+  {
+   "v": "wsdi",
+   "scenario": "baseline",
+   "period": "1995-2014",
+   "pct": "median",
+   "key": "data/cmip6-x0.25/wsdi/ensemble-all-historical/climatology-wsdi-annual-mean_cmip6-x0.25_ensemble-all-historical_climatology_median_1995-2014.nc",
+   "rel": "lr/wsdi_historical_1995-2014.nc",
+   "bytes": 1615000,
+   "sha256": "70b673418f031c5bee67276de0177f6f156f2035097f8c649635798d4d0f8749"
+  },
+  {
+   "v": "wsdi",
+   "scenario": "ssp126",
+   "period": "2020-2039",
+   "pct": "median",
+   "key": "data/cmip6-x0.25/wsdi/ensemble-all-ssp126/anomaly-wsdi-annual-mean_cmip6-x0.25_ensemble-all-ssp126_climatology_median_2020-2039.nc",
+   "rel": "lr/wsdi_ssp126_2020-2039.nc",
+   "bytes": 8360112,
+   "sha256": "e43e24b43f30704615cfb3e72c2c3de4c580f415a67ff66d0876e4d6c8905065"
+  },
+  {
+   "v": "wsdi",
+   "scenario": "ssp126",
+   "period": "2040-2059",
+   "pct": "median",
+   "key": "data/cmip6-x0.25/wsdi/ensemble-all-ssp126/anomaly-wsdi-annual-mean_cmip6-x0.25_ensemble-all-ssp126_climatology_median_2040-2059.nc",
+   "rel": "lr/wsdi_ssp126_2040-2059.nc",
+   "bytes": 8360112,
+   "sha256": "04de26389ffaa45b3306ecb28b11062b479f73a344e92ee0debcbab37c308474"
+  },
+  {
+   "v": "wsdi",
+   "scenario": "ssp126",
+   "period": "2060-2079",
+   "pct": "median",
+   "key": "data/cmip6-x0.25/wsdi/ensemble-all-ssp126/anomaly-wsdi-annual-mean_cmip6-x0.25_ensemble-all-ssp126_climatology_median_2060-2079.nc",
+   "rel": "lr/wsdi_ssp126_2060-2079.nc",
+   "bytes": 8360112,
+   "sha256": "23e7210d598f7273c0084b777ca3d27c20a89d6aecbe9a3dc535235312a58cdb"
+  },
+  {
+   "v": "wsdi",
+   "scenario": "ssp126",
+   "period": "2080-2099",
+   "pct": "median",
+   "key": "data/cmip6-x0.25/wsdi/ensemble-all-ssp126/anomaly-wsdi-annual-mean_cmip6-x0.25_ensemble-all-ssp126_climatology_median_2080-2099.nc",
+   "rel": "lr/wsdi_ssp126_2080-2099.nc",
+   "bytes": 8360112,
+   "sha256": "2e2feea13e49abf457156c3583a76209a772b29b34c14be7115b2eb8e48c05e6"
+  },
+  {
+   "v": "wsdi",
+   "scenario": "ssp245",
+   "period": "2020-2039",
+   "pct": "median",
+   "key": "data/cmip6-x0.25/wsdi/ensemble-all-ssp245/anomaly-wsdi-annual-mean_cmip6-x0.25_ensemble-all-ssp245_climatology_median_2020-2039.nc",
+   "rel": "lr/wsdi_ssp245_2020-2039.nc",
+   "bytes": 8360096,
+   "sha256": "77352806a2f33bde0a39f9be150944375cf08b3a23f3d34467232c74c36b9c30"
+  },
+  {
+   "v": "wsdi",
+   "scenario": "ssp245",
+   "period": "2040-2059",
+   "pct": "median",
+   "key": "data/cmip6-x0.25/wsdi/ensemble-all-ssp245/anomaly-wsdi-annual-mean_cmip6-x0.25_ensemble-all-ssp245_climatology_median_2040-2059.nc",
+   "rel": "lr/wsdi_ssp245_2040-2059.nc",
+   "bytes": 8360096,
+   "sha256": "b4549f2fe6aace34449d89e9664a725b0e9b7afd7d617cb783cb1494ef2d1339"
+  },
+  {
+   "v": "wsdi",
+   "scenario": "ssp245",
+   "period": "2060-2079",
+   "pct": "median",
+   "key": "data/cmip6-x0.25/wsdi/ensemble-all-ssp245/anomaly-wsdi-annual-mean_cmip6-x0.25_ensemble-all-ssp245_climatology_median_2060-2079.nc",
+   "rel": "lr/wsdi_ssp245_2060-2079.nc",
+   "bytes": 8360096,
+   "sha256": "76d036b16ff31f34af79b296bf33897b4c72ecb4374382d1e39b158dd1d0a5dd"
+  },
+  {
+   "v": "wsdi",
+   "scenario": "ssp245",
+   "period": "2080-2099",
+   "pct": "median",
+   "key": "data/cmip6-x0.25/wsdi/ensemble-all-ssp245/anomaly-wsdi-annual-mean_cmip6-x0.25_ensemble-all-ssp245_climatology_median_2080-2099.nc",
+   "rel": "lr/wsdi_ssp245_2080-2099.nc",
+   "bytes": 8360096,
+   "sha256": "207e1dd770b646c626163354551e8a100da3dd208cf8f1d7d52157967dfc67fc"
+  },
+  {
+   "v": "wsdi",
+   "scenario": "ssp370",
+   "period": "2020-2039",
+   "pct": "median",
+   "key": "data/cmip6-x0.25/wsdi/ensemble-all-ssp370/anomaly-wsdi-annual-mean_cmip6-x0.25_ensemble-all-ssp370_climatology_median_2020-2039.nc",
+   "rel": "lr/wsdi_ssp370_2020-2039.nc",
+   "bytes": 8360032,
+   "sha256": "796c6c30374710762b07d0dfdbfd565a19fc275bf870fbd4352accbcacc9de44"
+  },
+  {
+   "v": "wsdi",
+   "scenario": "ssp370",
+   "period": "2040-2059",
+   "pct": "median",
+   "key": "data/cmip6-x0.25/wsdi/ensemble-all-ssp370/anomaly-wsdi-annual-mean_cmip6-x0.25_ensemble-all-ssp370_climatology_median_2040-2059.nc",
+   "rel": "lr/wsdi_ssp370_2040-2059.nc",
+   "bytes": 8360032,
+   "sha256": "5821e89fb95dabadc9483a85372788437a15abe9954764dd0c74a0dcc9ad158e"
+  },
+  {
+   "v": "wsdi",
+   "scenario": "ssp370",
+   "period": "2060-2079",
+   "pct": "median",
+   "key": "data/cmip6-x0.25/wsdi/ensemble-all-ssp370/anomaly-wsdi-annual-mean_cmip6-x0.25_ensemble-all-ssp370_climatology_median_2060-2079.nc",
+   "rel": "lr/wsdi_ssp370_2060-2079.nc",
+   "bytes": 8360032,
+   "sha256": "b5e35f3a967e396adfcc9013c4fcf13b1ebfefb7c7004a02f75649df345ccaa5"
+  },
+  {
+   "v": "wsdi",
+   "scenario": "ssp370",
+   "period": "2080-2099",
+   "pct": "median",
+   "key": "data/cmip6-x0.25/wsdi/ensemble-all-ssp370/anomaly-wsdi-annual-mean_cmip6-x0.25_ensemble-all-ssp370_climatology_median_2080-2099.nc",
+   "rel": "lr/wsdi_ssp370_2080-2099.nc",
+   "bytes": 8360032,
+   "sha256": "661ec3cfb4d2057a732b4a7afd5c3e6eb835b75a91673f21e4d4142190ad9186"
+  },
+  {
+   "v": "wsdi",
+   "scenario": "ssp585",
+   "period": "2020-2039",
+   "pct": "median",
+   "key": "data/cmip6-x0.25/wsdi/ensemble-all-ssp585/anomaly-wsdi-annual-mean_cmip6-x0.25_ensemble-all-ssp585_climatology_median_2020-2039.nc",
+   "rel": "lr/wsdi_ssp585_2020-2039.nc",
+   "bytes": 8360128,
+   "sha256": "dbf859166b376d7f2333ec3fd908b01981fdf8755d31d62a007863fbfdb2bdb7"
+  },
+  {
+   "v": "wsdi",
+   "scenario": "ssp585",
+   "period": "2040-2059",
+   "pct": "median",
+   "key": "data/cmip6-x0.25/wsdi/ensemble-all-ssp585/anomaly-wsdi-annual-mean_cmip6-x0.25_ensemble-all-ssp585_climatology_median_2040-2059.nc",
+   "rel": "lr/wsdi_ssp585_2040-2059.nc",
+   "bytes": 8360128,
+   "sha256": "f9b1ac1fa38fd327be8c4b88115c02adf5db399e23f046550cc3e31a976a9858"
+  },
+  {
+   "v": "wsdi",
+   "scenario": "ssp585",
+   "period": "2060-2079",
+   "pct": "median",
+   "key": "data/cmip6-x0.25/wsdi/ensemble-all-ssp585/anomaly-wsdi-annual-mean_cmip6-x0.25_ensemble-all-ssp585_climatology_median_2060-2079.nc",
+   "rel": "lr/wsdi_ssp585_2060-2079.nc",
+   "bytes": 8360128,
+   "sha256": "eec566a63042029aa551d64d5e702a18c27900293127b38cfac84062b5c1aef4"
+  },
+  {
+   "v": "wsdi",
+   "scenario": "ssp585",
+   "period": "2080-2099",
+   "pct": "median",
+   "key": "data/cmip6-x0.25/wsdi/ensemble-all-ssp585/anomaly-wsdi-annual-mean_cmip6-x0.25_ensemble-all-ssp585_climatology_median_2080-2099.nc",
+   "rel": "lr/wsdi_ssp585_2080-2099.nc",
+   "bytes": 8360128,
+   "sha256": "af9a82f2a45388183a630727f1399c6a66fdd0c73965129067f66ee108fbe734"
+  },
+  {
+   "v": "r95p",
+   "scenario": "baseline",
+   "period": "1995-2014",
+   "pct": "median",
+   "key": "data/cmip6-x0.25/r95p/ensemble-all-historical/climatology-r95p-annual-mean_cmip6-x0.25_ensemble-all-historical_climatology_median_1995-2014.nc",
+   "rel": "lr/r95p_historical_1995-2014.nc",
+   "bytes": 4205636,
+   "sha256": "b10868412900eceb90c77b557e8d761ffda4f7f9da5fff0775e2995fbbbc5c45"
+  },
+  {
+   "v": "r95p",
+   "scenario": "ssp126",
+   "period": "2020-2039",
+   "pct": "median",
+   "key": "data/cmip6-x0.25/r95p/ensemble-all-ssp126/anomaly-r95p-annual-mean_cmip6-x0.25_ensemble-all-ssp126_climatology_median_2020-2039.nc",
+   "rel": "lr/r95p_ssp126_2020-2039.nc",
+   "bytes": 8360072,
+   "sha256": "639274df7803c4f1f66f13af8f2cc2c7ebdbc4cfbc249d6c40af77a927203302"
+  },
+  {
+   "v": "r95p",
+   "scenario": "ssp126",
+   "period": "2040-2059",
+   "pct": "median",
+   "key": "data/cmip6-x0.25/r95p/ensemble-all-ssp126/anomaly-r95p-annual-mean_cmip6-x0.25_ensemble-all-ssp126_climatology_median_2040-2059.nc",
+   "rel": "lr/r95p_ssp126_2040-2059.nc",
+   "bytes": 8360072,
+   "sha256": "71a6b582d6f8dbed5dc948e58adc51165bfe312a712e321e8cb3fe5a030ba92b"
+  },
+  {
+   "v": "r95p",
+   "scenario": "ssp126",
+   "period": "2060-2079",
+   "pct": "median",
+   "key": "data/cmip6-x0.25/r95p/ensemble-all-ssp126/anomaly-r95p-annual-mean_cmip6-x0.25_ensemble-all-ssp126_climatology_median_2060-2079.nc",
+   "rel": "lr/r95p_ssp126_2060-2079.nc",
+   "bytes": 8360072,
+   "sha256": "4fe2db5f80c71c873f19522de01a3c7d7058d497f86aa957cc1de35cc6b91df5"
+  },
+  {
+   "v": "r95p",
+   "scenario": "ssp126",
+   "period": "2080-2099",
+   "pct": "median",
+   "key": "data/cmip6-x0.25/r95p/ensemble-all-ssp126/anomaly-r95p-annual-mean_cmip6-x0.25_ensemble-all-ssp126_climatology_median_2080-2099.nc",
+   "rel": "lr/r95p_ssp126_2080-2099.nc",
+   "bytes": 8360072,
+   "sha256": "ec222f00d037a327b13f2bf9fbb3eabf74ee7f90b8ef071045fb78ed41d234cd"
+  },
+  {
+   "v": "r95p",
+   "scenario": "ssp245",
+   "period": "2020-2039",
+   "pct": "median",
+   "key": "data/cmip6-x0.25/r95p/ensemble-all-ssp245/anomaly-r95p-annual-mean_cmip6-x0.25_ensemble-all-ssp245_climatology_median_2020-2039.nc",
+   "rel": "lr/r95p_ssp245_2020-2039.nc",
+   "bytes": 8360056,
+   "sha256": "56ca98c5bdbeb847ebf5f00d14c1c98d91617022c02ed2d97d7a8ec71491bb67"
+  },
+  {
+   "v": "r95p",
+   "scenario": "ssp245",
+   "period": "2040-2059",
+   "pct": "median",
+   "key": "data/cmip6-x0.25/r95p/ensemble-all-ssp245/anomaly-r95p-annual-mean_cmip6-x0.25_ensemble-all-ssp245_climatology_median_2040-2059.nc",
+   "rel": "lr/r95p_ssp245_2040-2059.nc",
+   "bytes": 8360056,
+   "sha256": "6f719833490359eff0dd583a3d5db36a1fd2db1d0fad8fb44847572fec47d78a"
+  },
+  {
+   "v": "r95p",
+   "scenario": "ssp245",
+   "period": "2060-2079",
+   "pct": "median",
+   "key": "data/cmip6-x0.25/r95p/ensemble-all-ssp245/anomaly-r95p-annual-mean_cmip6-x0.25_ensemble-all-ssp245_climatology_median_2060-2079.nc",
+   "rel": "lr/r95p_ssp245_2060-2079.nc",
+   "bytes": 8360056,
+   "sha256": "9ef63956550d3187f1bbdd874cea47fa5a0238af8e76ff8c4236eb199fd6de9f"
+  },
+  {
+   "v": "r95p",
+   "scenario": "ssp245",
+   "period": "2080-2099",
+   "pct": "median",
+   "key": "data/cmip6-x0.25/r95p/ensemble-all-ssp245/anomaly-r95p-annual-mean_cmip6-x0.25_ensemble-all-ssp245_climatology_median_2080-2099.nc",
+   "rel": "lr/r95p_ssp245_2080-2099.nc",
+   "bytes": 8360056,
+   "sha256": "6d4a2208324b3498fb78ef991923597f8731ea501f629c3cc7a1eb3e05e47d11"
+  },
+  {
+   "v": "r95p",
+   "scenario": "ssp370",
+   "period": "2020-2039",
+   "pct": "median",
+   "key": "data/cmip6-x0.25/r95p/ensemble-all-ssp370/anomaly-r95p-annual-mean_cmip6-x0.25_ensemble-all-ssp370_climatology_median_2020-2039.nc",
+   "rel": "lr/r95p_ssp370_2020-2039.nc",
+   "bytes": 8359992,
+   "sha256": "2d7b04e39f354e64a96a0c0652e1cd5640a2b38cad20e1d8977ac4c626fc27e4"
+  },
+  {
+   "v": "r95p",
+   "scenario": "ssp370",
+   "period": "2040-2059",
+   "pct": "median",
+   "key": "data/cmip6-x0.25/r95p/ensemble-all-ssp370/anomaly-r95p-annual-mean_cmip6-x0.25_ensemble-all-ssp370_climatology_median_2040-2059.nc",
+   "rel": "lr/r95p_ssp370_2040-2059.nc",
+   "bytes": 8359992,
+   "sha256": "67e716e101e3048b8d7097ffd6fc6ee805b142bb9cb51b0eda586db9bfe570e6"
+  },
+  {
+   "v": "r95p",
+   "scenario": "ssp370",
+   "period": "2060-2079",
+   "pct": "median",
+   "key": "data/cmip6-x0.25/r95p/ensemble-all-ssp370/anomaly-r95p-annual-mean_cmip6-x0.25_ensemble-all-ssp370_climatology_median_2060-2079.nc",
+   "rel": "lr/r95p_ssp370_2060-2079.nc",
+   "bytes": 8359992,
+   "sha256": "c53088e0682b0be7e4fab0c5ecb851dceb092521d466a9c25dcb16ee87ed791f"
+  },
+  {
+   "v": "r95p",
+   "scenario": "ssp370",
+   "period": "2080-2099",
+   "pct": "median",
+   "key": "data/cmip6-x0.25/r95p/ensemble-all-ssp370/anomaly-r95p-annual-mean_cmip6-x0.25_ensemble-all-ssp370_climatology_median_2080-2099.nc",
+   "rel": "lr/r95p_ssp370_2080-2099.nc",
+   "bytes": 8359992,
+   "sha256": "9eb85f1ea504605bc62a7c1759c2e385902d585e6afb0aa6e5385f7e6955171c"
+  },
+  {
+   "v": "r95p",
+   "scenario": "ssp585",
+   "period": "2020-2039",
+   "pct": "median",
+   "key": "data/cmip6-x0.25/r95p/ensemble-all-ssp585/anomaly-r95p-annual-mean_cmip6-x0.25_ensemble-all-ssp585_climatology_median_2020-2039.nc",
+   "rel": "lr/r95p_ssp585_2020-2039.nc",
+   "bytes": 8360088,
+   "sha256": "b3fbbdd545b1ac0c435d252c965f286deba29e97bef5b88e6b0f557009479b66"
+  },
+  {
+   "v": "r95p",
+   "scenario": "ssp585",
+   "period": "2040-2059",
+   "pct": "median",
+   "key": "data/cmip6-x0.25/r95p/ensemble-all-ssp585/anomaly-r95p-annual-mean_cmip6-x0.25_ensemble-all-ssp585_climatology_median_2040-2059.nc",
+   "rel": "lr/r95p_ssp585_2040-2059.nc",
+   "bytes": 8360088,
+   "sha256": "3eae52fb57a90a6d572944cbc2c2d69cecb15804d0c630e7568bacf77630a17f"
+  },
+  {
+   "v": "r95p",
+   "scenario": "ssp585",
+   "period": "2060-2079",
+   "pct": "median",
+   "key": "data/cmip6-x0.25/r95p/ensemble-all-ssp585/anomaly-r95p-annual-mean_cmip6-x0.25_ensemble-all-ssp585_climatology_median_2060-2079.nc",
+   "rel": "lr/r95p_ssp585_2060-2079.nc",
+   "bytes": 8360088,
+   "sha256": "fbce9e0cb74c0a80077fcd769fcd2a721fdf3ff33422bbb97db0bf3c5039204a"
+  },
+  {
+   "v": "r95p",
+   "scenario": "ssp585",
+   "period": "2080-2099",
+   "pct": "median",
+   "key": "data/cmip6-x0.25/r95p/ensemble-all-ssp585/anomaly-r95p-annual-mean_cmip6-x0.25_ensemble-all-ssp585_climatology_median_2080-2099.nc",
+   "rel": "lr/r95p_ssp585_2080-2099.nc",
+   "bytes": 8360088,
+   "sha256": "6c7045299bc77eae9037e629569cdd779275806260c3b49b3ee7ca086e8e4c4b"
+  },
+  {
+   "v": "gsl",
+   "scenario": "baseline",
+   "period": "1995-2014",
+   "pct": "median",
+   "key": "data/cmip6-x0.25/gsl/ensemble-all-historical/climatology-gsl-annual-mean_cmip6-x0.25_ensemble-all-historical_climatology_median_1995-2014.nc",
+   "rel": "lr/gsl_historical_1995-2014.nc",
+   "bytes": 594531,
+   "sha256": "3f045b63865aa4672a843abf2e113f14938253334b59ee1d420b9e51411c8fc3"
+  },
+  {
+   "v": "gsl",
+   "scenario": "ssp126",
+   "period": "2020-2039",
+   "pct": "median",
+   "key": "data/cmip6-x0.25/gsl/ensemble-all-ssp126/anomaly-gsl-annual-mean_cmip6-x0.25_ensemble-all-ssp126_climatology_median_2020-2039.nc",
+   "rel": "lr/gsl_ssp126_2020-2039.nc",
+   "bytes": 8360784,
+   "sha256": "862d85dde9b973e8f4a255e042ef96f9f499a5b5e6fadc5939bee708b72f319a"
+  },
+  {
+   "v": "gsl",
+   "scenario": "ssp126",
+   "period": "2040-2059",
+   "pct": "median",
+   "key": "data/cmip6-x0.25/gsl/ensemble-all-ssp126/anomaly-gsl-annual-mean_cmip6-x0.25_ensemble-all-ssp126_climatology_median_2040-2059.nc",
+   "rel": "lr/gsl_ssp126_2040-2059.nc",
+   "bytes": 8360784,
+   "sha256": "042b4880a7d87a0ce1ee2c7d61d6750f360c904621a6a6adf6f9a595b6d697c6"
+  },
+  {
+   "v": "gsl",
+   "scenario": "ssp126",
+   "period": "2060-2079",
+   "pct": "median",
+   "key": "data/cmip6-x0.25/gsl/ensemble-all-ssp126/anomaly-gsl-annual-mean_cmip6-x0.25_ensemble-all-ssp126_climatology_median_2060-2079.nc",
+   "rel": "lr/gsl_ssp126_2060-2079.nc",
+   "bytes": 8360784,
+   "sha256": "dcf0b8aaf6d20a4c947d053d9fdd63df51bc486f5f673989c02437949ea035dc"
+  },
+  {
+   "v": "gsl",
+   "scenario": "ssp126",
+   "period": "2080-2099",
+   "pct": "median",
+   "key": "data/cmip6-x0.25/gsl/ensemble-all-ssp126/anomaly-gsl-annual-mean_cmip6-x0.25_ensemble-all-ssp126_climatology_median_2080-2099.nc",
+   "rel": "lr/gsl_ssp126_2080-2099.nc",
+   "bytes": 8360784,
+   "sha256": "f147a5dd418234b4dd45873285d5a6f2c3b7e6e7048545497f3e872572c45d00"
+  },
+  {
+   "v": "gsl",
+   "scenario": "ssp245",
+   "period": "2020-2039",
+   "pct": "median",
+   "key": "data/cmip6-x0.25/gsl/ensemble-all-ssp245/anomaly-gsl-annual-mean_cmip6-x0.25_ensemble-all-ssp245_climatology_median_2020-2039.nc",
+   "rel": "lr/gsl_ssp245_2020-2039.nc",
+   "bytes": 8359856,
+   "sha256": "0a6ccbd56f8bb30c2c7790d9a4a78977b5559b5681aab92649ce2d10e2aa43f8"
+  },
+  {
+   "v": "gsl",
+   "scenario": "ssp245",
+   "period": "2040-2059",
+   "pct": "median",
+   "key": "data/cmip6-x0.25/gsl/ensemble-all-ssp245/anomaly-gsl-annual-mean_cmip6-x0.25_ensemble-all-ssp245_climatology_median_2040-2059.nc",
+   "rel": "lr/gsl_ssp245_2040-2059.nc",
+   "bytes": 8359856,
+   "sha256": "f605a29d66765ca2601aeea49c7c24c17efca8f51916b506b47ea2595ed54073"
+  },
+  {
+   "v": "gsl",
+   "scenario": "ssp245",
+   "period": "2060-2079",
+   "pct": "median",
+   "key": "data/cmip6-x0.25/gsl/ensemble-all-ssp245/anomaly-gsl-annual-mean_cmip6-x0.25_ensemble-all-ssp245_climatology_median_2060-2079.nc",
+   "rel": "lr/gsl_ssp245_2060-2079.nc",
+   "bytes": 8359856,
+   "sha256": "13120ae6551674cc78e3b6679f8731c7f1f42b5ecc2378100772e16a1b243768"
+  },
+  {
+   "v": "gsl",
+   "scenario": "ssp245",
+   "period": "2080-2099",
+   "pct": "median",
+   "key": "data/cmip6-x0.25/gsl/ensemble-all-ssp245/anomaly-gsl-annual-mean_cmip6-x0.25_ensemble-all-ssp245_climatology_median_2080-2099.nc",
+   "rel": "lr/gsl_ssp245_2080-2099.nc",
+   "bytes": 8359856,
+   "sha256": "d8579fd6e65d3dd47e9dee774bd6d9ad703294b8a433a70251395f516327ae0f"
+  },
+  {
+   "v": "gsl",
+   "scenario": "ssp370",
+   "period": "2020-2039",
+   "pct": "median",
+   "key": "data/cmip6-x0.25/gsl/ensemble-all-ssp370/anomaly-gsl-annual-mean_cmip6-x0.25_ensemble-all-ssp370_climatology_median_2020-2039.nc",
+   "rel": "lr/gsl_ssp370_2020-2039.nc",
+   "bytes": 8359792,
+   "sha256": "9a8eaa0ad2500be6d5c1a9bde9de17c162aca180bc88a6815b80a1073aba30f0"
+  },
+  {
+   "v": "gsl",
+   "scenario": "ssp370",
+   "period": "2040-2059",
+   "pct": "median",
+   "key": "data/cmip6-x0.25/gsl/ensemble-all-ssp370/anomaly-gsl-annual-mean_cmip6-x0.25_ensemble-all-ssp370_climatology_median_2040-2059.nc",
+   "rel": "lr/gsl_ssp370_2040-2059.nc",
+   "bytes": 8359792,
+   "sha256": "451ed3f00d3d47ed740178196b71f0a6b82b5d2d60f116e52058ae65f51e59fd"
+  },
+  {
+   "v": "gsl",
+   "scenario": "ssp370",
+   "period": "2060-2079",
+   "pct": "median",
+   "key": "data/cmip6-x0.25/gsl/ensemble-all-ssp370/anomaly-gsl-annual-mean_cmip6-x0.25_ensemble-all-ssp370_climatology_median_2060-2079.nc",
+   "rel": "lr/gsl_ssp370_2060-2079.nc",
+   "bytes": 8359792,
+   "sha256": "1228f78a641b8d0c391f925ed17a4782cdaffa5c863b1d5372cdb27ea544e2c5"
+  },
+  {
+   "v": "gsl",
+   "scenario": "ssp370",
+   "period": "2080-2099",
+   "pct": "median",
+   "key": "data/cmip6-x0.25/gsl/ensemble-all-ssp370/anomaly-gsl-annual-mean_cmip6-x0.25_ensemble-all-ssp370_climatology_median_2080-2099.nc",
+   "rel": "lr/gsl_ssp370_2080-2099.nc",
+   "bytes": 8359792,
+   "sha256": "28e04556f016494008e00b8869fcfd6bc594ed50acfb43769a145d4eb935e11c"
+  },
+  {
+   "v": "gsl",
+   "scenario": "ssp585",
+   "period": "2020-2039",
+   "pct": "median",
+   "key": "data/cmip6-x0.25/gsl/ensemble-all-ssp585/anomaly-gsl-annual-mean_cmip6-x0.25_ensemble-all-ssp585_climatology_median_2020-2039.nc",
+   "rel": "lr/gsl_ssp585_2020-2039.nc",
+   "bytes": 8359888,
+   "sha256": "6afaaebad725e5c27322bb0ae1468709bfec65bb2aaae46b61c074bb0caba22a"
+  },
+  {
+   "v": "gsl",
+   "scenario": "ssp585",
+   "period": "2040-2059",
+   "pct": "median",
+   "key": "data/cmip6-x0.25/gsl/ensemble-all-ssp585/anomaly-gsl-annual-mean_cmip6-x0.25_ensemble-all-ssp585_climatology_median_2040-2059.nc",
+   "rel": "lr/gsl_ssp585_2040-2059.nc",
+   "bytes": 8359888,
+   "sha256": "b5306d21526ea58f3ab70259a3a4782cadf5a81f1046bd8a0c57e45e36499811"
+  },
+  {
+   "v": "gsl",
+   "scenario": "ssp585",
+   "period": "2060-2079",
+   "pct": "median",
+   "key": "data/cmip6-x0.25/gsl/ensemble-all-ssp585/anomaly-gsl-annual-mean_cmip6-x0.25_ensemble-all-ssp585_climatology_median_2060-2079.nc",
+   "rel": "lr/gsl_ssp585_2060-2079.nc",
+   "bytes": 8359888,
+   "sha256": "e6654e66767266768396415c59400b0119781b4334e837abb9e6542cca83303a"
+  },
+  {
+   "v": "gsl",
+   "scenario": "ssp585",
+   "period": "2080-2099",
+   "pct": "median",
+   "key": "data/cmip6-x0.25/gsl/ensemble-all-ssp585/anomaly-gsl-annual-mean_cmip6-x0.25_ensemble-all-ssp585_climatology_median_2080-2099.nc",
+   "rel": "lr/gsl_ssp585_2080-2099.nc",
+   "bytes": 8359888,
+   "sha256": "4ca2d537822d8f66d5a0295a407db213e050404a2c09079e2b0020484548e858"
+  },
+  {
+   "v": "fd",
+   "scenario": "baseline",
+   "period": "1995-2014",
+   "pct": "median",
+   "key": "data/cmip6-x0.25/fd/ensemble-all-historical/climatology-fd-annual-mean_cmip6-x0.25_ensemble-all-historical_climatology_median_1995-2014.nc",
+   "rel": "lr/fd_historical_1995-2014.nc",
+   "bytes": 860363,
+   "sha256": "ff984aa8196659d89a321107b0af3d09b39da9631822760e16dd4687c3ca584c"
+  },
+  {
+   "v": "fd",
+   "scenario": "ssp126",
+   "period": "2020-2039",
+   "pct": "median",
+   "key": "data/cmip6-x0.25/fd/ensemble-all-ssp126/anomaly-fd-annual-mean_cmip6-x0.25_ensemble-all-ssp126_climatology_median_2020-2039.nc",
+   "rel": "lr/fd_ssp126_2020-2039.nc",
+   "bytes": 8361152,
+   "sha256": "23bd1d619c6b651e12e6197ec17f244c5fc07b1d8c5b25ded26b11ded9ff043b"
+  },
+  {
+   "v": "fd",
+   "scenario": "ssp126",
+   "period": "2040-2059",
+   "pct": "median",
+   "key": "data/cmip6-x0.25/fd/ensemble-all-ssp126/anomaly-fd-annual-mean_cmip6-x0.25_ensemble-all-ssp126_climatology_median_2040-2059.nc",
+   "rel": "lr/fd_ssp126_2040-2059.nc",
+   "bytes": 8361152,
+   "sha256": "9b869a5195b2bd1cf7088e8097de38a0495ca9d35753866556d6e03bb1fc21ee"
+  },
+  {
+   "v": "fd",
+   "scenario": "ssp126",
+   "period": "2060-2079",
+   "pct": "median",
+   "key": "data/cmip6-x0.25/fd/ensemble-all-ssp126/anomaly-fd-annual-mean_cmip6-x0.25_ensemble-all-ssp126_climatology_median_2060-2079.nc",
+   "rel": "lr/fd_ssp126_2060-2079.nc",
+   "bytes": 8361152,
+   "sha256": "8a1b8c1a49bdb33c090e0e6d9cef1eb3de515a8888ab06af363dc80d5b85c46d"
+  },
+  {
+   "v": "fd",
+   "scenario": "ssp126",
+   "period": "2080-2099",
+   "pct": "median",
+   "key": "data/cmip6-x0.25/fd/ensemble-all-ssp126/anomaly-fd-annual-mean_cmip6-x0.25_ensemble-all-ssp126_climatology_median_2080-2099.nc",
+   "rel": "lr/fd_ssp126_2080-2099.nc",
+   "bytes": 8361152,
+   "sha256": "4a7e442da888d860a691661db5c9140c280ecbcfc908b3d5c9b706eada1ee71d"
+  },
+  {
+   "v": "fd",
+   "scenario": "ssp245",
+   "period": "2020-2039",
+   "pct": "median",
+   "key": "data/cmip6-x0.25/fd/ensemble-all-ssp245/anomaly-fd-annual-mean_cmip6-x0.25_ensemble-all-ssp245_climatology_median_2020-2039.nc",
+   "rel": "lr/fd_ssp245_2020-2039.nc",
+   "bytes": 8361136,
+   "sha256": "c2112e88bc9c32835faf018874f70dbac05bb9a8fbe698a86d5a921c41367219"
+  },
+  {
+   "v": "fd",
+   "scenario": "ssp245",
+   "period": "2040-2059",
+   "pct": "median",
+   "key": "data/cmip6-x0.25/fd/ensemble-all-ssp245/anomaly-fd-annual-mean_cmip6-x0.25_ensemble-all-ssp245_climatology_median_2040-2059.nc",
+   "rel": "lr/fd_ssp245_2040-2059.nc",
+   "bytes": 8361136,
+   "sha256": "27180b5d0f458d1ba0ba85859765e04990a01c80b4c9cf79abe27157ac236223"
+  },
+  {
+   "v": "fd",
+   "scenario": "ssp245",
+   "period": "2060-2079",
+   "pct": "median",
+   "key": "data/cmip6-x0.25/fd/ensemble-all-ssp245/anomaly-fd-annual-mean_cmip6-x0.25_ensemble-all-ssp245_climatology_median_2060-2079.nc",
+   "rel": "lr/fd_ssp245_2060-2079.nc",
+   "bytes": 8361136,
+   "sha256": "4fe773db8a73b2f869fbe3469aea81e2ec2049646e4c43a630700b684cabd0ec"
+  },
+  {
+   "v": "fd",
+   "scenario": "ssp245",
+   "period": "2080-2099",
+   "pct": "median",
+   "key": "data/cmip6-x0.25/fd/ensemble-all-ssp245/anomaly-fd-annual-mean_cmip6-x0.25_ensemble-all-ssp245_climatology_median_2080-2099.nc",
+   "rel": "lr/fd_ssp245_2080-2099.nc",
+   "bytes": 8361136,
+   "sha256": "832050a93bc4db8696d12d425218b3c65b3b8cc48bf4192f4498cd1ac0373d66"
+  },
+  {
+   "v": "fd",
+   "scenario": "ssp370",
+   "period": "2020-2039",
+   "pct": "median",
+   "key": "data/cmip6-x0.25/fd/ensemble-all-ssp370/anomaly-fd-annual-mean_cmip6-x0.25_ensemble-all-ssp370_climatology_median_2020-2039.nc",
+   "rel": "lr/fd_ssp370_2020-2039.nc",
+   "bytes": 8361072,
+   "sha256": "eade3002f2dab19582037374de0b83971c8f8af45a7c80b789302ae7c4caa706"
+  },
+  {
+   "v": "fd",
+   "scenario": "ssp370",
+   "period": "2040-2059",
+   "pct": "median",
+   "key": "data/cmip6-x0.25/fd/ensemble-all-ssp370/anomaly-fd-annual-mean_cmip6-x0.25_ensemble-all-ssp370_climatology_median_2040-2059.nc",
+   "rel": "lr/fd_ssp370_2040-2059.nc",
+   "bytes": 8361072,
+   "sha256": "f18e2b0712ad8bb53ed6fed91df17aff3ae14752e87c675500e3df81e7a89dd6"
+  },
+  {
+   "v": "fd",
+   "scenario": "ssp370",
+   "period": "2060-2079",
+   "pct": "median",
+   "key": "data/cmip6-x0.25/fd/ensemble-all-ssp370/anomaly-fd-annual-mean_cmip6-x0.25_ensemble-all-ssp370_climatology_median_2060-2079.nc",
+   "rel": "lr/fd_ssp370_2060-2079.nc",
+   "bytes": 8361072,
+   "sha256": "edecf17e5c4b2e31d1ffea68f05ebf4fac2999e9945cca91f1db2ce46314872e"
+  },
+  {
+   "v": "fd",
+   "scenario": "ssp370",
+   "period": "2080-2099",
+   "pct": "median",
+   "key": "data/cmip6-x0.25/fd/ensemble-all-ssp370/anomaly-fd-annual-mean_cmip6-x0.25_ensemble-all-ssp370_climatology_median_2080-2099.nc",
+   "rel": "lr/fd_ssp370_2080-2099.nc",
+   "bytes": 8361072,
+   "sha256": "374fc4b283f548079bfd0e7e79b4fce4d8c009c1b44beed66a1ee71a19e69d59"
+  },
+  {
+   "v": "fd",
+   "scenario": "ssp585",
+   "period": "2020-2039",
+   "pct": "median",
+   "key": "data/cmip6-x0.25/fd/ensemble-all-ssp585/anomaly-fd-annual-mean_cmip6-x0.25_ensemble-all-ssp585_climatology_median_2020-2039.nc",
+   "rel": "lr/fd_ssp585_2020-2039.nc",
+   "bytes": 8361168,
+   "sha256": "762c49cf22efaadd8b056e8782f82e3c3c2c3b30ce8b89143da78594bf73c2e2"
+  },
+  {
+   "v": "fd",
+   "scenario": "ssp585",
+   "period": "2040-2059",
+   "pct": "median",
+   "key": "data/cmip6-x0.25/fd/ensemble-all-ssp585/anomaly-fd-annual-mean_cmip6-x0.25_ensemble-all-ssp585_climatology_median_2040-2059.nc",
+   "rel": "lr/fd_ssp585_2040-2059.nc",
+   "bytes": 8361168,
+   "sha256": "b9b42efb11de9d0e564452218fa4b1c20846c33db4ff7592452e6b5f014896b5"
+  },
+  {
+   "v": "fd",
+   "scenario": "ssp585",
+   "period": "2060-2079",
+   "pct": "median",
+   "key": "data/cmip6-x0.25/fd/ensemble-all-ssp585/anomaly-fd-annual-mean_cmip6-x0.25_ensemble-all-ssp585_climatology_median_2060-2079.nc",
+   "rel": "lr/fd_ssp585_2060-2079.nc",
+   "bytes": 8361168,
+   "sha256": "d19200166411cda6779103266076ee250e879e3cf8a2237870dc04f28c686356"
+  },
+  {
+   "v": "fd",
+   "scenario": "ssp585",
+   "period": "2080-2099",
+   "pct": "median",
+   "key": "data/cmip6-x0.25/fd/ensemble-all-ssp585/anomaly-fd-annual-mean_cmip6-x0.25_ensemble-all-ssp585_climatology_median_2080-2099.nc",
+   "rel": "lr/fd_ssp585_2080-2099.nc",
+   "bytes": 8361168,
+   "sha256": "38d7fb9e3c6ce8d8f945860fdd2823d036e2d6aa24194a54666b051acffc0f4c"
+  }
+ ]
+}

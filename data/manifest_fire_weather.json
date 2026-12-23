@@ -1,0 +1,579 @@
+{
+ "dataset": "NASA NEX-GDDP-FWI MME50 pilot (Canadian FWI projections, 0.25\u00b0, 60\u00b0S\u201390\u00b0N)",
+ "producingInstitution": "NASA Earth Exchange (NEX), NASA Ames Research Center; derived from NEX-GDDP-CMIP6",
+ "portal": "https://data.nas.nasa.gov/gddpimpact/FWI/",
+ "zenodo": "https://doi.org/10.5281/zenodo.10433232 (code / record v1.1; no NetCDF files on Zenodo)",
+ "licence": "NASA portal provisional/as-is; Zenodo record metadata CC0 1.0; code MIT; source CMIP6 models CC BY 4.0 \u2014 confirm redistribution terms with NASA before shipping",
+ "status": "provisional / unreviewed; portal hash.md5 checksums stale in audit (65/65 downloaded yearly MME files mismatched); not used in public EWI/UI pending validation",
+ "pilotWindows": {
+  "baseline": [
+   1995,
+   2014
+  ],
+  "2050": [
+   "ssp245",
+   [
+    2040,
+    2059
+   ]
+  ],
+  "2090": [
+   "ssp585",
+   [
+    2080,
+    2099
+   ]
+  ]
+ },
+ "knownIssues": [
+  "Severe boreal Canada/Siberia anomaly vs independent ERA5-FWI-SN (Fort McMurray 2023 MME50 FWI_P95 6.0 vs ERA5-FWI-SN max 48.9 / 22 days >30)",
+  "No grid data south of 60\u00b0S",
+  "Annual mean FWI is winter-diluted; use FWI_P95/N30/N45, not annual mean",
+  "Raw DMC/DC/BUI contain unphysical extremes in hyper-arid cells and are not baked",
+  "FWI_NP95/Nmid reference period is ~1951\u20131980, not 1995\u20132014",
+  "Dataset/provisional paper under review; checksum list stale"
+ ],
+ "acquiredAt": "2026-12-20T03:25:07Z",
+ "items": [
+  {
+   "scenario": "historical",
+   "year": 1995,
+   "filename": "MME50_historical_fwi_metrics_yearly_1995.nc",
+   "key": "MME50_historical_fwi_metrics_yearly_1995.nc",
+   "url": "https://data.nas.nasa.gov/gddpimpact/FWI/Yearly/MME/MME50_historical_fwi_metrics_yearly_1995.nc",
+   "bytes": 43229908,
+   "sha256": "74bbe2943503b3061f7ea15fe604d2235a879dc44178c8cab7991ed33ddf2933"
+  },
+  {
+   "scenario": "historical",
+   "year": 1996,
+   "filename": "MME50_historical_fwi_metrics_yearly_1996.nc",
+   "key": "MME50_historical_fwi_metrics_yearly_1996.nc",
+   "url": "https://data.nas.nasa.gov/gddpimpact/FWI/Yearly/MME/MME50_historical_fwi_metrics_yearly_1996.nc",
+   "bytes": 43229908,
+   "sha256": "1fa86ee64a2bbc1e362fe78acc42b1f8ba3e7fb3287fab8744ea1d928f3c8ab0"
+  },
+  {
+   "scenario": "historical",
+   "year": 1997,
+   "filename": "MME50_historical_fwi_metrics_yearly_1997.nc",
+   "key": "MME50_historical_fwi_metrics_yearly_1997.nc",
+   "url": "https://data.nas.nasa.gov/gddpimpact/FWI/Yearly/MME/MME50_historical_fwi_metrics_yearly_1997.nc",
+   "bytes": 43229908,
+   "sha256": "8d0acafccc66decddcd2118a6610e5d2880e11faf215f8129f6f2bbf0121a94c"
+  },
+  {
+   "scenario": "historical",
+   "year": 1998,
+   "filename": "MME50_historical_fwi_metrics_yearly_1998.nc",
+   "key": "MME50_historical_fwi_metrics_yearly_1998.nc",
+   "url": "https://data.nas.nasa.gov/gddpimpact/FWI/Yearly/MME/MME50_historical_fwi_metrics_yearly_1998.nc",
+   "bytes": 43229908,
+   "sha256": "322f84c5fc8be4fde38903d3d5157fbd93c1b71161e32cec6ea6a7ca92d32ed6"
+  },
+  {
+   "scenario": "historical",
+   "year": 1999,
+   "filename": "MME50_historical_fwi_metrics_yearly_1999.nc",
+   "key": "MME50_historical_fwi_metrics_yearly_1999.nc",
+   "url": "https://data.nas.nasa.gov/gddpimpact/FWI/Yearly/MME/MME50_historical_fwi_metrics_yearly_1999.nc",
+   "bytes": 43229908,
+   "sha256": "5360964192687e1cc889e0b8d8fd2ca96f8ba6b8fdd5672966a86f2c86594f21"
+  },
+  {
+   "scenario": "historical",
+   "year": 2000,
+   "filename": "MME50_historical_fwi_metrics_yearly_2000.nc",
+   "key": "MME50_historical_fwi_metrics_yearly_2000.nc",
+   "url": "https://data.nas.nasa.gov/gddpimpact/FWI/Yearly/MME/MME50_historical_fwi_metrics_yearly_2000.nc",
+   "bytes": 43229908,
+   "sha256": "1722f8a87c7df369dad551c4d5219d8991ff24d091e3bb0071846925025add00"
+  },
+  {
+   "scenario": "historical",
+   "year": 2001,
+   "filename": "MME50_historical_fwi_metrics_yearly_2001.nc",
+   "key": "MME50_historical_fwi_metrics_yearly_2001.nc",
+   "url": "https://data.nas.nasa.gov/gddpimpact/FWI/Yearly/MME/MME50_historical_fwi_metrics_yearly_2001.nc",
+   "bytes": 43229908,
+   "sha256": "fe8854739689fa3dd6433fed8e56848462f9b097da289edbc3372120bd2431b8"
+  },
+  {
+   "scenario": "historical",
+   "year": 2002,
+   "filename": "MME50_historical_fwi_metrics_yearly_2002.nc",
+   "key": "MME50_historical_fwi_metrics_yearly_2002.nc",
+   "url": "https://data.nas.nasa.gov/gddpimpact/FWI/Yearly/MME/MME50_historical_fwi_metrics_yearly_2002.nc",
+   "bytes": 43229908,
+   "sha256": "ec0c87ebac91fd006666100ea1129b1caa98b25d85e98b1cf69f82249b54af06"
+  },
+  {
+   "scenario": "historical",
+   "year": 2003,
+   "filename": "MME50_historical_fwi_metrics_yearly_2003.nc",
+   "key": "MME50_historical_fwi_metrics_yearly_2003.nc",
+   "url": "https://data.nas.nasa.gov/gddpimpact/FWI/Yearly/MME/MME50_historical_fwi_metrics_yearly_2003.nc",
+   "bytes": 43229908,
+   "sha256": "b9aba515d73a654c6f16653535ff1e5a49d4f274d60935cd00c35cf6a1401da2"
+  },
+  {
+   "scenario": "historical",
+   "year": 2004,
+   "filename": "MME50_historical_fwi_metrics_yearly_2004.nc",
+   "key": "MME50_historical_fwi_metrics_yearly_2004.nc",
+   "url": "https://data.nas.nasa.gov/gddpimpact/FWI/Yearly/MME/MME50_historical_fwi_metrics_yearly_2004.nc",
+   "bytes": 43229908,
+   "sha256": "adb45393ba4f25956e99f4d4c872a8a31ef0eb3986203518b0a4a80fb48ab700"
+  },
+  {
+   "scenario": "historical",
+   "year": 2005,
+   "filename": "MME50_historical_fwi_metrics_yearly_2005.nc",
+   "key": "MME50_historical_fwi_metrics_yearly_2005.nc",
+   "url": "https://data.nas.nasa.gov/gddpimpact/FWI/Yearly/MME/MME50_historical_fwi_metrics_yearly_2005.nc",
+   "bytes": 43229908,
+   "sha256": "b832ab2f39b3e50650128626280410ec8fb5346a409bf7330a6a172dadc8fa1f"
+  },
+  {
+   "scenario": "historical",
+   "year": 2006,
+   "filename": "MME50_historical_fwi_metrics_yearly_2006.nc",
+   "key": "MME50_historical_fwi_metrics_yearly_2006.nc",
+   "url": "https://data.nas.nasa.gov/gddpimpact/FWI/Yearly/MME/MME50_historical_fwi_metrics_yearly_2006.nc",
+   "bytes": 43229908,
+   "sha256": "ec58caf1a6a32228eb7aafc9cf00629478ad3526d5d6f8c9d7fcead4001c2d48"
+  },
+  {
+   "scenario": "historical",
+   "year": 2007,
+   "filename": "MME50_historical_fwi_metrics_yearly_2007.nc",
+   "key": "MME50_historical_fwi_metrics_yearly_2007.nc",
+   "url": "https://data.nas.nasa.gov/gddpimpact/FWI/Yearly/MME/MME50_historical_fwi_metrics_yearly_2007.nc",
+   "bytes": 43229908,
+   "sha256": "65f685550e24c33cf7167e91d0ddc6dd7c1ba240c91d16641b3ae5f2d1624a57"
+  },
+  {
+   "scenario": "historical",
+   "year": 2008,
+   "filename": "MME50_historical_fwi_metrics_yearly_2008.nc",
+   "key": "MME50_historical_fwi_metrics_yearly_2008.nc",
+   "url": "https://data.nas.nasa.gov/gddpimpact/FWI/Yearly/MME/MME50_historical_fwi_metrics_yearly_2008.nc",
+   "bytes": 43229908,
+   "sha256": "fb93abaf0130d7bc30875fa9d901f7e56cc8c69184bb713075b1a40543e5fd0d"
+  },
+  {
+   "scenario": "historical",
+   "year": 2009,
+   "filename": "MME50_historical_fwi_metrics_yearly_2009.nc",
+   "key": "MME50_historical_fwi_metrics_yearly_2009.nc",
+   "url": "https://data.nas.nasa.gov/gddpimpact/FWI/Yearly/MME/MME50_historical_fwi_metrics_yearly_2009.nc",
+   "bytes": 43229908,
+   "sha256": "0b7973be6c7a133f3d943951d50bfcfd97a28e9ccd195e51e7d79fd69c6d3809"
+  },
+  {
+   "scenario": "historical",
+   "year": 2010,
+   "filename": "MME50_historical_fwi_metrics_yearly_2010.nc",
+   "key": "MME50_historical_fwi_metrics_yearly_2010.nc",
+   "url": "https://data.nas.nasa.gov/gddpimpact/FWI/Yearly/MME/MME50_historical_fwi_metrics_yearly_2010.nc",
+   "bytes": 43229908,
+   "sha256": "17db94e03f465dc5bfe20c2db1621665dc8254106733da50a5983de6663ca735"
+  },
+  {
+   "scenario": "historical",
+   "year": 2011,
+   "filename": "MME50_historical_fwi_metrics_yearly_2011.nc",
+   "key": "MME50_historical_fwi_metrics_yearly_2011.nc",
+   "url": "https://data.nas.nasa.gov/gddpimpact/FWI/Yearly/MME/MME50_historical_fwi_metrics_yearly_2011.nc",
+   "bytes": 43229908,
+   "sha256": "8c0d4d66f99a1d0711f375aa6160e5156e42259afbf19d0c272e58d403d969a6"
+  },
+  {
+   "scenario": "historical",
+   "year": 2012,
+   "filename": "MME50_historical_fwi_metrics_yearly_2012.nc",
+   "key": "MME50_historical_fwi_metrics_yearly_2012.nc",
+   "url": "https://data.nas.nasa.gov/gddpimpact/FWI/Yearly/MME/MME50_historical_fwi_metrics_yearly_2012.nc",
+   "bytes": 43229908,
+   "sha256": "6beb844d21fa7f7171d6ab1bab9a39a3b81b1cb3473ff6aa836672ea5a5be141"
+  },
+  {
+   "scenario": "historical",
+   "year": 2013,
+   "filename": "MME50_historical_fwi_metrics_yearly_2013.nc",
+   "key": "MME50_historical_fwi_metrics_yearly_2013.nc",
+   "url": "https://data.nas.nasa.gov/gddpimpact/FWI/Yearly/MME/MME50_historical_fwi_metrics_yearly_2013.nc",
+   "bytes": 43229908,
+   "sha256": "41aed69f2385d5a73bd99fadb79048accab39c130960745335066669e4a08d90"
+  },
+  {
+   "scenario": "historical",
+   "year": 2014,
+   "filename": "MME50_historical_fwi_metrics_yearly_2014.nc",
+   "key": "MME50_historical_fwi_metrics_yearly_2014.nc",
+   "url": "https://data.nas.nasa.gov/gddpimpact/FWI/Yearly/MME/MME50_historical_fwi_metrics_yearly_2014.nc",
+   "bytes": 43229908,
+   "sha256": "d8d8659aed37b653290e5e53c3d12fe6a1d44b84d19412ada866a443def30ca1"
+  },
+  {
+   "scenario": "ssp245",
+   "year": 2040,
+   "filename": "MME50_ssp245_fwi_metrics_yearly_2040.nc",
+   "key": "MME50_ssp245_fwi_metrics_yearly_2040.nc",
+   "url": "https://data.nas.nasa.gov/gddpimpact/FWI/Yearly/MME/MME50_ssp245_fwi_metrics_yearly_2040.nc",
+   "bytes": 43229900,
+   "sha256": "c9e6bcf4838bc8118c16a783b2a0db8bae56eb3ce2f75d898618190c0d00f38b"
+  },
+  {
+   "scenario": "ssp245",
+   "year": 2041,
+   "filename": "MME50_ssp245_fwi_metrics_yearly_2041.nc",
+   "key": "MME50_ssp245_fwi_metrics_yearly_2041.nc",
+   "url": "https://data.nas.nasa.gov/gddpimpact/FWI/Yearly/MME/MME50_ssp245_fwi_metrics_yearly_2041.nc",
+   "bytes": 43229900,
+   "sha256": "eb2f48550d6c463621a2ba8b2c933a5c1b00361e06a3dfccdf65dbd2cecf8960"
+  },
+  {
+   "scenario": "ssp245",
+   "year": 2042,
+   "filename": "MME50_ssp245_fwi_metrics_yearly_2042.nc",
+   "key": "MME50_ssp245_fwi_metrics_yearly_2042.nc",
+   "url": "https://data.nas.nasa.gov/gddpimpact/FWI/Yearly/MME/MME50_ssp245_fwi_metrics_yearly_2042.nc",
+   "bytes": 43229900,
+   "sha256": "29fa1c3c2b9b61607e0d75abc1dbb09c263806a262895d150f87f4f053f55396"
+  },
+  {
+   "scenario": "ssp245",
+   "year": 2043,
+   "filename": "MME50_ssp245_fwi_metrics_yearly_2043.nc",
+   "key": "MME50_ssp245_fwi_metrics_yearly_2043.nc",
+   "url": "https://data.nas.nasa.gov/gddpimpact/FWI/Yearly/MME/MME50_ssp245_fwi_metrics_yearly_2043.nc",
+   "bytes": 43229900,
+   "sha256": "b292eee6da043a034d10f0078ac3fd2c53bd0c7d11951174332a08ea7e4328b5"
+  },
+  {
+   "scenario": "ssp245",
+   "year": 2044,
+   "filename": "MME50_ssp245_fwi_metrics_yearly_2044.nc",
+   "key": "MME50_ssp245_fwi_metrics_yearly_2044.nc",
+   "url": "https://data.nas.nasa.gov/gddpimpact/FWI/Yearly/MME/MME50_ssp245_fwi_metrics_yearly_2044.nc",
+   "bytes": 43229900,
+   "sha256": "d49268cc5bc60ff39c85b48c89d7e04178cd62afcf3e913273eb0ba995475a8d"
+  },
+  {
+   "scenario": "ssp245",
+   "year": 2045,
+   "filename": "MME50_ssp245_fwi_metrics_yearly_2045.nc",
+   "key": "MME50_ssp245_fwi_metrics_yearly_2045.nc",
+   "url": "https://data.nas.nasa.gov/gddpimpact/FWI/Yearly/MME/MME50_ssp245_fwi_metrics_yearly_2045.nc",
+   "bytes": 43229900,
+   "sha256": "8732685244f25135e4b55a737d5f79a01f315d34479439db372c2c2457aab979"
+  },
+  {
+   "scenario": "ssp245",
+   "year": 2046,
+   "filename": "MME50_ssp245_fwi_metrics_yearly_2046.nc",
+   "key": "MME50_ssp245_fwi_metrics_yearly_2046.nc",
+   "url": "https://data.nas.nasa.gov/gddpimpact/FWI/Yearly/MME/MME50_ssp245_fwi_metrics_yearly_2046.nc",
+   "bytes": 43229900,
+   "sha256": "0555c17621d15db57b31b3cc537a1068c9307d151f7478a5ae8d5b6d05f3cd46"
+  },
+  {
+   "scenario": "ssp245",
+   "year": 2047,
+   "filename": "MME50_ssp245_fwi_metrics_yearly_2047.nc",
+   "key": "MME50_ssp245_fwi_metrics_yearly_2047.nc",
+   "url": "https://data.nas.nasa.gov/gddpimpact/FWI/Yearly/MME/MME50_ssp245_fwi_metrics_yearly_2047.nc",
+   "bytes": 43229900,
+   "sha256": "595e3293eaca7d22d1e1254ea1676d296e0d9c9afcbb8575cf0a419d8cfb9e51"
+  },
+  {
+   "scenario": "ssp245",
+   "year": 2048,
+   "filename": "MME50_ssp245_fwi_metrics_yearly_2048.nc",
+   "key": "MME50_ssp245_fwi_metrics_yearly_2048.nc",
+   "url": "https://data.nas.nasa.gov/gddpimpact/FWI/Yearly/MME/MME50_ssp245_fwi_metrics_yearly_2048.nc",
+   "bytes": 43229900,
+   "sha256": "2bf3948f390f1783d5c7bdbcf7eb5118117d1f583707f0eb322209a96fd459ee"
+  },
+  {
+   "scenario": "ssp245",
+   "year": 2049,
+   "filename": "MME50_ssp245_fwi_metrics_yearly_2049.nc",
+   "key": "MME50_ssp245_fwi_metrics_yearly_2049.nc",
+   "url": "https://data.nas.nasa.gov/gddpimpact/FWI/Yearly/MME/MME50_ssp245_fwi_metrics_yearly_2049.nc",
+   "bytes": 43229900,
+   "sha256": "95cca961a8817bf4cdb4f040e11229a3fb293792cbf79b611d491f2c60136dae"
+  },
+  {
+   "scenario": "ssp245",
+   "year": 2050,
+   "filename": "MME50_ssp245_fwi_metrics_yearly_2050.nc",
+   "key": "MME50_ssp245_fwi_metrics_yearly_2050.nc",
+   "url": "https://data.nas.nasa.gov/gddpimpact/FWI/Yearly/MME/MME50_ssp245_fwi_metrics_yearly_2050.nc",
+   "bytes": 43229900,
+   "sha256": "9ba504ead0fd6cc4d1d5e5617f58569c074b052b1c84a4dcb9f35346badbf09b"
+  },
+  {
+   "scenario": "ssp245",
+   "year": 2051,
+   "filename": "MME50_ssp245_fwi_metrics_yearly_2051.nc",
+   "key": "MME50_ssp245_fwi_metrics_yearly_2051.nc",
+   "url": "https://data.nas.nasa.gov/gddpimpact/FWI/Yearly/MME/MME50_ssp245_fwi_metrics_yearly_2051.nc",
+   "bytes": 43229900,
+   "sha256": "aade3898e9c39ac3b9f668e75b9b6f80e9949cb397818a405b2d88c5f3c57bbd"
+  },
+  {
+   "scenario": "ssp245",
+   "year": 2052,
+   "filename": "MME50_ssp245_fwi_metrics_yearly_2052.nc",
+   "key": "MME50_ssp245_fwi_metrics_yearly_2052.nc",
+   "url": "https://data.nas.nasa.gov/gddpimpact/FWI/Yearly/MME/MME50_ssp245_fwi_metrics_yearly_2052.nc",
+   "bytes": 43229900,
+   "sha256": "d0fe398be9b969809ea77aea9bc3881039983e49d1c7bb781737ad700f674abe"
+  },
+  {
+   "scenario": "ssp245",
+   "year": 2053,
+   "filename": "MME50_ssp245_fwi_metrics_yearly_2053.nc",
+   "key": "MME50_ssp245_fwi_metrics_yearly_2053.nc",
+   "url": "https://data.nas.nasa.gov/gddpimpact/FWI/Yearly/MME/MME50_ssp245_fwi_metrics_yearly_2053.nc",
+   "bytes": 43229900,
+   "sha256": "b450cb4a2deefd8bead3ee908894f024975b8c10ec14a6ece015ad0967ef9b1d"
+  },
+  {
+   "scenario": "ssp245",
+   "year": 2054,
+   "filename": "MME50_ssp245_fwi_metrics_yearly_2054.nc",
+   "key": "MME50_ssp245_fwi_metrics_yearly_2054.nc",
+   "url": "https://data.nas.nasa.gov/gddpimpact/FWI/Yearly/MME/MME50_ssp245_fwi_metrics_yearly_2054.nc",
+   "bytes": 43229900,
+   "sha256": "677d023b63412bf9d99e0cf100335001d5a14a19078c45db08a009dd391e5ecd"
+  },
+  {
+   "scenario": "ssp245",
+   "year": 2055,
+   "filename": "MME50_ssp245_fwi_metrics_yearly_2055.nc",
+   "key": "MME50_ssp245_fwi_metrics_yearly_2055.nc",
+   "url": "https://data.nas.nasa.gov/gddpimpact/FWI/Yearly/MME/MME50_ssp245_fwi_metrics_yearly_2055.nc",
+   "bytes": 43229900,
+   "sha256": "ab5f019a952a00be94b827aa4fe2b7de2718dda1f6ee928b7f46d68bbf0de20e"
+  },
+  {
+   "scenario": "ssp245",
+   "year": 2056,
+   "filename": "MME50_ssp245_fwi_metrics_yearly_2056.nc",
+   "key": "MME50_ssp245_fwi_metrics_yearly_2056.nc",
+   "url": "https://data.nas.nasa.gov/gddpimpact/FWI/Yearly/MME/MME50_ssp245_fwi_metrics_yearly_2056.nc",
+   "bytes": 43229900,
+   "sha256": "3a80aef5863c79e361c696bcbc02d3b2c85a04b7e725a393f0bc41c05d6cf822"
+  },
+  {
+   "scenario": "ssp245",
+   "year": 2057,
+   "filename": "MME50_ssp245_fwi_metrics_yearly_2057.nc",
+   "key": "MME50_ssp245_fwi_metrics_yearly_2057.nc",
+   "url": "https://data.nas.nasa.gov/gddpimpact/FWI/Yearly/MME/MME50_ssp245_fwi_metrics_yearly_2057.nc",
+   "bytes": 43229900,
+   "sha256": "0813edaf2432e6cd259e5dab2409a493a2bc8d87308573d3d3e6f36c23d65a0b"
+  },
+  {
+   "scenario": "ssp245",
+   "year": 2058,
+   "filename": "MME50_ssp245_fwi_metrics_yearly_2058.nc",
+   "key": "MME50_ssp245_fwi_metrics_yearly_2058.nc",
+   "url": "https://data.nas.nasa.gov/gddpimpact/FWI/Yearly/MME/MME50_ssp245_fwi_metrics_yearly_2058.nc",
+   "bytes": 43229900,
+   "sha256": "20a95989384e06b2b1f55fb91e5ebc889807dcbf5dbec3a6511e294a2c238c56"
+  },
+  {
+   "scenario": "ssp245",
+   "year": 2059,
+   "filename": "MME50_ssp245_fwi_metrics_yearly_2059.nc",
+   "key": "MME50_ssp245_fwi_metrics_yearly_2059.nc",
+   "url": "https://data.nas.nasa.gov/gddpimpact/FWI/Yearly/MME/MME50_ssp245_fwi_metrics_yearly_2059.nc",
+   "bytes": 43229900,
+   "sha256": "9b677c83d8ae41fe148739181b503a20e74d956b84ef749c2cd110575c204f3e"
+  },
+  {
+   "scenario": "ssp585",
+   "year": 2080,
+   "filename": "MME50_ssp585_fwi_metrics_yearly_2080.nc",
+   "key": "MME50_ssp585_fwi_metrics_yearly_2080.nc",
+   "url": "https://data.nas.nasa.gov/gddpimpact/FWI/Yearly/MME/MME50_ssp585_fwi_metrics_yearly_2080.nc",
+   "bytes": 43229900,
+   "sha256": "0f016700c02c1a09a0ed9e8bf8479f2257f9b392814e2e4031cb18bd3cf8deb0"
+  },
+  {
+   "scenario": "ssp585",
+   "year": 2081,
+   "filename": "MME50_ssp585_fwi_metrics_yearly_2081.nc",
+   "key": "MME50_ssp585_fwi_metrics_yearly_2081.nc",
+   "url": "https://data.nas.nasa.gov/gddpimpact/FWI/Yearly/MME/MME50_ssp585_fwi_metrics_yearly_2081.nc",
+   "bytes": 43229900,
+   "sha256": "9a7af418d7df52e57c994731d9dc25f5d4f8100163bb51b29b84aa110d7259da"
+  },
+  {
+   "scenario": "ssp585",
+   "year": 2082,
+   "filename": "MME50_ssp585_fwi_metrics_yearly_2082.nc",
+   "key": "MME50_ssp585_fwi_metrics_yearly_2082.nc",
+   "url": "https://data.nas.nasa.gov/gddpimpact/FWI/Yearly/MME/MME50_ssp585_fwi_metrics_yearly_2082.nc",
+   "bytes": 43229900,
+   "sha256": "df3500238701e6aeebb9a8c97030649d841063a27da27e594c7a12e723bd03c0"
+  },
+  {
+   "scenario": "ssp585",
+   "year": 2083,
+   "filename": "MME50_ssp585_fwi_metrics_yearly_2083.nc",
+   "key": "MME50_ssp585_fwi_metrics_yearly_2083.nc",
+   "url": "https://data.nas.nasa.gov/gddpimpact/FWI/Yearly/MME/MME50_ssp585_fwi_metrics_yearly_2083.nc",
+   "bytes": 43229900,
+   "sha256": "106070f6f891e6bfb0847ba7c98cbf2ea65eef3097744b8da77025d762027742"
+  },
+  {
+   "scenario": "ssp585",
+   "year": 2084,
+   "filename": "MME50_ssp585_fwi_metrics_yearly_2084.nc",
+   "key": "MME50_ssp585_fwi_metrics_yearly_2084.nc",
+   "url": "https://data.nas.nasa.gov/gddpimpact/FWI/Yearly/MME/MME50_ssp585_fwi_metrics_yearly_2084.nc",
+   "bytes": 43229900,
+   "sha256": "99a2ef8b7eede85e35e8154b84fe00c7ce34a9ff4415f8950ee62d5625ae31b4"
+  },
+  {
+   "scenario": "ssp585",
+   "year": 2085,
+   "filename": "MME50_ssp585_fwi_metrics_yearly_2085.nc",
+   "key": "MME50_ssp585_fwi_metrics_yearly_2085.nc",
+   "url": "https://data.nas.nasa.gov/gddpimpact/FWI/Yearly/MME/MME50_ssp585_fwi_metrics_yearly_2085.nc",
+   "bytes": 43229900,
+   "sha256": "878a50a76df128019b832e5046a346c9eaa4e911029d7d0d114bfc864b1a50b5"
+  },
+  {
+   "scenario": "ssp585",
+   "year": 2086,
+   "filename": "MME50_ssp585_fwi_metrics_yearly_2086.nc",
+   "key": "MME50_ssp585_fwi_metrics_yearly_2086.nc",
+   "url": "https://data.nas.nasa.gov/gddpimpact/FWI/Yearly/MME/MME50_ssp585_fwi_metrics_yearly_2086.nc",
+   "bytes": 43229900,
+   "sha256": "0612007e280515a4f461456bbbb16dc9e2441a3d66695cf31d6ffc81adc57b16"
+  },
+  {
+   "scenario": "ssp585",
+   "year": 2087,
+   "filename": "MME50_ssp585_fwi_metrics_yearly_2087.nc",
+   "key": "MME50_ssp585_fwi_metrics_yearly_2087.nc",
+   "url": "https://data.nas.nasa.gov/gddpimpact/FWI/Yearly/MME/MME50_ssp585_fwi_metrics_yearly_2087.nc",
+   "bytes": 43229900,
+   "sha256": "f61be2db3a155e2ec5c52c55879ce5f65230ec8fa9b64ed23d6bd51d28ab4d26"
+  },
+  {
+   "scenario": "ssp585",
+   "year": 2088,
+   "filename": "MME50_ssp585_fwi_metrics_yearly_2088.nc",
+   "key": "MME50_ssp585_fwi_metrics_yearly_2088.nc",
+   "url": "https://data.nas.nasa.gov/gddpimpact/FWI/Yearly/MME/MME50_ssp585_fwi_metrics_yearly_2088.nc",
+   "bytes": 43229900,
+   "sha256": "b988f0a3d0331a9fa65fe6248450550e5df758f75c8f222f41fc44ce74b707a1"
+  },
+  {
+   "scenario": "ssp585",
+   "year": 2089,
+   "filename": "MME50_ssp585_fwi_metrics_yearly_2089.nc",
+   "key": "MME50_ssp585_fwi_metrics_yearly_2089.nc",
+   "url": "https://data.nas.nasa.gov/gddpimpact/FWI/Yearly/MME/MME50_ssp585_fwi_metrics_yearly_2089.nc",
+   "bytes": 43229900,
+   "sha256": "dd1f808e1342928d825026eddef3e3c9df0522987c7791e824485b7cfe12691b"
+  },
+  {
+   "scenario": "ssp585",
+   "year": 2090,
+   "filename": "MME50_ssp585_fwi_metrics_yearly_2090.nc",
+   "key": "MME50_ssp585_fwi_metrics_yearly_2090.nc",
+   "url": "https://data.nas.nasa.gov/gddpimpact/FWI/Yearly/MME/MME50_ssp585_fwi_metrics_yearly_2090.nc",
+   "bytes": 43229900,
+   "sha256": "efcc69642099634421ce46e6f1ddcd63f329025cbdcab224644a632eb1002054"
+  },
+  {
+   "scenario": "ssp585",
+   "year": 2091,
+   "filename": "MME50_ssp585_fwi_metrics_yearly_2091.nc",
+   "key": "MME50_ssp585_fwi_metrics_yearly_2091.nc",
+   "url": "https://data.nas.nasa.gov/gddpimpact/FWI/Yearly/MME/MME50_ssp585_fwi_metrics_yearly_2091.nc",
+   "bytes": 43229900,
+   "sha256": "03fc7570d4deb07087f4c43f75f1d480fe48999c91d582c6bac0a1c017530234"
+  },
+  {
+   "scenario": "ssp585",
+   "year": 2092,
+   "filename": "MME50_ssp585_fwi_metrics_yearly_2092.nc",
+   "key": "MME50_ssp585_fwi_metrics_yearly_2092.nc",
+   "url": "https://data.nas.nasa.gov/gddpimpact/FWI/Yearly/MME/MME50_ssp585_fwi_metrics_yearly_2092.nc",
+   "bytes": 43229900,
+   "sha256": "d6de292aae20f54fd84c0cb16f841f61e1941ac8bd347665dae86a22f892ea2f"
+  },
+  {
+   "scenario": "ssp585",
+   "year": 2093,
+   "filename": "MME50_ssp585_fwi_metrics_yearly_2093.nc",
+   "key": "MME50_ssp585_fwi_metrics_yearly_2093.nc",
+   "url": "https://data.nas.nasa.gov/gddpimpact/FWI/Yearly/MME/MME50_ssp585_fwi_metrics_yearly_2093.nc",
+   "bytes": 43229900,
+   "sha256": "4e6815664f87c32ea64edc7b95685283dcf8a9cc930bf734b79149dd0474e04b"
+  },
+  {
+   "scenario": "ssp585",
+   "year": 2094,
+   "filename": "MME50_ssp585_fwi_metrics_yearly_2094.nc",
+   "key": "MME50_ssp585_fwi_metrics_yearly_2094.nc",
+   "url": "https://data.nas.nasa.gov/gddpimpact/FWI/Yearly/MME/MME50_ssp585_fwi_metrics_yearly_2094.nc",
+   "bytes": 43229900,
+   "sha256": "df0296fce2cd68f3ee9463eed697b991393bccf88e3ba6aeadbe82c2ae926c83"
+  },
+  {
+   "scenario": "ssp585",
+   "year": 2095,
+   "filename": "MME50_ssp585_fwi_metrics_yearly_2095.nc",
+   "key": "MME50_ssp585_fwi_metrics_yearly_2095.nc",
+   "url": "https://data.nas.nasa.gov/gddpimpact/FWI/Yearly/MME/MME50_ssp585_fwi_metrics_yearly_2095.nc",
+   "bytes": 43229900,
+   "sha256": "4b96b58e5b940c2c8b23a9258d86a2717464a31189eb8ac00280a92305cf8aa0"
+  },
+  {
+   "scenario": "ssp585",
+   "year": 2096,
+   "filename": "MME50_ssp585_fwi_metrics_yearly_2096.nc",
+   "key": "MME50_ssp585_fwi_metrics_yearly_2096.nc",
+   "url": "https://data.nas.nasa.gov/gddpimpact/FWI/Yearly/MME/MME50_ssp585_fwi_metrics_yearly_2096.nc",
+   "bytes": 43229900,
+   "sha256": "b7ad16d68e5c889ebf6e80d07dc20fcf4491aaa15739f6e5c9c2f136bc3669e1"
+  },
+  {
+   "scenario": "ssp585",
+   "year": 2097,
+   "filename": "MME50_ssp585_fwi_metrics_yearly_2097.nc",
+   "key": "MME50_ssp585_fwi_metrics_yearly_2097.nc",
+   "url": "https://data.nas.nasa.gov/gddpimpact/FWI/Yearly/MME/MME50_ssp585_fwi_metrics_yearly_2097.nc",
+   "bytes": 43229900,
+   "sha256": "0a0f123f079a28401b43e331071515093d9ddc15c719d7f505ef0ae546654caf"
+  },
+  {
+   "scenario": "ssp585",
+   "year": 2098,
+   "filename": "MME50_ssp585_fwi_metrics_yearly_2098.nc",
+   "key": "MME50_ssp585_fwi_metrics_yearly_2098.nc",
+   "url": "https://data.nas.nasa.gov/gddpimpact/FWI/Yearly/MME/MME50_ssp585_fwi_metrics_yearly_2098.nc",
+   "bytes": 43229900,
+   "sha256": "9289403f295552fe81e9d294fbaad2dd91ba2236e22dd71e7df603c6029a0f9c"
+  },
+  {
+   "scenario": "ssp585",
+   "year": 2099,
+   "filename": "MME50_ssp585_fwi_metrics_yearly_2099.nc",
+   "key": "MME50_ssp585_fwi_metrics_yearly_2099.nc",
+   "url": "https://data.nas.nasa.gov/gddpimpact/FWI/Yearly/MME/MME50_ssp585_fwi_metrics_yearly_2099.nc",
+   "bytes": 43229900,
+   "sha256": "19b4845889a0dc742db4c05e5d1b1bbfdde9f0587f8939a5e25ef7236cd5b9de"
+  }
+ ]
+}

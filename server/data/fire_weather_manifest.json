@@ -1,0 +1,264 @@
+{
+ "dataset": "NASA NEX-GDDP-FWI MME50 pilot (Canadian FWI projections, 0.25\u00b0, 60\u00b0S\u201390\u00b0N)",
+ "portal": "https://data.nas.nasa.gov/gddpimpact/FWI/",
+ "zenodo": "https://doi.org/10.5281/zenodo.10433232 (code / record v1.1; no NetCDF files on Zenodo)",
+ "licence": "NASA portal provisional/as-is; Zenodo record metadata CC0 1.0; code MIT; source CMIP6 models CC BY 4.0 \u2014 confirm redistribution terms with NASA before shipping",
+ "status": "provisional / unreviewed; portal hash.md5 checksums stale in audit (65/65 downloaded yearly MME files mismatched); not used in public EWI/UI pending validation",
+ "knownIssues": [
+  "Severe boreal Canada/Siberia anomaly vs independent ERA5-FWI-SN (Fort McMurray 2023 MME50 FWI_P95 6.0 vs ERA5-FWI-SN max 48.9 / 22 days >30)",
+  "No grid data south of 60\u00b0S",
+  "Annual mean FWI is winter-diluted; use FWI_P95/N30/N45, not annual mean",
+  "Raw DMC/DC/BUI contain unphysical extremes in hyper-arid cells and are not baked",
+  "FWI_NP95/Nmid reference period is ~1951\u20131980, not 1995\u20132014",
+  "Dataset/provisional paper under review; checksum list stale"
+ ],
+ "grid": {
+  "nlat": 360,
+  "nlon": 720,
+  "lat_min": -89.75,
+  "lon_min": -179.75,
+  "res": 0.5
+ },
+ "coverage": "NEX-GDDP-FWI covers 60\u00b0S\u201390\u00b0N; app rows 0\u201359 (south of ~-60\u00b0S) are missing (-32768).",
+ "aggregation": "20-year mean of annual MME50 metrics; 2x2 block mean from 0.25\u00b0 NEX grid (mapped lon +180\u00b0)",
+ "windows": {
+  "baseline": {
+   "scenario": "historical",
+   "years": [
+    1995,
+    2014
+   ]
+  },
+  "ssp245|2050": {
+   "scenario": "ssp245",
+   "years": [
+    2040,
+    2059
+   ]
+  },
+  "ssp585|2090": {
+   "scenario": "ssp585",
+   "years": [
+    2080,
+    2099
+   ]
+  }
+ },
+ "note": "Experimental fire-weather comparison layer only. Legacy wildfireWeather proxy remains the public EWI component; this archive is not included in the public Cooked/EWI scores or map/symptom layers pending scientific validation (boreal anomaly, provisional status).",
+ "slices": {
+  "fwi_p95|baseline": {
+   "offset": 0,
+   "nbytes": 518400,
+   "zero": 0.0012645756125948537,
+   "scale": 0.003445343035351111,
+   "min": 0.0012645756125948537,
+   "max": 110.25224170684814,
+   "missing": -32768,
+   "validCells": 69770,
+   "window": "baseline",
+   "scenario": "historical",
+   "years": [
+    1995,
+    2014
+   ]
+  },
+  "fwi_n30|baseline": {
+   "offset": 518400,
+   "nbytes": 518400,
+   "zero": 0.0,
+   "scale": 0.0114,
+   "min": 0.0,
+   "max": 364.8,
+   "missing": -32768,
+   "validCells": 216000,
+   "window": "baseline",
+   "scenario": "historical",
+   "years": [
+    1995,
+    2014
+   ]
+  },
+  "fwi_n45|baseline": {
+   "offset": 1036800,
+   "nbytes": 518400,
+   "zero": 0.0,
+   "scale": 0.010876171875,
+   "min": 0.0,
+   "max": 348.0375,
+   "missing": -32768,
+   "validCells": 216000,
+   "window": "baseline",
+   "scenario": "historical",
+   "years": [
+    1995,
+    2014
+   ]
+  },
+  "fwi_np95|baseline": {
+   "offset": 1555200,
+   "nbytes": 518400,
+   "zero": 0.0,
+   "scale": 0.001943359375,
+   "min": 0.0,
+   "max": 62.1875,
+   "missing": -32768,
+   "validCells": 216000,
+   "window": "baseline",
+   "scenario": "historical",
+   "years": [
+    1995,
+    2014
+   ]
+  },
+  "fwi_p95|ssp245|2050": {
+   "offset": 2073600,
+   "nbytes": 518400,
+   "zero": 0.00334958526018454,
+   "scale": 0.003508791849174685,
+   "min": 0.00334958526018454,
+   "max": 112.2846887588501,
+   "missing": -32768,
+   "validCells": 69770,
+   "window": "ssp245|2050",
+   "scenario": "ssp245",
+   "years": [
+    2040,
+    2059
+   ]
+  },
+  "fwi_n30|ssp245|2050": {
+   "offset": 2592000,
+   "nbytes": 518400,
+   "zero": 0.0,
+   "scale": 0.01140625,
+   "min": 0.0,
+   "max": 365.0,
+   "missing": -32768,
+   "validCells": 216000,
+   "window": "ssp245|2050",
+   "scenario": "ssp245",
+   "years": [
+    2040,
+    2059
+   ]
+  },
+  "fwi_n45|ssp245|2050": {
+   "offset": 3110400,
+   "nbytes": 518400,
+   "zero": 0.0,
+   "scale": 0.010876953125,
+   "min": 0.0,
+   "max": 348.0625,
+   "missing": -32768,
+   "validCells": 216000,
+   "window": "ssp245|2050",
+   "scenario": "ssp245",
+   "years": [
+    2040,
+    2059
+   ]
+  },
+  "fwi_np95|ssp245|2050": {
+   "offset": 3628800,
+   "nbytes": 518400,
+   "zero": 0.0,
+   "scale": 0.005386328125,
+   "min": 0.0,
+   "max": 172.3625,
+   "missing": -32768,
+   "validCells": 216000,
+   "window": "ssp245|2050",
+   "scenario": "ssp245",
+   "years": [
+    2040,
+    2059
+   ]
+  },
+  "fwi_p95|ssp585|2090": {
+   "offset": 4147200,
+   "nbytes": 518400,
+   "zero": 0.016169262345647438,
+   "scale": 0.003706768584238489,
+   "min": 0.016169262345647438,
+   "max": 118.63276395797729,
+   "missing": -32768,
+   "validCells": 69770,
+   "window": "ssp585|2090",
+   "scenario": "ssp585",
+   "years": [
+    2080,
+    2099
+   ]
+  },
+  "fwi_n30|ssp585|2090": {
+   "offset": 4665600,
+   "nbytes": 518400,
+   "zero": 0.0,
+   "scale": 0.01140625,
+   "min": 0.0,
+   "max": 365.0,
+   "missing": -32768,
+   "validCells": 216000,
+   "window": "ssp585|2090",
+   "scenario": "ssp585",
+   "years": [
+    2080,
+    2099
+   ]
+  },
+  "fwi_n45|ssp585|2090": {
+   "offset": 5184000,
+   "nbytes": 518400,
+   "zero": 0.0,
+   "scale": 0.01114453125,
+   "min": 0.0,
+   "max": 356.625,
+   "missing": -32768,
+   "validCells": 216000,
+   "window": "ssp585|2090",
+   "scenario": "ssp585",
+   "years": [
+    2080,
+    2099
+   ]
+  },
+  "fwi_np95|ssp585|2090": {
+   "offset": 5702400,
+   "nbytes": 518400,
+   "zero": 0.0,
+   "scale": 0.009900781249999999,
+   "min": 0.0,
+   "max": 316.825,
+   "missing": -32768,
+   "validCells": 216000,
+   "window": "ssp585|2090",
+   "scenario": "ssp585",
+   "years": [
+    2080,
+    2099
+   ]
+  }
+ },
+ "variables": {
+  "fwi_p95": {
+   "label": "fwi_p95",
+   "description": "annual 95th-percentile daily Fire Weather Index (20-year mean)",
+   "units": "FWI units (unitless index)"
+  },
+  "fwi_n30": {
+   "label": "fwi_n30",
+   "description": "days per year with FWI > 30 (20-year mean)",
+   "units": "days/yr"
+  },
+  "fwi_n45": {
+   "label": "fwi_n45",
+   "description": "days per year with FWI > 45 (20-year mean)",
+   "units": "days/yr"
+  },
+  "fwi_np95": {
+   "label": "fwi_np95",
+   "description": "days per year above per-cell reference-period 95th-percentile FWI (reference ~1951\u20131980)",
+   "units": "days/yr"
+  }
+ }
+}

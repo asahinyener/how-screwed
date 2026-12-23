@@ -1,0 +1,51 @@
+{
+ "generatedAt": "2026-12-20T02:42:45Z",
+ "version": "2.0-fixed-grid",
+ "stats": {
+  "records": 471698,
+  "exact_bin": 435393,
+  "snapped": 35445,
+  "kept_unassigned_coast_or_island": 355,
+  "kept_territory_override": 456,
+  "dropped_no_origin_land": 49,
+  "dropped_zero_nc": 226639,
+  "snap_deg_hist": {
+   "<=0.5": 30273,
+   "0.5-1.0": 4573,
+   "1.0-2.0": 599
+  },
+  "max_snap_deg": 2.0
+ },
+ "topDroppedCountries": [
+  [
+   "guf",
+   39
+  ],
+  [
+   "gmb",
+   10
+  ]
+ ],
+ "validCellsBySlice": {
+  "ssp126|2030": 27614,
+  "ssp126|2040": 27598,
+  "ssp126|2050": 27564,
+  "ssp245|2030": 27617,
+  "ssp245|2040": 27611,
+  "ssp245|2050": 27594,
+  "ssp370|2030": 27616,
+  "ssp370|2040": 27611,
+  "ssp370|2050": 27594,
+  "ssp585|2030": 27613,
+  "ssp585|2040": 27598,
+  "ssp585|2050": 27564
+ },
+ "originCountries": 112,
+ "unrelatedForeignCountryValidCells": 0,
+ "cellTotals": {
+  "ssp126": 82776,
+  "ssp245": 82822,
+  "ssp370": 82821,
+  "ssp585": 82775
+ }
+}

@@ -33,8 +33,8 @@ VARS = {
     "pr": ("Annual precipitation", "mm/yr", "Total annual precipitation"),
     "rx5day": ("Heaviest 5-day rain", "mm", "Maximum 5-day cumulative precipitation in a year"),
     "rx1day": ("Heaviest 1-day rain", "mm", "Maximum 1-day precipitation in a year"),
-    "hi35": ("Days with heat index ≥35°C", "days/yr", "Days per year with NOAA heat index ≥ 35°C (feels-like temperature)"),
-    "hi39": ("Days with heat index ≥39°C", "days/yr", "Days per year with NOAA heat index ≥ 39°C (feels-like temperature)"),
+    "hi35": ("Days with heat index ≥35°C", "days/yr", "Days per year with NOAA heat index ≥ 35°C (feels-like temperature); future = 1995–2014 median baseline + anomaly percentile, clamped to 0–365 days"),
+    "hi39": ("Days with heat index ≥39°C", "days/yr", "Days per year with NOAA heat index ≥ 39°C (feels-like temperature); future = 1995–2014 median baseline + anomaly percentile, clamped to 0–365 days"),
 }
 PCTS_FULL = {"hd35", "hd40", "spei12", "cdd", "pr", "rx5day", "rx1day", "hi35", "hi39"}
 
@@ -124,6 +124,12 @@ for var in ["hi35", "hi39"]:
     for pct in ["median", "p10", "p90"]:
         hi_base[(var, pct)] = load_hi(var, "baseline", BASE_PERIOD, pct)
 
+
+def clamp_days(arr):
+    """Annual day counts must stay within 0–365 days (fixes impossible baseline+pct sums)."""
+    return np.clip(arr, 0.0, 365.0).astype(np.float32)
+
+
 t0 = time.time()
 # Raw vars
 for var, (label, units, desc) in VARS.items():
@@ -131,13 +137,18 @@ for var, (label, units, desc) in VARS.items():
     pcts = ["median", "p10", "p90"] if var in PCTS_FULL else ["median"]
     for pct in pcts:
         arr = load_hi(var, "baseline", BASE_PERIOD, pct) if var in ("hi35", "hi39") else get_slice(var, "ensemble-all-historical", pct, BASE_PERIOD)
+        if var in ("hi35", "hi39"):
+            arr = clamp_days(arr)
         meta = {}
         store_slice(meta, arr)
         vm["slices"][f"baseline|{pct}"] = meta
         for sc in SCENARIOS:
             for period, pkey in PERIODS.items():
                 if var in ("hi35", "hi39"):
-                    arr = hi_base[(var, pct)] + load_hi(var, sc, period, pct)
+                    # Future CCKP heat-index files are anomalies vs 1995–2014. Use the baseline
+                    # median for every future percentile (baseline percentile + anomaly percentile
+                    # is not a valid percentile of their sum and can exceed 365 days). Clamp 0–365.
+                    arr = clamp_days(hi_base[(var, "median")] + load_hi(var, sc, period, pct))
                 else:
                     arr = get_slice(var, f"ensemble-all-{sc}", pct, period)
                 meta = {}
@@ -168,8 +179,8 @@ for sc in SCENARIOS:
         med = {}
         for v in ["hd35", "hd40", "tr", "spei12", "cdd", "pr", "rx5day", "rx1day"]:
             med[v] = get_slice(v, f"ensemble-all-{sc}", "median", period)
-        med["hi35"] = hi_base[("hi35", "median")] + load_hi("hi35", sc, period, "median")
-        med["hi39"] = hi_base[("hi39", "median")] + load_hi("hi39", sc, period, "median")
+        med["hi35"] = clamp_days(hi_base[("hi35", "median")] + load_hi("hi35", sc, period, "median"))
+        med["hi39"] = clamp_days(hi_base[("hi39", "median")] + load_hi("hi39", sc, period, "median"))
         hs = np.zeros((360, 720), dtype=np.float32)
         ds_ = np.zeros((360, 720), dtype=np.float32)
         ws = np.zeros((360, 720), dtype=np.float32)

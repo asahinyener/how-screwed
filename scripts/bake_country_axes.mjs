@@ -9,7 +9,7 @@
  *
  * Axis baseline scores are transparent screening indices (0–100, higher = more exposed / lower capacity)
  * built only from static country indicators. Climate projections are layered on per place by
- * server/axes.js (the ten axis "agents"); this script only bakes the country matrix.
+ * server/axes.js (the ten impact areas); this script only bakes the country matrix.
  *
  * Usage: node scripts/bake_country_axes.mjs
  * Requires network access to api.worldbank.org (public, no key). Data: World Bank Open Data, CC BY 4.0.
@@ -149,7 +149,7 @@ function computeCountryAxes(c) {
   axes.migration = combine([[incomeVuln, 0.35], [agriVuln, 0.25], [underVuln, 0.2], [waterResourceVuln, 0.2]]);
   // 8. Ecosystems & fisheries
   axes.ecosystems = combine([[forestVuln, 0.3], [agriVuln, 0.2], [waterResourceVuln, 0.2], [tropical === null ? null : tropical * 70 + 15, 0.3]]);
-  // 9. Tipping points & sea level (static place-agnostic proxy; refined per place by the axis agent)
+  // 9. Tipping points & sea level (static place-agnostic proxy; refined per place in server/axes.js)
   axes.tipping = { score: tippingProxy, coverage: tippingProxy === null ? 0 : 0.5 };
   // 10. Adaptation & fiscal capacity (higher = lower capacity)
   axes.adaptation = combine([[incomeVuln, 0.35], [governanceVuln, 0.3], [debtVuln, 0.2], [healthSystemVuln, 0.15]]);

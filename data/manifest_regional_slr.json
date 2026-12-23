@@ -1,0 +1,48 @@
+{
+ "dataset": "IPCC AR6 regional sea-level projections (medium-confidence total, 1\u00b0 grid + tide gauges)",
+ "producingInstitution": "IPCC AR6 WGI Ch.9 / NASA Sea Level Change Team (FACTS); Zenodo record 6382554",
+ "sourceUrl": "https://zenodo.org/records/6382554",
+ "doi": "10.5281/zenodo.6382554",
+ "licence": "CC BY 4.0",
+ "reference": "1995\u20132014",
+ "units": "mm (sea_level_change) / metres when divided by 1000",
+ "includesBackgroundVLM": true,
+ "note": "Gridded 1\u00b0 locations + tide gauges; 107 quantiles; decadal years 2020\u20132150. Total medium-confidence includes background vertical land motion; local subsidence, storm surge and defences are not included.",
+ "archiveUrl": "https://zenodo.org/api/records/6382554/files/ar6-regional-confidence.zip/content",
+ "archiveBytes": 9243771601,
+ "acquiredAt": "2026-12-20T02:50:44Z",
+ "items": [
+  {
+   "scenario": "ssp126",
+   "member": "ar6-regional-confidence/regional/confidence_output_files/medium_confidence/ssp126/total_ssp126_medium_confidence_values.nc",
+   "rel": "ar6_regional/total_ssp126_medium_confidence_values.nc",
+   "bytes": 72061982,
+   "sha256": "28ca163c13470047aefb75ae8f4a8bc6e06c3e44b824ff37e8743ca8d3a1b716",
+   "status": "cached"
+  },
+  {
+   "scenario": "ssp245",
+   "member": "ar6-regional-confidence/regional/confidence_output_files/medium_confidence/ssp245/total_ssp245_medium_confidence_values.nc",
+   "rel": "ar6_regional/total_ssp245_medium_confidence_values.nc",
+   "bytes": 72943754,
+   "sha256": "3f31aadb53b7962a729a839cd58e841f171e72575f9e2b802399be6656aa8cb8",
+   "status": "cached"
+  },
+  {
+   "scenario": "ssp370",
+   "member": "ar6-regional-confidence/regional/confidence_output_files/medium_confidence/ssp370/total_ssp370_medium_confidence_values.nc",
+   "rel": "ar6_regional/total_ssp370_medium_confidence_values.nc",
+   "bytes": 74245470,
+   "sha256": "f1c5019ac5fe6beb63dff724b633a82ac03b57fb3381e542b4231ae5e6374fae",
+   "status": "cached"
+  },
+  {
+   "scenario": "ssp585",
+   "member": "ar6-regional-confidence/regional/confidence_output_files/medium_confidence/ssp585/total_ssp585_medium_confidence_values.nc",
+   "rel": "ar6_regional/total_ssp585_medium_confidence_values.nc",
+   "bytes": 74968632,
+   "sha256": "b3bcf98c6a17b43fbb24d0e60ede382886f3487883022aa88b513ea582a607e0",
+   "status": "cached"
+  }
+ ]
+}

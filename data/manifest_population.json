@@ -1,0 +1,203 @@
+{
+ "dataset": "CCKP population count (GPWv4 Rev11 historical + SSP-consistent projections)",
+ "producingInstitution": "World Bank Climate Change Knowledge Portal (CCKP); CIESIN GPWv4 Rev11; Jones & O'Neill (2020) SSP population projections via NASA SEDAC",
+ "sourceUrl": "https://climateknowledgeportal.worldbank.org/",
+ "doi": "10.7927/m30p-j498 (Jones & O'Neill 2020 SSP population grids); GPWv4 Rev11 CIESIN",
+ "licence": "CCKP / CIESIN GPWv4 and SEDAC SSP population data; see source collection terms (CC BY 4.0 unless otherwise noted)",
+ "grid": {
+  "nlat": 721,
+  "nlon": 1440,
+  "lat_min": -90.0,
+  "lon_min": -180.0,
+  "res": 0.25,
+  "note": "native CCKP 0.25\u00b0 grid; 2x2 block-sum aggregated to 0.5\u00b0 by scripts/bake_population.py"
+ },
+ "baseline": "1995-2014",
+ "periods": {
+  "2020-2039": "2030",
+  "2040-2059": "2050",
+  "2060-2079": "2070",
+  "2080-2099": "2090"
+ },
+ "scenarios": [
+  "ssp126",
+  "ssp245",
+  "ssp370",
+  "ssp585"
+ ],
+ "units": "persons",
+ "missingValueHandling": "masked cells treated as zero population; 2x2 block sum preserves total population",
+ "acquiredAt": "2026-12-20T02:46:27Z",
+ "items": [
+  {
+   "v": "popcount",
+   "scenario": "baseline",
+   "period": "1995-2014",
+   "pct": "mean",
+   "key": "data/pop-x0.25/popcount/gpw-v4-rev11-historical/climatology-popcount-annual-mean_pop-x0.25_gpw-v4-rev11-historical_climatology_mean_1995-2014.nc",
+   "rel": "pop/popcount_historical_1995-2014.nc",
+   "bytes": 4245589,
+   "sha256": "a76c897b641ac995d11d7807b9fe214a7f556b08a82b32c73e8fed972007e0ad"
+  },
+  {
+   "v": "popcount",
+   "scenario": "ssp126",
+   "period": "2020-2039",
+   "pct": "mean",
+   "key": "data/pop-x0.25/popcount/gpw-v4-rev11-ssp126/climatology-popcount-annual-mean_pop-x0.25_gpw-v4-rev11-ssp126_climatology_mean_2020-2039.nc",
+   "rel": "pop/popcount_ssp126_2020-2039.nc",
+   "bytes": 4247283,
+   "sha256": "cdb5d564006f856bbe03c651363e6d86d8a1d8a994b7e92cf4cef65838dfa65f"
+  },
+  {
+   "v": "popcount",
+   "scenario": "ssp126",
+   "period": "2040-2059",
+   "pct": "mean",
+   "key": "data/pop-x0.25/popcount/gpw-v4-rev11-ssp126/climatology-popcount-annual-mean_pop-x0.25_gpw-v4-rev11-ssp126_climatology_mean_2040-2059.nc",
+   "rel": "pop/popcount_ssp126_2040-2059.nc",
+   "bytes": 4247283,
+   "sha256": "5673181a586f4792cdd49c2d31f32ee0fdb09801450fe95957606b39a3a6722b"
+  },
+  {
+   "v": "popcount",
+   "scenario": "ssp126",
+   "period": "2060-2079",
+   "pct": "mean",
+   "key": "data/pop-x0.25/popcount/gpw-v4-rev11-ssp126/climatology-popcount-annual-mean_pop-x0.25_gpw-v4-rev11-ssp126_climatology_mean_2060-2079.nc",
+   "rel": "pop/popcount_ssp126_2060-2079.nc",
+   "bytes": 4247283,
+   "sha256": "207d991ee336a79fc0eb5fa848456af6d48ddd9dbc50046ce5292a7e2a6e454d"
+  },
+  {
+   "v": "popcount",
+   "scenario": "ssp126",
+   "period": "2080-2099",
+   "pct": "mean",
+   "key": "data/pop-x0.25/popcount/gpw-v4-rev11-ssp126/climatology-popcount-annual-mean_pop-x0.25_gpw-v4-rev11-ssp126_climatology_mean_2080-2099.nc",
+   "rel": "pop/popcount_ssp126_2080-2099.nc",
+   "bytes": 4247283,
+   "sha256": "f0f5e7972cfe0b63f3829d90e9c50aa43a6ce35f6eef5ed0c7c8c5fb78d05219"
+  },
+  {
+   "v": "popcount",
+   "scenario": "ssp245",
+   "period": "2020-2039",
+   "pct": "mean",
+   "key": "data/pop-x0.25/popcount/gpw-v4-rev11-ssp245/climatology-popcount-annual-mean_pop-x0.25_gpw-v4-rev11-ssp245_climatology_mean_2020-2039.nc",
+   "rel": "pop/popcount_ssp245_2020-2039.nc",
+   "bytes": 4247283,
+   "sha256": "2a795e44b36af61768bcd721e0cde46678d7407b881d5f1a6fc62ec2ad5368d9"
+  },
+  {
+   "v": "popcount",
+   "scenario": "ssp245",
+   "period": "2040-2059",
+   "pct": "mean",
+   "key": "data/pop-x0.25/popcount/gpw-v4-rev11-ssp245/climatology-popcount-annual-mean_pop-x0.25_gpw-v4-rev11-ssp245_climatology_mean_2040-2059.nc",
+   "rel": "pop/popcount_ssp245_2040-2059.nc",
+   "bytes": 4247283,
+   "sha256": "b9cac8a3535cfd5ce2d5467844fe7dd8ce23468e1fb29ca86fdc7cf86df922ac"
+  },
+  {
+   "v": "popcount",
+   "scenario": "ssp245",
+   "period": "2060-2079",
+   "pct": "mean",
+   "key": "data/pop-x0.25/popcount/gpw-v4-rev11-ssp245/climatology-popcount-annual-mean_pop-x0.25_gpw-v4-rev11-ssp245_climatology_mean_2060-2079.nc",
+   "rel": "pop/popcount_ssp245_2060-2079.nc",
+   "bytes": 4247283,
+   "sha256": "bbe52d1e990b5651ef9270d89bd4269dae1939c5db19d79377a6027a32d1c0f6"
+  },
+  {
+   "v": "popcount",
+   "scenario": "ssp245",
+   "period": "2080-2099",
+   "pct": "mean",
+   "key": "data/pop-x0.25/popcount/gpw-v4-rev11-ssp245/climatology-popcount-annual-mean_pop-x0.25_gpw-v4-rev11-ssp245_climatology_mean_2080-2099.nc",
+   "rel": "pop/popcount_ssp245_2080-2099.nc",
+   "bytes": 4247283,
+   "sha256": "7e84b4eb07d17cfab187e44d07af292bd27c58473b24544f84c37ec61ea211d8"
+  },
+  {
+   "v": "popcount",
+   "scenario": "ssp370",
+   "period": "2020-2039",
+   "pct": "mean",
+   "key": "data/pop-x0.25/popcount/gpw-v4-rev11-ssp370/climatology-popcount-annual-mean_pop-x0.25_gpw-v4-rev11-ssp370_climatology_mean_2020-2039.nc",
+   "rel": "pop/popcount_ssp370_2020-2039.nc",
+   "bytes": 4247283,
+   "sha256": "6bc6a90c31531e89f4db2b1bf5d868e4031e218ce9accaa7708089915d088324"
+  },
+  {
+   "v": "popcount",
+   "scenario": "ssp370",
+   "period": "2040-2059",
+   "pct": "mean",
+   "key": "data/pop-x0.25/popcount/gpw-v4-rev11-ssp370/climatology-popcount-annual-mean_pop-x0.25_gpw-v4-rev11-ssp370_climatology_mean_2040-2059.nc",
+   "rel": "pop/popcount_ssp370_2040-2059.nc",
+   "bytes": 4247283,
+   "sha256": "e6eb02ba22aac5076bd4427e190ffd14d94ba5977dc0d93eb7d7279e144b76a1"
+  },
+  {
+   "v": "popcount",
+   "scenario": "ssp370",
+   "period": "2060-2079",
+   "pct": "mean",
+   "key": "data/pop-x0.25/popcount/gpw-v4-rev11-ssp370/climatology-popcount-annual-mean_pop-x0.25_gpw-v4-rev11-ssp370_climatology_mean_2060-2079.nc",
+   "rel": "pop/popcount_ssp370_2060-2079.nc",
+   "bytes": 4247283,
+   "sha256": "75afa108e725596e3769f09fd87c797ea091502678e9804aef3672429230e9d1"
+  },
+  {
+   "v": "popcount",
+   "scenario": "ssp370",
+   "period": "2080-2099",
+   "pct": "mean",
+   "key": "data/pop-x0.25/popcount/gpw-v4-rev11-ssp370/climatology-popcount-annual-mean_pop-x0.25_gpw-v4-rev11-ssp370_climatology_mean_2080-2099.nc",
+   "rel": "pop/popcount_ssp370_2080-2099.nc",
+   "bytes": 4247283,
+   "sha256": "834efe2cd026e81c9f0c231580f84033c812ac564fe9ec297764dd7c367008a2"
+  },
+  {
+   "v": "popcount",
+   "scenario": "ssp585",
+   "period": "2020-2039",
+   "pct": "mean",
+   "key": "data/pop-x0.25/popcount/gpw-v4-rev11-ssp585/climatology-popcount-annual-mean_pop-x0.25_gpw-v4-rev11-ssp585_climatology_mean_2020-2039.nc",
+   "rel": "pop/popcount_ssp585_2020-2039.nc",
+   "bytes": 4247283,
+   "sha256": "e0286b70c02150d4cea6c40b2e55c7e59c666b2ed2cc258601010027cbd33e40"
+  },
+  {
+   "v": "popcount",
+   "scenario": "ssp585",
+   "period": "2040-2059",
+   "pct": "mean",
+   "key": "data/pop-x0.25/popcount/gpw-v4-rev11-ssp585/climatology-popcount-annual-mean_pop-x0.25_gpw-v4-rev11-ssp585_climatology_mean_2040-2059.nc",
+   "rel": "pop/popcount_ssp585_2040-2059.nc",
+   "bytes": 4247283,
+   "sha256": "45df8e41a854c36d2915e885f1dbf6c6b7e70d29d40a68adfaf2f2ff10cb6a96"
+  },
+  {
+   "v": "popcount",
+   "scenario": "ssp585",
+   "period": "2060-2079",
+   "pct": "mean",
+   "key": "data/pop-x0.25/popcount/gpw-v4-rev11-ssp585/climatology-popcount-annual-mean_pop-x0.25_gpw-v4-rev11-ssp585_climatology_mean_2060-2079.nc",
+   "rel": "pop/popcount_ssp585_2060-2079.nc",
+   "bytes": 4247283,
+   "sha256": "d416cc17eb0d1e1da91e1d450ff1d8c2724a134c00fad3340dcd8817ff81c57c"
+  },
+  {
+   "v": "popcount",
+   "scenario": "ssp585",
+   "period": "2080-2099",
+   "pct": "mean",
+   "key": "data/pop-x0.25/popcount/gpw-v4-rev11-ssp585/climatology-popcount-annual-mean_pop-x0.25_gpw-v4-rev11-ssp585_climatology_mean_2080-2099.nc",
+   "rel": "pop/popcount_ssp585_2080-2099.nc",
+   "bytes": 4247283,
+   "sha256": "6402a712f70496c99e682eaef4153ebafd8f60186665be1a093faef80105adf2"
+  }
+ ]
+}

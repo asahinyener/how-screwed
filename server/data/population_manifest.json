@@ -1,0 +1,167 @@
+{
+ "dataset": "CCKP population count (GPWv4 Rev11 historical + SSP-consistent projections)",
+ "sourceUrl": "https://climateknowledgeportal.worldbank.org/",
+ "doi": "10.7927/m30p-j498 (Jones & O'Neill 2020 SSP population grids); GPWv4 Rev11 CIESIN",
+ "licence": "CCKP / CIESIN GPWv4 and SEDAC SSP population data; see source collection terms (CC BY 4.0 unless otherwise noted)",
+ "grid": {
+  "nlat": 360,
+  "nlon": 720,
+  "lat_min": -89.75,
+  "lon_min": -179.75,
+  "res": 0.5
+ },
+ "baseline": "1995-2014",
+ "periods": {
+  "2020-2039": "2030",
+  "2040-2059": "2050",
+  "2060-2079": "2070",
+  "2080-2099": "2090"
+ },
+ "scenarios": [
+  "ssp126",
+  "ssp245",
+  "ssp370",
+  "ssp585"
+ ],
+ "units": "persons per 0.5\u00b0 cell",
+ "aggregation": "2x2 block sum from CCKP 0.25\u00b0 GPWv4 Rev11 / SSP-consistent population count",
+ "note": "Population exposure context only \u2014 people living in a grid cell, not deaths, damages or migration. SSP population pathways match the selected emissions scenario; 2100 uses the 2080\u20132099 window held after 2090.",
+ "slices": {
+  "baseline": {
+   "offset": 0,
+   "bytes": 1036800,
+   "dtype": "int32",
+   "scale": 1,
+   "total": 6474100942,
+   "max": 17077802
+  },
+  "ssp126|2030": {
+   "offset": 1036800,
+   "bytes": 1036800,
+   "dtype": "int32",
+   "scale": 1,
+   "total": 7974067587,
+   "max": 23449715
+  },
+  "ssp126|2050": {
+   "offset": 2073600,
+   "bytes": 1036800,
+   "dtype": "int32",
+   "scale": 1,
+   "total": 8425078278,
+   "max": 28376071
+  },
+  "ssp126|2070": {
+   "offset": 3110400,
+   "bytes": 1036800,
+   "dtype": "int32",
+   "scale": 1,
+   "total": 8197911458,
+   "max": 30822232
+  },
+  "ssp126|2090": {
+   "offset": 4147200,
+   "bytes": 1036800,
+   "dtype": "int32",
+   "scale": 1,
+   "total": 7419086403,
+   "max": 30234581
+  },
+  "ssp245|2030": {
+   "offset": 5184000,
+   "bytes": 1036800,
+   "dtype": "int32",
+   "scale": 1,
+   "total": 8247823372,
+   "max": 22944675
+  },
+  "ssp245|2050": {
+   "offset": 6220800,
+   "bytes": 1036800,
+   "dtype": "int32",
+   "scale": 1,
+   "total": 9134146416,
+   "max": 27791586
+  },
+  "ssp245|2070": {
+   "offset": 7257600,
+   "bytes": 1036800,
+   "dtype": "int32",
+   "scale": 1,
+   "total": 9421851488,
+   "max": 31084088
+  },
+  "ssp245|2090": {
+   "offset": 8294400,
+   "bytes": 1036800,
+   "dtype": "int32",
+   "scale": 1,
+   "total": 9221559659,
+   "max": 32522615
+  },
+  "ssp370|2030": {
+   "offset": 9331200,
+   "bytes": 1036800,
+   "dtype": "int32",
+   "scale": 1,
+   "total": 8508028439,
+   "max": 22259029
+  },
+  "ssp370|2050": {
+   "offset": 10368000,
+   "bytes": 1036800,
+   "dtype": "int32",
+   "scale": 1,
+   "total": 9951000745,
+   "max": 27101632
+  },
+  "ssp370|2070": {
+   "offset": 11404800,
+   "bytes": 1036800,
+   "dtype": "int32",
+   "scale": 1,
+   "total": 11134654886,
+   "max": 31470612
+  },
+  "ssp370|2090": {
+   "offset": 12441600,
+   "bytes": 1036800,
+   "dtype": "int32",
+   "scale": 1,
+   "total": 12161579653,
+   "max": 35190707
+  },
+  "ssp585|2030": {
+   "offset": 13478400,
+   "bytes": 1036800,
+   "dtype": "int32",
+   "scale": 1,
+   "total": 8007403188,
+   "max": 23256491
+  },
+  "ssp585|2050": {
+   "offset": 14515200,
+   "bytes": 1036800,
+   "dtype": "int32",
+   "scale": 1,
+   "total": 8531322195,
+   "max": 27900066
+  },
+  "ssp585|2070": {
+   "offset": 15552000,
+   "bytes": 1036800,
+   "dtype": "int32",
+   "scale": 1,
+   "total": 8426468160,
+   "max": 30135203
+  },
+  "ssp585|2090": {
+   "offset": 16588800,
+   "bytes": 1036800,
+   "dtype": "int32",
+   "scale": 1,
+   "total": 7815973403,
+   "max": 29296914
+  }
+ }
+}

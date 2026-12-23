@@ -1,0 +1,497 @@
+{
+ "checked": "2026-12-23",
+ "cities": [
+  {
+   "name": "Munich",
+   "country": "Germany",
+   "cc": "DE",
+   "lat": 48.137,
+   "lon": 11.575,
+   "heatPlan": {
+    "answer": "unknown",
+    "note": "None found under that name; councillors asked for a single public heat plan in July 2026."
+   },
+   "coolPlaces": {
+    "answer": "yes",
+    "note": "The city has an online map of cool places, with drinking fountains.",
+    "url": "https://stadt.muenchen.de/infos/hitze-gesundheit.html",
+    "source": "City of Munich"
+   },
+   "callsVulnerable": {
+    "answer": "unknown",
+    "note": "No scheme found. The city's heat page asks people to look out for older neighbours."
+   },
+   "who": "Gesundheitsreferat (city health department)",
+   "whoUrl": "https://stadt.muenchen.de/rathaus/kontakt.html"
+  },
+  {
+   "name": "Berlin",
+   "country": "Germany",
+   "cc": "DE",
+   "lat": 52.52,
+   "lon": 13.405,
+   "heatPlan": {
+    "answer": "yes",
+    "note": "The Berlin Senate adopted a state-wide heat action plan in November 2025.",
+    "url": "https://www.berlin.de/hitzeschutz/_assets/hitzeaktionsplan/landes-hitzeaktionsplan-berlin-2025.pdf",
+    "source": "State of Berlin"
+   },
+   "coolPlaces": {
+    "answer": "yes",
+    "note": "The state's heat portal has a map of cool places.",
+    "url": "https://www.berlin.de/sen/wgp/presse/2025/pressemitteilung.1589580.php",
+    "source": "Berlin Senate health department"
+   },
+   "callsVulnerable": {
+    "answer": "partly",
+    "note": "Only district pilots found: Neukölln phones registered over-75s; Marzahn-Hellersdorf has a heat line.",
+    "url": "https://www.berlin.de/hitzeschutz/_assets/hitzeaktionsplan/landes-hitzeaktionsplan-berlin-2025.pdf",
+    "source": "State of Berlin heat action plan 2025"
+   },
+   "who": "Senate health department (Senatsverwaltung)",
+   "whoUrl": "https://www.berlin.de/hitzeschutz/"
+  },
+  {
+   "name": "Cologne",
+   "country": "Germany",
+   "cc": "DE",
+   "lat": 50.938,
+   "lon": 6.96,
+   "heatPlan": {
+    "answer": "yes",
+    "note": "The city has a heat action plan and publishes yearly reports on it.",
+    "url": "https://www.stadt-koeln.de/politik-und-verwaltung/presseservice/jahresbericht-koelner-hitzeaktionsplan-2025-liegt-vor",
+    "source": "City of Cologne"
+   },
+   "coolPlaces": {
+    "answer": "yes",
+    "note": "The city's heat portal links a map of cool places that residents add to.",
+    "url": "https://www.stadt-koeln.de/leben-in-koeln/klima-umwelt-tiere/klima/hitzeportal-koeln",
+    "source": "City of Cologne"
+   },
+   "callsVulnerable": {
+    "answer": "yes",
+    "note": "People who register are contacted by phone, text or email in heat warnings and asked how they are.",
+    "url": "https://www.stadt-koeln.de/service/produkte/20282/index.html",
+    "source": "City of Cologne health office"
+   },
+   "who": "Gesundheitsamt (city health office)",
+   "whoUrl": "https://www.stadt-koeln.de/service/produkte/20282/index.html"
+  },
+  {
+   "name": "Vienna",
+   "country": "Austria",
+   "cc": "AT",
+   "lat": 48.208,
+   "lon": 16.373,
+   "heatPlan": {
+    "answer": "yes",
+    "note": "The city publishes the Vienna heat action plan online.",
+    "url": "https://www.wien.gv.at/spezial/hitzeaktionsplan/",
+    "source": "City of Vienna"
+   },
+   "coolPlaces": {
+    "answer": "yes",
+    "note": "The city points to a map of cool spots in its app and runs free indoor Cool Zones in summer.",
+    "url": "https://www.wien.gv.at/umwelt/cooleswien/",
+    "source": "City of Vienna"
+   },
+   "callsVulnerable": {
+    "answer": "unknown",
+    "note": "Residents can call the 1450 health line; no scheme that calls or visits them was found."
+   },
+   "who": "City climate office (Klimaangelegenheiten)",
+   "whoUrl": "https://www.wien.gv.at/spezial/hitzeaktionsplan/"
+  },
+  {
+   "name": "Paris",
+   "country": "France",
+   "cc": "FR",
+   "lat": 48.857,
+   "lon": 2.352,
+   "heatPlan": {
+    "answer": "yes",
+    "note": "The city publishes a heatwave plan with four alert levels.",
+    "url": "https://www.paris.fr/pages/la-canicule-5469/",
+    "source": "City of Paris"
+   },
+   "coolPlaces": {
+    "answer": "yes",
+    "note": "An interactive map shows nearly 1,400 cool places.",
+    "url": "https://www.paris.fr/pages/la-canicule-5469/",
+    "source": "City of Paris"
+   },
+   "callsVulnerable": {
+    "answer": "yes",
+    "note": "People on the REFLEX register are phoned regularly in heatwave alerts; a home visit can follow.",
+    "url": "https://www.paris.fr/pages/la-canicule-5469/",
+    "source": "City of Paris"
+   },
+   "who": "Ville de Paris (phone 3975)",
+   "whoUrl": "https://www.paris.fr/pages/contact-232"
+  },
+  {
+   "name": "London",
+   "country": "United Kingdom",
+   "cc": "GB",
+   "lat": 51.507,
+   "lon": -0.128,
+   "heatPlan": {
+    "answer": "yes",
+    "note": "Heat Ready London, the first city-wide heat plan, came out in June 2026.",
+    "url": "https://www.london.gov.uk/heat-ready-london",
+    "source": "Greater London Authority"
+   },
+   "coolPlaces": {
+    "answer": "yes",
+    "note": "The Mayor's cool spaces map runs from 1 June to 30 September.",
+    "url": "https://www.london.gov.uk/what-we-do/environment/climate-change/climate-adaptation/cool-spaces",
+    "source": "Greater London Authority"
+   },
+   "callsVulnerable": {
+    "answer": "unknown",
+    "note": "No London-wide scheme found. Ask your borough council what it does."
+   },
+   "who": "Mayor of London / Greater London Authority",
+   "whoUrl": "https://www.london.gov.uk/heat-ready-london"
+  },
+  {
+   "name": "Madrid",
+   "country": "Spain",
+   "cc": "ES",
+   "lat": 40.417,
+   "lon": -3.704,
+   "heatPlan": {
+    "answer": "yes",
+    "note": "The city's 2026 high-temperature plan is called CALORMAD.",
+    "url": "https://www.madrid.es/UnidadWeb/Contenidos/ContenidoGenerico/PlanesEmergencia/olacalor8.pdf",
+    "source": "Madrid City Council"
+   },
+   "coolPlaces": {
+    "answer": "yes",
+    "note": "An annex to the 2026 plan lists more than 260 places usable as climate shelters.",
+    "url": "https://www.madrid.es/UnidadWeb/Contenidos/ContenidoGenerico/PlanesEmergencia/olacalor8.pdf",
+    "source": "Madrid City Council"
+   },
+   "callsVulnerable": {
+    "answer": "yes",
+    "note": "The 2026 plan provides phone follow-up and home visits for older people found to be at risk.",
+    "url": "https://www.madrid.es/UnidadWeb/Contenidos/ContenidoGenerico/PlanesEmergencia/olacalor8.pdf",
+    "source": "Madrid City Council"
+   },
+   "who": "Coordinación General de Seguridad y Emergencias",
+   "whoUrl": "https://www.madrid.es/UnidadWeb/Contenidos/ContenidoGenerico/PlanesEmergencia/olacalor8.pdf"
+  },
+  {
+   "name": "Rome",
+   "country": "Italy",
+   "cc": "IT",
+   "lat": 41.903,
+   "lon": 12.496,
+   "heatPlan": {
+    "answer": "partly",
+    "note": "First heat plan published July 2026 as a proposal; final approval was still to come.",
+    "url": "https://www.comune.roma.it/web/it/notizia/roma-primo-piano-caldo-2026.page",
+    "source": "Roma Capitale"
+   },
+   "coolPlaces": {
+    "answer": "yes",
+    "note": "The heat plan maps a network of 178 indoor and 482 outdoor climate shelters.",
+    "url": "https://www.romaperilclima.it/wp-content/uploads/2026/06/Roma-per-il-clima_documenti_Roma-Piano-Caldo_01-07-2026_c.pdf",
+    "source": "Roma Capitale"
+   },
+   "callsVulnerable": {
+    "answer": "yes",
+    "note": "The plan describes summer calls and home visits to over 8,000 older people, with Sant'Egidio.",
+    "url": "https://www.romaperilclima.it/wp-content/uploads/2026/06/Roma-per-il-clima_documenti_Roma-Piano-Caldo_01-07-2026_c.pdf",
+    "source": "Roma Capitale"
+   },
+   "who": "Ufficio Clima (city climate office)",
+   "whoUrl": "https://www.romaperilclima.it/il-piano-caldo-di-roma-capitale/"
+  },
+  {
+   "name": "Athens",
+   "country": "Greece",
+   "cc": "GR",
+   "lat": 37.984,
+   "lon": 23.728,
+   "heatPlan": {
+    "answer": "partly",
+    "note": "The city's #CoolAthens site sets out its heatwave measures; no single plan document was found.",
+    "url": "https://coolathens.cityofathens.gr/",
+    "source": "City of Athens"
+   },
+   "coolPlaces": {
+    "answer": "yes",
+    "note": "In July 2026 the city listed seven air-conditioned halls open 9am to 9pm.",
+    "url": "https://coolathens.cityofathens.gr/pdf/coolathens-dt-19-07-26.pdf",
+    "source": "City of Athens"
+   },
+   "callsVulnerable": {
+    "answer": "unknown",
+    "note": "Residents can call a heat line; no current scheme that calls or visits them was found."
+   },
+   "who": "City of Athens (citizen line 1595)",
+   "whoUrl": "https://www.cityofathens.gr/"
+  },
+  {
+   "name": "Istanbul",
+   "country": "Türkiye",
+   "cc": "TR",
+   "lat": 41.008,
+   "lon": 28.978,
+   "heatPlan": {
+    "answer": "unknown",
+    "note": "Found city heat warnings from June 2026, but no published heat plan."
+   },
+   "coolPlaces": {
+    "answer": "unknown",
+    "note": "No official list or map found."
+   },
+   "callsVulnerable": {
+    "answer": "unknown",
+    "note": "No scheme found."
+   },
+   "who": "Istanbul Metropolitan Municipality (Alo 153)"
+  },
+  {
+   "name": "New York",
+   "country": "United States",
+   "cc": "US",
+   "lat": 40.713,
+   "lon": -74.006,
+   "heatPlan": {
+    "answer": "yes",
+    "note": "The city announced and activated a heat emergency plan in summer 2026.",
+    "url": "https://www.nyc.gov/mayors-office/news/2026/06/mayor-mamdani-activates-unprecedented-heat-emergency-plan",
+    "source": "NYC Mayor's Office"
+   },
+   "coolPlaces": {
+    "answer": "yes",
+    "note": "The city has an online cooling centre finder; you can also call 311.",
+    "url": "https://finder.nyc.gov/coolingcenters/locations",
+    "source": "City of New York"
+   },
+   "callsVulnerable": {
+    "answer": "yes",
+    "note": "In 2026 the city said mobile teams would check on older adults at home during extreme heat.",
+    "url": "https://www.nyc.gov/mayors-office/news/2026/06/mayor-mamdani-activates-unprecedented-heat-emergency-plan",
+    "source": "NYC Mayor's Office"
+   },
+   "who": "NYC Emergency Management",
+   "whoUrl": "https://www.nyc.gov/site/em/index.page"
+  },
+  {
+   "name": "Phoenix",
+   "country": "United States",
+   "cc": "US",
+   "lat": 33.448,
+   "lon": -112.074,
+   "heatPlan": {
+    "answer": "yes",
+    "note": "The city publishes a heat response plan every year; the 2026 one is online.",
+    "url": "https://www.phoenix.gov/newsroom/heat-news/city-of-phoenix-unveils-robust-2026-heat-response-plan.html",
+    "source": "City of Phoenix"
+   },
+   "coolPlaces": {
+    "answer": "yes",
+    "note": "City cooling centres are on a public web map run by the regional Heat Relief Network.",
+    "url": "https://www.phoenix.gov/content/dam/phoenix/heatsite/documents/2026%20Heat%20Response%20Plan.pdf",
+    "source": "City of Phoenix 2026 Heat Response Plan"
+   },
+   "callsVulnerable": {
+    "answer": "unknown",
+    "note": "A volunteer calling scheme ran in 2023; we could not confirm it still does."
+   },
+   "who": "Office of Heat Response and Mitigation",
+   "whoUrl": "https://www.phoenix.gov/administration/departments/heat.html"
+  },
+  {
+   "name": "Miami",
+   "country": "United States",
+   "cc": "US",
+   "lat": 25.762,
+   "lon": -80.192,
+   "heatPlan": {
+    "answer": "yes",
+    "note": "The city has an Extreme Heat Plan covering the May to October heat season.",
+    "url": "https://www.miami.gov/My-Government/Climate-Change-in-the-City-of-Miami/Climate-Change-Action/HeatSeasonPlan",
+    "source": "City of Miami"
+   },
+   "coolPlaces": {
+    "answer": "yes",
+    "note": "The city publishes a map and lists of cooling centres.",
+    "url": "https://www.miami.gov/coolingcenter",
+    "source": "City of Miami"
+   },
+   "callsVulnerable": {
+    "answer": "unknown",
+    "note": "No scheme found at city or county level."
+   },
+   "who": "City of Miami",
+   "whoUrl": "https://www.miami.gov/My-Government/Climate-Change-in-the-City-of-Miami/Climate-Change-Action/HeatSeasonPlan"
+  },
+  {
+   "name": "Toronto",
+   "country": "Canada",
+   "cc": "CA",
+   "lat": 43.653,
+   "lon": -79.383,
+   "heatPlan": {
+    "answer": "yes",
+    "note": "The city has a Heat Relief Strategy for hot weather.",
+    "url": "https://www.toronto.ca/community-people/health-wellness-care/health-programs-advice/hot-weather/about-torontos-heat-relief-strategy/",
+    "source": "City of Toronto"
+   },
+   "coolPlaces": {
+    "answer": "yes",
+    "note": "A city map shows cool spaces during the heat season.",
+    "url": "https://www.toronto.ca/community-people/health-wellness-care/health-programs-advice/extreme-heat-and-weather/cool-spaces-near-you/",
+    "source": "City of Toronto"
+   },
+   "callsVulnerable": {
+    "answer": "partly",
+    "note": "West Toronto only: a health team's volunteers phone registered people on very hot days (2026).",
+    "url": "https://climatehealth.utoronto.ca/2026/05/05/heatwave-registry-launch-west-toronto-ontario-health-team/",
+    "source": "University of Toronto"
+   },
+   "who": "City of Toronto (phone 311)",
+   "whoUrl": "https://www.toronto.ca/community-people/health-wellness-care/heat/"
+  },
+  {
+   "name": "Mexico City",
+   "country": "Mexico",
+   "cc": "MX",
+   "lat": 19.433,
+   "lon": -99.133,
+   "heatPlan": {
+    "answer": "unknown",
+    "note": "Found heat alerts and older news of a plan, but no current published plan."
+   },
+   "coolPlaces": {
+    "answer": "unknown",
+    "note": "Found older news of drinking-water points, but no current list of cool places."
+   },
+   "callsVulnerable": {
+    "answer": "unknown",
+    "note": "No scheme found."
+   },
+   "who": "Secretaría de Gestión de Riesgos y Protección Civil",
+   "whoUrl": "https://www.proteccioncivil.cdmx.gob.mx/storage/app/media/uploaded-files/CONOCE%20A%20TU%20ROCPC.pdf"
+  },
+  {
+   "name": "São Paulo",
+   "country": "Brazil",
+   "cc": "BR",
+   "lat": -23.551,
+   "lon": -46.633,
+   "heatPlan": {
+    "answer": "unknown",
+    "note": "The city mentions a high-temperature contingency plan; we did not find the plan itself."
+   },
+   "coolPlaces": {
+    "answer": "yes",
+    "note": "The city lists the sites of its shade and water tents, opened when it reaches 32°C.",
+    "url": "https://prefeitura.sp.gov.br/web/assistencia_social/w/funcionamento-opera%C3%A7%C3%A3o-altas-temperaturas",
+    "source": "São Paulo City Hall"
+   },
+   "callsVulnerable": {
+    "answer": "unknown",
+    "note": "Street teams approach homeless people in heat; no scheme for people at home was found."
+   },
+   "who": "Secretaria Municipal da Saúde (phone 156)",
+   "whoUrl": "https://prefeitura.sp.gov.br/web/saude/w/vigilancia_em_saude/altas_temperaturas"
+  },
+  {
+   "name": "Lagos",
+   "country": "Nigeria",
+   "cc": "NG",
+   "lat": 6.524,
+   "lon": 3.379,
+   "heatPlan": {
+    "answer": "unknown",
+    "note": "None found; a researcher called for Lagos to develop one in March 2026."
+   },
+   "coolPlaces": {
+    "answer": "unknown",
+    "note": "No official list or map found."
+   },
+   "callsVulnerable": {
+    "answer": "unknown",
+    "note": "No scheme found."
+   },
+   "who": "Lagos State Ministry of the Environment",
+   "whoUrl": "https://moelagos.gov.ng/about-moelagos/"
+  },
+  {
+   "name": "Ahmedabad",
+   "country": "India",
+   "cc": "IN",
+   "lat": 23.023,
+   "lon": 72.571,
+   "heatPlan": {
+    "answer": "yes",
+    "note": "The city has a heat action plan (2019 edition found) and activated it in March 2026.",
+    "url": "https://heathealth.info/wp-content/uploads/ahmedabad-heat-action-plan-2018.pdf",
+    "source": "Ahmedabad Heat Action Plan, 2019 update"
+   },
+   "coolPlaces": {
+    "answer": "unknown",
+    "note": "The 2019 plan mentions cooling centres; no current list of them was found."
+   },
+   "callsVulnerable": {
+    "answer": "partly",
+    "note": "The 2019 plan tells health centres and link workers to visit people at risk; not confirmed for 2026.",
+    "url": "https://heathealth.info/wp-content/uploads/ahmedabad-heat-action-plan-2018.pdf",
+    "source": "Ahmedabad Heat Action Plan, 2019 update"
+   },
+   "who": "Amdavad Municipal Corporation, Health Department",
+   "whoUrl": "https://ahmedabadcity.gov.in/StaticPage/health_department"
+  },
+  {
+   "name": "Dhaka",
+   "country": "Bangladesh",
+   "cc": "BD",
+   "lat": 23.81,
+   "lon": 90.412,
+   "heatPlan": {
+    "answer": "unknown",
+    "note": "No published plan found for either of the two city corporations."
+   },
+   "coolPlaces": {
+    "answer": "unknown",
+    "note": "The Red Crescent ran cooling stations in 2024; no current official list was found."
+   },
+   "callsVulnerable": {
+    "answer": "unknown",
+    "note": "No scheme found."
+   },
+   "who": "Dhaka North or Dhaka South City Corporation"
+  },
+  {
+   "name": "Sydney",
+   "country": "Australia",
+   "cc": "AU",
+   "lat": -33.869,
+   "lon": 151.209,
+   "heatPlan": {
+    "answer": "partly",
+    "note": "The state heatwave plan covers Sydney; no separate published City plan was found.",
+    "url": "https://www.nsw.gov.au/rescue-and-emergency-management/sub-plans/heatwave",
+    "source": "NSW Government"
+   },
+   "coolPlaces": {
+    "answer": "yes",
+    "note": "A City article names cool places to go, such as libraries, museums and pools.",
+    "url": "https://news.cityofsydney.nsw.gov.au/articles/what-to-do-in-sydney-during-a-heatwave",
+    "source": "City of Sydney"
+   },
+   "callsVulnerable": {
+    "answer": "unknown",
+    "note": "Red Cross heat calls were found for other states, but not confirmed for Sydney."
+   },
+   "who": "City of Sydney",
+   "whoUrl": "https://www.cityofsydney.nsw.gov.au/contact-us"
+  }
+ ]
+}

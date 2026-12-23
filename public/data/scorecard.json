@@ -1,0 +1,435 @@
+{
+ "test": [
+  {
+   "key": "hd30",
+   "label": "Days above 30°C",
+   "unit": "days",
+   "places": 473,
+   "typicalMiss": 6.3,
+   "typicalMissIfNothingChanged": 11.1,
+   "closerThanNoChange": 78,
+   "rose": 92,
+   "tooLow": 60,
+   "worst": [
+    {
+     "name": "Singapore",
+     "country": "Singapore",
+     "was": 187.6,
+     "expected": 192.7,
+     "got": 247.3
+    },
+    {
+     "name": "Monrovia",
+     "country": "Liberia",
+     "was": 48.7,
+     "expected": 100.6,
+     "got": 151.8
+    },
+    {
+     "name": "Chattogram",
+     "country": "Bangladesh",
+     "was": 113,
+     "expected": 131.8,
+     "got": 178.8
+    },
+    {
+     "name": "Makassar",
+     "country": "Indonesia",
+     "was": 187.2,
+     "expected": 200.1,
+     "got": 246.7
+    },
+    {
+     "name": "Guayaquil",
+     "country": "Ecuador",
+     "was": 33.8,
+     "expected": 71.5,
+     "got": 115.1
+    }
+   ]
+  },
+  {
+   "key": "tr",
+   "label": "Nights above 20°C",
+   "unit": "days",
+   "places": 398,
+   "typicalMiss": 5,
+   "typicalMissIfNothingChanged": 11.3,
+   "closerThanNoChange": 78,
+   "rose": 93,
+   "tooLow": 62,
+   "worst": [
+    {
+     "name": "Kampala",
+     "country": "Uganda",
+     "was": 126.7,
+     "expected": 185.5,
+     "got": 243.2
+    },
+    {
+     "name": "Caracas",
+     "country": "Venezuela",
+     "was": 259.2,
+     "expected": 312,
+     "got": 271.8
+    },
+    {
+     "name": "Bandung",
+     "country": "Indonesia",
+     "was": 28.7,
+     "expected": 53.7,
+     "got": 91.3
+    },
+    {
+     "name": "San Salvador",
+     "country": "El Salvador",
+     "was": 283.1,
+     "expected": 298.8,
+     "got": 334.2
+    },
+    {
+     "name": "Bucaramanga",
+     "country": "Colombia",
+     "was": 60.2,
+     "expected": 103.4,
+     "got": 137
+    }
+   ]
+  },
+  {
+   "key": "txx",
+   "label": "Hottest day of the year",
+   "unit": "°C",
+   "places": 500,
+   "typicalMiss": 0.5,
+   "typicalMissIfNothingChanged": 0.8,
+   "closerThanNoChange": 66,
+   "rose": 80,
+   "tooLow": 45,
+   "worst": [
+    {
+     "name": "Qiqihar",
+     "country": "China",
+     "was": 36.1,
+     "expected": 37.5,
+     "got": 33.8
+    },
+    {
+     "name": "Daqing",
+     "country": "China",
+     "was": 35,
+     "expected": 36.1,
+     "got": 33.2
+    },
+    {
+     "name": "Zigong",
+     "country": "China",
+     "was": 36.9,
+     "expected": 37.8,
+     "got": 40.6
+    },
+    {
+     "name": "Lyon",
+     "country": "France",
+     "was": 34.5,
+     "expected": 35,
+     "got": 37.7
+    },
+    {
+     "name": "Portland",
+     "country": "United States of America",
+     "was": 37.2,
+     "expected": 37.7,
+     "got": 40.4
+    }
+   ]
+  }
+ ],
+ "frozen": {
+  "on": "2026-12-23",
+  "years": "2027 to 2031",
+  "how": "2006-2025 average from ERA5 plus the change in the middle climate model, current path (SSP2-4.5)",
+  "cities": [
+   {
+    "name": "Munich",
+    "country": "Germany",
+    "lat": 48.14,
+    "lon": 11.58,
+    "hd30": {
+     "before": 9.6,
+     "expected": 11.8
+    },
+    "txx": {
+     "before": 33.4,
+     "expected": 33.9
+    }
+   },
+   {
+    "name": "Paris",
+    "country": "France",
+    "lat": 48.86,
+    "lon": 2.35,
+    "hd30": {
+     "before": 10.3,
+     "expected": 12
+    },
+    "txx": {
+     "before": 35.7,
+     "expected": 36.3
+    }
+   },
+   {
+    "name": "London",
+    "country": "UK",
+    "lat": 51.51,
+    "lon": -0.13,
+    "hd30": {
+     "before": 1.6,
+     "expected": 1.8
+    },
+    "txx": {
+     "before": 30.8,
+     "expected": 31.6
+    }
+   },
+   {
+    "name": "Madrid",
+    "country": "Spain",
+    "lat": 40.42,
+    "lon": -3.7,
+    "hd30": {
+     "before": 79.7,
+     "expected": 87.8
+    },
+    "txx": {
+     "before": 39,
+     "expected": 39.8
+    }
+   },
+   {
+    "name": "Istanbul",
+    "country": "Türkiye",
+    "lat": 41.01,
+    "lon": 28.98,
+    "hd30": {
+     "before": 5.4,
+     "expected": 9.8
+    },
+    "txx": {
+     "before": 31.2,
+     "expected": 31.4
+    }
+   },
+   {
+    "name": "Cairo",
+    "country": "Egypt",
+    "lat": 30.04,
+    "lon": 31.24,
+    "hd30": {
+     "before": 180.6,
+     "expected": 186.1
+    },
+    "txx": {
+     "before": 42.5,
+     "expected": 43.2
+    }
+   },
+   {
+    "name": "Lagos",
+    "country": "Nigeria",
+    "lat": 6.6,
+    "lon": 3.35,
+    "hd30": {
+     "before": 147.8,
+     "expected": 174.7
+    },
+    "txx": {
+     "before": 32.4,
+     "expected": 32.7
+    }
+   },
+   {
+    "name": "Johannesburg",
+    "country": "South Africa",
+    "lat": -26.2,
+    "lon": 28.05,
+    "hd30": {
+     "before": 16.6,
+     "expected": 23.9
+    },
+    "txx": {
+     "before": 32.7,
+     "expected": 33.4
+    }
+   },
+   {
+    "name": "Delhi",
+    "country": "India",
+    "lat": 28.61,
+    "lon": 77.21,
+    "hd30": {
+     "before": 225.6,
+     "expected": 228.8
+    },
+    "txx": {
+     "before": 44.4,
+     "expected": 44.7
+    }
+   },
+   {
+    "name": "Dhaka",
+    "country": "Bangladesh",
+    "lat": 23.81,
+    "lon": 90.41,
+    "hd30": {
+     "before": 235,
+     "expected": 240.6
+    },
+    "txx": {
+     "before": 37.4,
+     "expected": 37.4
+    }
+   },
+   {
+    "name": "Bangkok",
+    "country": "Thailand",
+    "lat": 13.76,
+    "lon": 100.5,
+    "hd30": {
+     "before": 340.4,
+     "expected": 344.9
+    },
+    "txx": {
+     "before": 38.1,
+     "expected": 38.6
+    }
+   },
+   {
+    "name": "Shanghai",
+    "country": "China",
+    "lat": 31.23,
+    "lon": 121.45,
+    "hd30": {
+     "before": 65.3,
+     "expected": 70.4
+    },
+    "txx": {
+     "before": 37.1,
+     "expected": 37.4
+    }
+   },
+   {
+    "name": "Tokyo",
+    "country": "Japan",
+    "lat": 35.7,
+    "lon": 139.7,
+    "hd30": {
+     "before": 48.7,
+     "expected": 54
+    },
+    "txx": {
+     "before": 36.3,
+     "expected": 36.7
+    }
+   },
+   {
+    "name": "Sydney",
+    "country": "Australia",
+    "lat": -33.87,
+    "lon": 151.1,
+    "hd30": {
+     "before": 37.9,
+     "expected": 40.1
+    },
+    "txx": {
+     "before": 40.7,
+     "expected": 41.1
+    }
+   },
+   {
+    "name": "São Paulo",
+    "country": "Brazil",
+    "lat": -23.55,
+    "lon": -46.63,
+    "hd30": {
+     "before": 47.9,
+     "expected": 55.4
+    },
+    "txx": {
+     "before": 34.4,
+     "expected": 35.1
+    }
+   },
+   {
+    "name": "Buenos Aires",
+    "country": "Argentina",
+    "lat": -34.6,
+    "lon": -58.45,
+    "hd30": {
+     "before": 18.1,
+     "expected": 21.6
+    },
+    "txx": {
+     "before": 33.9,
+     "expected": 34.4
+    }
+   },
+   {
+    "name": "Mexico City",
+    "country": "Mexico",
+    "lat": 19.43,
+    "lon": -99.13,
+    "hd30": {
+     "before": 1.7,
+     "expected": 2.6
+    },
+    "txx": {
+     "before": 29.6,
+     "expected": 30.4
+    }
+   },
+   {
+    "name": "Phoenix",
+    "country": "USA",
+    "lat": 33.45,
+    "lon": -112.07,
+    "hd30": {
+     "before": 199.5,
+     "expected": 205.2
+    },
+    "txx": {
+     "before": 46.3,
+     "expected": 46.8
+    }
+   },
+   {
+    "name": "Miami",
+    "country": "USA",
+    "lat": 25.78,
+    "lon": -80.24,
+    "hd30": {
+     "before": 64.4,
+     "expected": 87.1
+    },
+    "txx": {
+     "before": 32.4,
+     "expected": 33
+    }
+   },
+   {
+    "name": "New York",
+    "country": "USA",
+    "lat": 40.72,
+    "lon": -73.95,
+    "hd30": {
+     "before": 25.4,
+     "expected": 31.7
+    },
+    "txx": {
+     "before": 34.9,
+     "expected": 35.5
+    }
+   }
+  ]
+ }
+}

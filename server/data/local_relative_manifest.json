@@ -1,0 +1,829 @@
+{
+ "dataset": "CCKP CMIP6 local-relative climate extremes and impact indicators (0.25\u00b0)",
+ "sourceUrl": "https://climateknowledgeportal.worldbank.org/",
+ "doi": "10.57966/b54h-7s87 (CCKP CMIP6 0.25\u00b0); 10.7917/OFSG3345 (NEX-GDDP-CMIP6)",
+ "licence": "CC0 / CMIP6 terms via CCKP (see CCKP data citation and CMIP6 terms of use)",
+ "grid": {
+  "nlat": 360,
+  "nlon": 720,
+  "lat_min": -89.75,
+  "lon_min": -179.75,
+  "res": 0.5
+ },
+ "baseline": "1995-2014",
+ "periods": {
+  "2020-2039": "2030",
+  "2040-2059": "2050",
+  "2060-2079": "2070",
+  "2080-2099": "2090"
+ },
+ "scenarios": [
+  "ssp126",
+  "ssp245",
+  "ssp370",
+  "ssp585"
+ ],
+ "note": "Local-relative indicators complement absolute danger thresholds. CCKP future files are anomalies relative to local 1995\u20132014; absolute projection = baseline median + anomaly median, with day-count variables clamped to 0\u2013365 days and precipitation to >=0. 0.5\u00b0 values are subsampled from the 0.25\u00b0 ensemble median (consistent with the existing climate archive).",
+ "vars": {
+  "tx95p": {
+   "label": "Days above local 95th-percentile maximum temperature",
+   "units": "days/yr",
+   "baselineNote": "1995\u20132014 local 95th percentile = 5% of days (constant 18.25 days/yr)",
+   "slices": {
+    "baseline|median": {
+     "offset": 0,
+     "nbytes": 518400,
+     "zero": 18.25,
+     "scale": 3.125000003212364e-11,
+     "min": 18.25,
+     "max": 18.250001,
+     "missing": -32768
+    },
+    "ssp126|2030|median": {
+     "offset": 518400,
+     "nbytes": 518400,
+     "zero": 15.25,
+     "scale": 0.004609375,
+     "min": 15.25,
+     "max": 162.75,
+     "missing": -32768
+    },
+    "ssp126|2050|median": {
+     "offset": 1036800,
+     "nbytes": 518400,
+     "zero": 14.399999618530273,
+     "scale": 0.007992187321186065,
+     "min": 14.399999618530273,
+     "max": 270.1499938964844,
+     "missing": -32768
+    },
+    "ssp126|2070|median": {
+     "offset": 1555200,
+     "nbytes": 518400,
+     "zero": 15.100000381469727,
+     "scale": 0.008790624797344208,
+     "min": 15.100000381469727,
+     "max": 296.3999938964844,
+     "missing": -32768
+    },
+    "ssp126|2090|median": {
+     "offset": 2073600,
+     "nbytes": 518400,
+     "zero": 15.149999618530273,
+     "scale": 0.008664062321186066,
+     "min": 15.149999618530273,
+     "max": 292.3999938964844,
+     "missing": -32768
+    },
+    "ssp245|2030|median": {
+     "offset": 2592000,
+     "nbytes": 518400,
+     "zero": 15.25,
+     "scale": 0.004868750095367432,
+     "min": 15.25,
+     "max": 171.0500030517578,
+     "missing": -32768
+    },
+    "ssp245|2050|median": {
+     "offset": 3110400,
+     "nbytes": 518400,
+     "zero": 16.149999618530273,
+     "scale": 0.009039062321186066,
+     "min": 16.149999618530273,
+     "max": 305.3999938964844,
+     "missing": -32768
+    },
+    "ssp245|2070|median": {
+     "offset": 3628800,
+     "nbytes": 518400,
+     "zero": 16.200000762939453,
+     "scale": 0.010443749785423279,
+     "min": 16.200000762939453,
+     "max": 350.3999938964844,
+     "missing": -32768
+    },
+    "ssp245|2090|median": {
+     "offset": 4147200,
+     "nbytes": 518400,
+     "zero": 17.450000762939453,
+     "scale": 0.010712499976158142,
+     "min": 17.450000762939453,
+     "max": 360.25,
+     "missing": -32768
+    },
+    "ssp370|2030|median": {
+     "offset": 4665600,
+     "nbytes": 518400,
+     "zero": 15.399999618530273,
+     "scale": 0.004737500011920929,
+     "min": 15.399999618530273,
+     "max": 167.0,
+     "missing": -32768
+    },
+    "ssp370|2050|median": {
+     "offset": 5184000,
+     "nbytes": 518400,
+     "zero": 15.850000381469727,
+     "scale": 0.009253125369548797,
+     "min": 15.850000381469727,
+     "max": 311.95001220703125,
+     "missing": -32768
+    },
+    "ssp370|2070|median": {
+     "offset": 5702400,
+     "nbytes": 518400,
+     "zero": 16.950000762939453,
+     "scale": 0.010728124976158143,
+     "min": 16.950000762939453,
+     "max": 360.25,
+     "missing": -32768
+    },
+    "ssp370|2090|median": {
+     "offset": 6220800,
+     "nbytes": 518400,
+     "zero": 20.5,
+     "scale": 0.010765625,
+     "min": 20.5,
+     "max": 365.0,
+     "missing": -32768
+    },
+    "ssp585|2030|median": {
+     "offset": 6739200,
+     "nbytes": 518400,
+     "zero": 14.649999618530273,
+     "scale": 0.005651562511920929,
+     "min": 14.649999618530273,
+     "max": 195.5,
+     "missing": -32768
+    },
+    "ssp585|2050|median": {
+     "offset": 7257600,
+     "nbytes": 518400,
+     "zero": 15.399999618530273,
+     "scale": 0.00994062501192093,
+     "min": 15.399999618530273,
+     "max": 333.5,
+     "missing": -32768
+    },
+    "ssp585|2070|median": {
+     "offset": 7776000,
+     "nbytes": 518400,
+     "zero": 16.600000381469727,
+     "scale": 0.010839062869548798,
+     "min": 16.600000381469727,
+     "max": 363.45001220703125,
+     "missing": -32768
+    },
+    "ssp585|2090|median": {
+     "offset": 8294400,
+     "nbytes": 518400,
+     "zero": 24.200000762939453,
+     "scale": 0.010649999976158142,
+     "min": 24.200000762939453,
+     "max": 365.0,
+     "missing": -32768
+    }
+   }
+  },
+  "wsdi": {
+   "label": "Warm Spell Duration Index",
+   "units": "days/yr",
+   "baselineNote": "days in warm spells (\u22656 consecutive days with Tmax above local 1995\u20132014 p90)",
+   "slices": {
+    "baseline|median": {
+     "offset": 8812800,
+     "nbytes": 518400,
+     "zero": 0.0,
+     "scale": 0.000862500011920929,
+     "min": 0.0,
+     "max": 27.600000381469727,
+     "missing": -32768
+    },
+    "ssp126|2030|median": {
+     "offset": 9331200,
+     "nbytes": 518400,
+     "zero": 0.5,
+     "scale": 0.006895312309265137,
+     "min": 0.5,
+     "max": 221.14999389648438,
+     "missing": -32768
+    },
+    "ssp126|2050|median": {
+     "offset": 9849600,
+     "nbytes": 518400,
+     "zero": 1.75,
+     "scale": 0.009581250190734863,
+     "min": 1.75,
+     "max": 308.3500061035156,
+     "missing": -32768
+    },
+    "ssp126|2070|median": {
+     "offset": 10368000,
+     "nbytes": 518400,
+     "zero": 2.1500000953674316,
+     "scale": 0.010231250569224358,
+     "min": 2.1500000953674316,
+     "max": 329.5500183105469,
+     "missing": -32768
+    },
+    "ssp126|2090|median": {
+     "offset": 10886400,
+     "nbytes": 518400,
+     "zero": 1.7999999523162842,
+     "scale": 0.010096874810755253,
+     "min": 1.7999999523162842,
+     "max": 324.8999938964844,
+     "missing": -32768
+    },
+    "ssp245|2030|median": {
+     "offset": 11404800,
+     "nbytes": 518400,
+     "zero": 0.6000000238418579,
+     "scale": 0.006717187117785215,
+     "min": 0.6000000238418579,
+     "max": 215.54998779296875,
+     "missing": -32768
+    },
+    "ssp245|2050|median": {
+     "offset": 11923200,
+     "nbytes": 518400,
+     "zero": 1.5,
+     "scale": 0.010190624237060547,
+     "min": 1.5,
+     "max": 327.5999755859375,
+     "missing": -32768
+    },
+    "ssp245|2070|median": {
+     "offset": 12441600,
+     "nbytes": 518400,
+     "zero": 3.799999952316284,
+     "scale": 0.01107812462002039,
+     "min": 3.799999952316284,
+     "max": 358.29998779296875,
+     "missing": -32768
+    },
+    "ssp245|2090|median": {
+     "offset": 12960000,
+     "nbytes": 518400,
+     "zero": 5.050000190734863,
+     "scale": 0.011164062112569808,
+     "min": 5.050000190734863,
+     "max": 362.29998779296875,
+     "missing": -32768
+    },
+    "ssp370|2030|median": {
+     "offset": 13478400,
+     "nbytes": 518400,
+     "zero": 0.30000001192092896,
+     "scale": 0.006637500381097197,
+     "min": 0.30000001192092896,
+     "max": 212.70001220703125,
+     "missing": -32768
+    },
+    "ssp370|2050|median": {
+     "offset": 13996800,
+     "nbytes": 518400,
+     "zero": 1.899999976158142,
+     "scale": 0.010460938263684511,
+     "min": 1.899999976158142,
+     "max": 336.6500244140625,
+     "missing": -32768
+    },
+    "ssp370|2070|median": {
+     "offset": 14515200,
+     "nbytes": 518400,
+     "zero": 5.300000190734863,
+     "scale": 0.011178124994039536,
+     "min": 5.300000190734863,
+     "max": 363.0,
+     "missing": -32768
+    },
+    "ssp370|2090|median": {
+     "offset": 15033600,
+     "nbytes": 518400,
+     "zero": 8.899999618530273,
+     "scale": 0.011128125011920929,
+     "min": 8.899999618530273,
+     "max": 365.0,
+     "missing": -32768
+    },
+    "ssp585|2030|median": {
+     "offset": 15552000,
+     "nbytes": 518400,
+     "zero": 0.699999988079071,
+     "scale": 0.007545312786474824,
+     "min": 0.699999988079071,
+     "max": 242.15000915527344,
+     "missing": -32768
+    },
+    "ssp585|2050|median": {
+     "offset": 16070400,
+     "nbytes": 518400,
+     "zero": 3.799999952316284,
+     "scale": 0.010871874429285526,
+     "min": 3.799999952316284,
+     "max": 351.6999816894531,
+     "missing": -32768
+    },
+    "ssp585|2070|median": {
+     "offset": 16588800,
+     "nbytes": 518400,
+     "zero": 7.050000190734863,
+     "scale": 0.011171875566244126,
+     "min": 7.050000190734863,
+     "max": 364.5500183105469,
+     "missing": -32768
+    },
+    "ssp585|2090|median": {
+     "offset": 17107200,
+     "nbytes": 518400,
+     "zero": 11.75,
+     "scale": 0.0110390625,
+     "min": 11.75,
+     "max": 365.0,
+     "missing": -32768
+    }
+   }
+  },
+  "r95p": {
+   "label": "Precipitation above local 95th-percentile wet day",
+   "units": "mm/yr",
+   "baselineNote": "total annual precipitation from days above local 1995\u20132014 p95",
+   "slices": {
+    "baseline|median": {
+     "offset": 17625600,
+     "nbytes": 518400,
+     "zero": 0.0,
+     "scale": 0.11237731170654297,
+     "min": 0.0,
+     "max": 3596.073974609375,
+     "missing": -32768
+    },
+    "ssp126|2030|median": {
+     "offset": 18144000,
+     "nbytes": 518400,
+     "zero": 0.0,
+     "scale": 0.13165371704101564,
+     "min": 0.0,
+     "max": 4212.9189453125,
+     "missing": -32768
+    },
+    "ssp126|2050|median": {
+     "offset": 18662400,
+     "nbytes": 518400,
+     "zero": 0.0,
+     "scale": 0.13786265563964845,
+     "min": 0.0,
+     "max": 4411.60498046875,
+     "missing": -32768
+    },
+    "ssp126|2070|median": {
+     "offset": 19180800,
+     "nbytes": 518400,
+     "zero": 0.0,
+     "scale": 0.14125340270996095,
+     "min": 0.0,
+     "max": 4520.10888671875,
+     "missing": -32768
+    },
+    "ssp126|2090|median": {
+     "offset": 19699200,
+     "nbytes": 518400,
+     "zero": 0.0,
+     "scale": 0.13773846435546874,
+     "min": 0.0,
+     "max": 4407.630859375,
+     "missing": -32768
+    },
+    "ssp245|2030|median": {
+     "offset": 20217600,
+     "nbytes": 518400,
+     "zero": 0.0,
+     "scale": 0.13016928100585937,
+     "min": 0.0,
+     "max": 4165.4169921875,
+     "missing": -32768
+    },
+    "ssp245|2050|median": {
+     "offset": 20736000,
+     "nbytes": 518400,
+     "zero": 0.0,
+     "scale": 0.13229705810546874,
+     "min": 0.0,
+     "max": 4233.505859375,
+     "missing": -32768
+    },
+    "ssp245|2070|median": {
+     "offset": 21254400,
+     "nbytes": 518400,
+     "zero": 0.0,
+     "scale": 0.14876368713378907,
+     "min": 0.0,
+     "max": 4760.43798828125,
+     "missing": -32768
+    },
+    "ssp245|2090|median": {
+     "offset": 21772800,
+     "nbytes": 518400,
+     "zero": 0.0,
+     "scale": 0.15514793395996093,
+     "min": 0.0,
+     "max": 4964.73388671875,
+     "missing": -32768
+    },
+    "ssp370|2030|median": {
+     "offset": 22291200,
+     "nbytes": 518400,
+     "zero": 0.0,
+     "scale": 0.12953158569335937,
+     "min": 0.0,
+     "max": 4145.0107421875,
+     "missing": -32768
+    },
+    "ssp370|2050|median": {
+     "offset": 22809600,
+     "nbytes": 518400,
+     "zero": 0.0,
+     "scale": 0.1445814971923828,
+     "min": 0.0,
+     "max": 4626.60791015625,
+     "missing": -32768
+    },
+    "ssp370|2070|median": {
+     "offset": 23328000,
+     "nbytes": 518400,
+     "zero": 0.0,
+     "scale": 0.15220208740234376,
+     "min": 0.0,
+     "max": 4870.466796875,
+     "missing": -32768
+    },
+    "ssp370|2090|median": {
+     "offset": 23846400,
+     "nbytes": 518400,
+     "zero": 0.0,
+     "scale": 0.1700899658203125,
+     "min": 0.0,
+     "max": 5442.87890625,
+     "missing": -32768
+    },
+    "ssp585|2030|median": {
+     "offset": 24364800,
+     "nbytes": 518400,
+     "zero": 0.0,
+     "scale": 0.12636930847167968,
+     "min": 0.0,
+     "max": 4043.81787109375,
+     "missing": -32768
+    },
+    "ssp585|2050|median": {
+     "offset": 24883200,
+     "nbytes": 518400,
+     "zero": 0.0,
+     "scale": 0.1472859344482422,
+     "min": 0.0,
+     "max": 4713.14990234375,
+     "missing": -32768
+    },
+    "ssp585|2070|median": {
+     "offset": 25401600,
+     "nbytes": 518400,
+     "zero": 0.0,
+     "scale": 0.16783277893066406,
+     "min": 0.0,
+     "max": 5370.64892578125,
+     "missing": -32768
+    },
+    "ssp585|2090|median": {
+     "offset": 25920000,
+     "nbytes": 518400,
+     "zero": 0.0,
+     "scale": 0.19915365600585938,
+     "min": 0.0,
+     "max": 6372.9169921875,
+     "missing": -32768
+    }
+   }
+  },
+  "gsl": {
+   "label": "Growing season length",
+   "units": "days/yr",
+   "baselineNote": "1995\u20132014 climatology",
+   "slices": {
+    "baseline|median": {
+     "offset": 26438400,
+     "nbytes": 518400,
+     "zero": 1.0,
+     "scale": 0.011375,
+     "min": 1.0,
+     "max": 365.0,
+     "missing": -32768
+    },
+    "ssp126|2030|median": {
+     "offset": 26956800,
+     "nbytes": 518400,
+     "zero": 0.0,
+     "scale": 0.01140625,
+     "min": 0.0,
+     "max": 365.0,
+     "missing": -32768
+    },
+    "ssp126|2050|median": {
+     "offset": 27475200,
+     "nbytes": 518400,
+     "zero": 0.0,
+     "scale": 0.01140625,
+     "min": 0.0,
+     "max": 365.0,
+     "missing": -32768
+    },
+    "ssp126|2070|median": {
+     "offset": 27993600,
+     "nbytes": 518400,
+     "zero": 0.0,
+     "scale": 0.01140625,
+     "min": 0.0,
+     "max": 365.0,
+     "missing": -32768
+    },
+    "ssp126|2090|median": {
+     "offset": 28512000,
+     "nbytes": 518400,
+     "zero": 0.0,
+     "scale": 0.01140625,
+     "min": 0.0,
+     "max": 365.0,
+     "missing": -32768
+    },
+    "ssp245|2030|median": {
+     "offset": 29030400,
+     "nbytes": 518400,
+     "zero": 0.0,
+     "scale": 0.01140625,
+     "min": 0.0,
+     "max": 365.0,
+     "missing": -32768
+    },
+    "ssp245|2050|median": {
+     "offset": 29548800,
+     "nbytes": 518400,
+     "zero": 0.0,
+     "scale": 0.01140625,
+     "min": 0.0,
+     "max": 365.0,
+     "missing": -32768
+    },
+    "ssp245|2070|median": {
+     "offset": 30067200,
+     "nbytes": 518400,
+     "zero": 0.0,
+     "scale": 0.01140625,
+     "min": 0.0,
+     "max": 365.0,
+     "missing": -32768
+    },
+    "ssp245|2090|median": {
+     "offset": 30585600,
+     "nbytes": 518400,
+     "zero": 0.0,
+     "scale": 0.01140625,
+     "min": 0.0,
+     "max": 365.0,
+     "missing": -32768
+    },
+    "ssp370|2030|median": {
+     "offset": 31104000,
+     "nbytes": 518400,
+     "zero": 0.0,
+     "scale": 0.01140625,
+     "min": 0.0,
+     "max": 365.0,
+     "missing": -32768
+    },
+    "ssp370|2050|median": {
+     "offset": 31622400,
+     "nbytes": 518400,
+     "zero": 0.0,
+     "scale": 0.01140625,
+     "min": 0.0,
+     "max": 365.0,
+     "missing": -32768
+    },
+    "ssp370|2070|median": {
+     "offset": 32140800,
+     "nbytes": 518400,
+     "zero": 0.0,
+     "scale": 0.01140625,
+     "min": 0.0,
+     "max": 365.0,
+     "missing": -32768
+    },
+    "ssp370|2090|median": {
+     "offset": 32659200,
+     "nbytes": 518400,
+     "zero": 0.0,
+     "scale": 0.01140625,
+     "min": 0.0,
+     "max": 365.0,
+     "missing": -32768
+    },
+    "ssp585|2030|median": {
+     "offset": 33177600,
+     "nbytes": 518400,
+     "zero": 0.0,
+     "scale": 0.01140625,
+     "min": 0.0,
+     "max": 365.0,
+     "missing": -32768
+    },
+    "ssp585|2050|median": {
+     "offset": 33696000,
+     "nbytes": 518400,
+     "zero": 0.0,
+     "scale": 0.01140625,
+     "min": 0.0,
+     "max": 365.0,
+     "missing": -32768
+    },
+    "ssp585|2070|median": {
+     "offset": 34214400,
+     "nbytes": 518400,
+     "zero": 0.0,
+     "scale": 0.01140625,
+     "min": 0.0,
+     "max": 365.0,
+     "missing": -32768
+    },
+    "ssp585|2090|median": {
+     "offset": 34732800,
+     "nbytes": 518400,
+     "zero": 0.0,
+     "scale": 0.01140625,
+     "min": 0.0,
+     "max": 365.0,
+     "missing": -32768
+    }
+   }
+  },
+  "fd": {
+   "label": "Frost days (Tmin < 0\u00b0C)",
+   "units": "days/yr",
+   "baselineNote": "1995\u20132014 climatology",
+   "slices": {
+    "baseline|median": {
+     "offset": 35251200,
+     "nbytes": 518400,
+     "zero": 0.0,
+     "scale": 0.01140625,
+     "min": 0.0,
+     "max": 365.0,
+     "missing": -32768
+    },
+    "ssp126|2030|median": {
+     "offset": 35769600,
+     "nbytes": 518400,
+     "zero": 0.0,
+     "scale": 0.01140625,
+     "min": 0.0,
+     "max": 365.0,
+     "missing": -32768
+    },
+    "ssp126|2050|median": {
+     "offset": 36288000,
+     "nbytes": 518400,
+     "zero": 0.0,
+     "scale": 0.01140625,
+     "min": 0.0,
+     "max": 365.0,
+     "missing": -32768
+    },
+    "ssp126|2070|median": {
+     "offset": 36806400,
+     "nbytes": 518400,
+     "zero": 0.0,
+     "scale": 0.01140625,
+     "min": 0.0,
+     "max": 365.0,
+     "missing": -32768
+    },
+    "ssp126|2090|median": {
+     "offset": 37324800,
+     "nbytes": 518400,
+     "zero": 0.0,
+     "scale": 0.01140625,
+     "min": 0.0,
+     "max": 365.0,
+     "missing": -32768
+    },
+    "ssp245|2030|median": {
+     "offset": 37843200,
+     "nbytes": 518400,
+     "zero": 0.0,
+     "scale": 0.01140625,
+     "min": 0.0,
+     "max": 365.0,
+     "missing": -32768
+    },
+    "ssp245|2050|median": {
+     "offset": 38361600,
+     "nbytes": 518400,
+     "zero": 0.0,
+     "scale": 0.01140625,
+     "min": 0.0,
+     "max": 365.0,
+     "missing": -32768
+    },
+    "ssp245|2070|median": {
+     "offset": 38880000,
+     "nbytes": 518400,
+     "zero": 0.0,
+     "scale": 0.01140625,
+     "min": 0.0,
+     "max": 365.0,
+     "missing": -32768
+    },
+    "ssp245|2090|median": {
+     "offset": 39398400,
+     "nbytes": 518400,
+     "zero": 0.0,
+     "scale": 0.01140625,
+     "min": 0.0,
+     "max": 365.0,
+     "missing": -32768
+    },
+    "ssp370|2030|median": {
+     "offset": 39916800,
+     "nbytes": 518400,
+     "zero": 0.0,
+     "scale": 0.01140625,
+     "min": 0.0,
+     "max": 365.0,
+     "missing": -32768
+    },
+    "ssp370|2050|median": {
+     "offset": 40435200,
+     "nbytes": 518400,
+     "zero": 0.0,
+     "scale": 0.01140625,
+     "min": 0.0,
+     "max": 365.0,
+     "missing": -32768
+    },
+    "ssp370|2070|median": {
+     "offset": 40953600,
+     "nbytes": 518400,
+     "zero": 0.0,
+     "scale": 0.01140625,
+     "min": 0.0,
+     "max": 365.0,
+     "missing": -32768
+    },
+    "ssp370|2090|median": {
+     "offset": 41472000,
+     "nbytes": 518400,
+     "zero": 0.0,
+     "scale": 0.01140625,
+     "min": 0.0,
+     "max": 365.0,
+     "missing": -32768
+    },
+    "ssp585|2030|median": {
+     "offset": 41990400,
+     "nbytes": 518400,
+     "zero": 0.0,
+     "scale": 0.01140625,
+     "min": 0.0,
+     "max": 365.0,
+     "missing": -32768
+    },
+    "ssp585|2050|median": {
+     "offset": 42508800,
+     "nbytes": 518400,
+     "zero": 0.0,
+     "scale": 0.01140625,
+     "min": 0.0,
+     "max": 365.0,
+     "missing": -32768
+    },
+    "ssp585|2070|median": {
+     "offset": 43027200,
+     "nbytes": 518400,
+     "zero": 0.0,
+     "scale": 0.01140625,
+     "min": 0.0,
+     "max": 365.0,
+     "missing": -32768
+    },
+    "ssp585|2090|median": {
+     "offset": 43545600,
+     "nbytes": 518400,
+     "zero": 0.0,
+     "scale": 0.01140625,
+     "min": 0.0,
+     "max": 365.0,
+     "missing": -32768
+    }
+   }
+  }
+ }
+}

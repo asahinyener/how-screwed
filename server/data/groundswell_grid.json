@@ -6,7 +6,15 @@
   "lon_min": -179.75,
   "res": 0.5
  },
- "note": "Relative net climate-attributable population change (%) per 0.5\u00b0 cell; Groundswell horizon 2050; 0 = low signal; missing = -32768",
+ "note": "Relative net climate-attributable population change (%) per 0.5\u00b0 cell; Groundswell horizon 2050; 0 = low signal; missing = -32768. Rebuilt from 1/8\u00b0 records with origin-country snapping (no cross-border spillover) and proxy slot-0 routing fixed.",
+ "version": "2.0-fixed-grid",
+ "method": {
+  "aggregation": "sum(net)/sum(no-climate population) per 0.5\u00b0 cell and Groundswell scenario slot, population-weighted",
+  "origin_filter": "1/8\u00b0 cells assigned to their origin country's 0.5\u00b0 cell; border/coastal cells snapped to nearest origin-country cell up to 2\u00b0; unassigned coastal/island bins kept only for small-island origins with no mapped 0.5\u00b0 cell; unrelated foreign-country bins dropped",
+  "proxy_slot0": "2021-release proxy countries use climate-friendly (RCP2.6+SSP4) in slot 0, matching groundswell_cells.bin record slot 0 and manifest country totals",
+  "zero_population": "cells with zero no-climate population are excluded from the relative-change grid",
+  "validity": "no-climate population >= 25 people per 0.5\u00b0 cell"
+ },
  "slices": {
   "ssp126|2030": {
    "offset": 0,

@@ -1,0 +1,406 @@
+{
+ "checked": "2026-12-23",
+ "countries": {
+  "DE": {
+   "floodMap": {
+    "name": "National flood hazard maps (BfG, 2019 edition)",
+    "url": "https://geoportal.bafg.de/karten/HWRM/"
+   },
+   "insurance": {
+    "text": "Not automatically. Flood cover is an add-on to home or contents insurance, so check that yours includes 'Elementarschäden'.",
+    "url": "https://www.verbraucherzentrale.de/wissen/geld-versicherungen/weitere-versicherungen/versicherungsschutz-gegen-elementarschaeden-11440",
+    "source": "Verbraucherzentrale (consumer advice centre)"
+   },
+   "rights": {
+    "text": "By law, authorities must publish the flood hazard and flood risk maps, so you can check them before you sign.",
+    "url": "https://www.gesetze-im-internet.de/whg_2009/__79.html",
+    "source": "Federal Water Act (WHG), section 79"
+   }
+  },
+  "AT": {
+   "floodMap": {
+    "name": "HORA natural hazard map",
+    "url": "https://www.hora.gv.at/"
+   },
+   "insurance": {
+    "text": "Often only in part. Auditors found flood payouts mostly capped at about 10,000 euros, and cover often unavailable in risk areas (2022 data).",
+    "url": "https://orf.at/stories/3407966/",
+    "source": "ORF, reporting the Austrian Court of Audit"
+   },
+   "rights": {
+    "text": "Anyone can view the local hazard zone plan at the town hall. It shows red and yellow danger zones for torrents and avalanches.",
+    "url": "https://www.bmluk.gv.at/themen/wald/wald-und-naturgefahren/leben-mit-naturgefahren/Gzp.html",
+    "source": "Austrian agriculture and environment ministry"
+   }
+  },
+  "CH": {
+   "floodMap": {
+    "name": "Hazard maps, with links to each canton (FOEN)",
+    "url": "https://www.bafu.admin.ch/de/naturgefahren-karten"
+   },
+   "insurance": {
+    "text": "Usually yes. In most cantons, flood and storm cover is part of compulsory building insurance. In a few, you must arrange it privately.",
+    "url": "https://www.mobiliar.ch/ratgeber/elementarschaden",
+    "source": "Die Mobiliar (insurer)"
+   },
+   "rights": {
+    "text": "Each canton puts its hazard maps online. They show where homes are threatened by floods, landslides, rockfall and avalanches.",
+    "url": "https://www.bafu.admin.ch/de/naturgefahren-karten",
+    "source": "Federal Office for the Environment"
+   }
+  },
+  "FR": {
+   "floodMap": {
+    "name": "Géorisques address check",
+    "url": "https://www.georisques.gouv.fr/"
+   },
+   "fireMap": {
+    "name": "Zones where brush clearing is compulsory (IGN data)",
+    "url": "https://www.data.gouv.fr/datasets/debroussaillement"
+   },
+   "insurance": {
+    "text": "Yes. Natural disaster cover, including floods, is automatically part of home insurance. It pays once the state declares a disaster.",
+    "url": "https://www.service-public.gouv.fr/particuliers/vosdroits/F3076",
+    "source": "Service Public"
+   },
+   "rights": {
+    "text": "In listed risk areas, the owner must give you a risk report at the first visit. It must be less than 6 months old.",
+    "url": "https://www.service-public.gouv.fr/particuliers/vosdroits/F12239",
+    "source": "Service Public"
+   }
+  },
+  "GB": {
+   "floodMap": {
+    "name": "Check long term flood risk (England, with links for Scotland, Wales and NI)",
+    "url": "https://www.gov.uk/check-long-term-flood-risk"
+   },
+   "insurance": {
+    "text": "Usually yes. Flood cover is a standard feature of home insurance, but check the policy if the home is in a risk area.",
+    "url": "https://www.which.co.uk/money/insurance/home-and-mobile-insurance/home-insurance-explained/home-insurance-flooding-a1wWq4i7J9dZ",
+    "source": "Which?"
+   },
+   "rights": {
+    "text": "In England, you can ask the Environment Agency for the flood history around any address. The report comes within 20 working days.",
+    "url": "https://www.gov.uk/request-flooding-history",
+    "source": "GOV.UK"
+   }
+  },
+  "IE": {
+   "floodMap": {
+    "name": "Floodinfo.ie flood maps (OPW)",
+    "url": "https://www.floodinfo.ie/map/floodmaps/"
+   },
+   "insurance": {
+    "text": "Usually yes, but some policies exclude certain types of flooding, so check before you buy.",
+    "url": "https://www.ccpc.ie/manage-your-money/day-to-day-finances/insurance/home-insurance",
+    "source": "CCPC (consumer protection commission)"
+   },
+   "rights": {
+    "text": "Flood checks are not a standard part of property searches. Ask the seller about past floods and any insurance claims.",
+    "url": "https://scsi.ie/wp-content/uploads/2020/11/SCSI-Guide-to-Flooding.pdf",
+    "source": "Society of Chartered Surveyors Ireland"
+   }
+  },
+  "NL": {
+   "floodMap": {
+    "name": "Overstroom ik? Water depth by location",
+    "url": "https://overstroomik.nl/"
+   },
+   "fireMap": {
+    "name": "Risicokaart (national risk map, includes wildfire)",
+    "url": "https://www.risicokaart.nl/"
+   },
+   "insurance": {
+    "text": "Only partly. More insurers now cover floods from smaller waterways, but most do not cover floods from the sea or big rivers.",
+    "url": "https://www.consumentenbond.nl/woonverzekering/overstromingsschade-steeds-vaker-gedekt",
+    "source": "Consumentenbond (2021)"
+   }
+  },
+  "BE": {
+   "floodMap": {
+    "name": "Waterinfo flood check by plot (Flanders)",
+    "url": "https://waterinfo.vlaanderen.be/informatieplicht"
+   },
+   "insurance": {
+    "text": "Yes. Fire insurance for homes automatically includes floods. Homes built later in an official flood risk zone can be left out.",
+    "url": "https://economie.fgov.be/en/themes/financial-services/insurance/fire-and-natural-disaster/other-risks/mandatory-risks/natural-disasters/natural-disasters-flooding",
+    "source": "Belgian economy ministry"
+   },
+   "rights": {
+    "text": "In Flanders, property adverts must state the flood scores. This applies to sales and to rentals of more than 9 years.",
+    "url": "https://www.vlaanderen.be/bouwen-wonen-en-energie/kopen-en-verkopen/een-huis-verkopen/informatieplicht-over-de-overstromingsgevoeligheid-van-vastgoed",
+    "source": "Government of Flanders"
+   }
+  },
+  "ES": {
+   "floodMap": {
+    "name": "SNCZI flood zone viewer",
+    "url": "https://sig.miteco.gob.es/snczi/index.html?herramienta=DPHZI"
+   },
+   "insurance": {
+    "text": "Yes, if you have a policy. A public body, the Consorcio, can pay for extraordinary floods if your home insurance is in force.",
+    "url": "https://www.dsca.gob.es/ca/consumo/preguntas-frecuentes/que-cubre-consorcio-compensacion-seguros-inundaciones-terremotos-u",
+    "source": "Spanish consumer affairs ministry"
+   },
+   "rights": {
+    "text": "The land registry can show that a home is in a flood zone, but only if this was recorded. Check the official map as well.",
+    "url": "https://www.notariosyregistradores.com/web/secciones/oficina-registral/estudios/zonas-inundables-y-registro-de-la-propiedad/",
+    "source": "Notarios y Registradores (legal journal)"
+   }
+  },
+  "IT": {
+   "floodMap": {
+    "name": "IdroGEO flood and landslide map (ISPRA)",
+    "url": "https://idrogeo.isprambiente.it/app/"
+   },
+   "insurance": {
+    "text": "Usually not. Flood cover is normally sold as an extra to home insurance.",
+    "url": "https://www.facile.it/assicurazioni/guida/cosa-copre-lassicurazione-alluvione-per-la-casa.html",
+    "source": "Facile.it (price comparison site)"
+   },
+   "rights": {
+    "text": "You can search any address on the official IdroGEO map and create a report on its flood and landslide danger.",
+    "url": "https://www.isprambiente.gov.it/it/news/con-idrogeo-puoi-sapere-se-il-territorio-dove-vivi-e-a-rischio-frane-e-alluvioni",
+    "source": "ISPRA (environment institute)"
+   }
+  },
+  "PT": {
+   "floodMap": {
+    "name": "SNIAmb map viewer (environment agency APA)",
+    "url": "https://sniamb.apambiente.pt/content/geo-visualizador"
+   },
+   "fireMap": {
+    "name": "Rural fire hazard map (ICNF)",
+    "url": "https://geocatalogo.icnf.pt/catalogo.html"
+   },
+   "insurance": {
+    "text": "Often yes. Most multi-risk home policies include floods in the basic package, but read the exclusions.",
+    "url": "https://www.deco.proteste.pt/dinheiro/seguro-multirriscos-habitacao/simulador",
+    "source": "DECO PROteste (consumer group)"
+   },
+   "rights": {
+    "text": "Look up the town's master plan (PDM) at the town hall to see whether the area is prone to flooding.",
+    "url": "https://www.doutorfinancas.pt/literacia-financeira/zonas-de-risco-ambiental-cuidados-a-ter-antes-de-comprar-casa/",
+    "source": "Doutor Finanças"
+   }
+  },
+  "GR": {
+   "floodMap": {
+    "name": "Flood risk management plans and maps (environment ministry)",
+    "url": "https://floods.ypeka.gr/"
+   },
+   "insurance": {
+    "text": "Not always. At one large bank, for example, only two of the three home insurance plans include flood, so check yours.",
+    "url": "https://www.nbg.gr/en/individuals/insurance-programs/home-insurance/property-insurance",
+    "source": "National Bank of Greece"
+   }
+  },
+  "TR": {
+   "floodMap": {
+    "name": "National Water Information System (flood maps)",
+    "url": "https://usbs.tarimorman.gov.tr/portal/"
+   },
+   "insurance": {
+    "text": "No. The compulsory policy (DASK) covers only earthquake damage. For flood you need a separate home policy that includes it.",
+    "url": "https://dask.gov.tr/tr/teminat-ve-kapsami",
+    "source": "DASK (state disaster insurer)"
+   }
+  },
+  "PL": {
+   "floodMap": {
+    "name": "Hydroportal flood hazard maps",
+    "url": "https://wody.isok.gov.pl/hydroportal.html"
+   },
+   "insurance": {
+    "text": "Not always. Flood is often an extra you pay for, and cover may only start after a waiting time, for example 30 days.",
+    "url": "https://rf.gov.pl/wp-content/uploads/2026/01/Poradnik_Ubezpieczenia-mieszkaniowe-1.pdf",
+    "source": "Polish Financial Ombudsman"
+   },
+   "rights": {
+    "text": "The state water authority shows step by step how to check online whether a home lies in a flood danger zone.",
+    "url": "https://www.gov.pl/web/wody-polskie/isok--narzedzie-do-zarzadzania-ryzykiem-powodziowym",
+    "source": "Wody Polskie (state water authority)"
+   }
+  },
+  "US": {
+   "floodMap": {
+    "name": "FEMA Flood Map Service Center",
+    "url": "https://msc.fema.gov/portal/search"
+   },
+   "fireMap": {
+    "name": "Wildfire Risk to Communities (town and county level)",
+    "url": "https://wildfirerisk.org/"
+   },
+   "insurance": {
+    "text": "No. Most homeowners and renters insurance does not cover flood damage. You need a separate flood policy.",
+    "url": "https://www.floodsmart.gov/why/why-buy-flood-insurance/",
+    "source": "FEMA FloodSmart"
+   },
+   "rights": {
+    "text": "It depends on the state. More than a quarter of states do not make sellers disclose flood risk or past damage, so ask in writing.",
+    "url": "https://www.nrdc.org/resources/how-states-stack-flood-disclosure",
+    "source": "NRDC, December 2026"
+   }
+  },
+  "CA": {
+   "floodMap": {
+    "name": "Canada Flood Map Inventory (lists maps, does not show zones)",
+    "url": "https://geo.ca/flood-mapping/flood-map-gallery/canada-flood-map-inventory/"
+   },
+   "insurance": {
+    "text": "Often not. Standard home insurance may not cover water that flows in over land. This cover is usually an optional extra.",
+    "url": "https://www.canada.ca/en/campaign/flood-ready.html",
+    "source": "Government of Canada"
+   },
+   "rights": {
+    "text": "In British Columbia, sellers must tell you about serious hidden defects, such as ones that make the home dangerous.",
+    "url": "https://www.bcfsa.ca/public-resources/real-estate/selling-home/material-latent-defects",
+    "source": "BC Financial Services Authority"
+   }
+  },
+  "AU": {
+   "floodMap": {
+    "name": "Australian Flood Risk Information Portal (flood studies)",
+    "url": "https://afrip.ga.gov.au/flood-study-web/"
+   },
+   "fireMap": {
+    "name": "Map of Bush Fire Prone Areas (Western Australia only)",
+    "url": "https://dfes.wa.gov.au/hazard-information/bushfire/bushfire-prone-areas"
+   },
+   "insurance": {
+    "text": "It varies. Many insurers include flood, some let you remove or add it, and some never cover it.",
+    "url": "https://www.qld.gov.au/emergency/dealing-disasters/disaster-types/flood/flood-prepare/flood-insurance",
+    "source": "Queensland Government"
+   },
+   "rights": {
+    "text": "In Victoria, sellers or agents must give buyers access to a checklist that covers flood and fire risk.",
+    "url": "https://www.consumer.vic.gov.au/housing/buying-and-selling-property/checklists/due-diligence",
+    "source": "Consumer Affairs Victoria"
+   }
+  },
+  "NZ": {
+   "floodMap": {
+    "name": "Natural Hazards Portal (past claims; flood maps still to come)",
+    "url": "https://www.naturalhazardsportal.govt.nz/"
+   },
+   "insurance": {
+    "text": "Usually through your private insurer. The public scheme pays only for flood damage to land, not to the house.",
+    "url": "https://www.naturalhazards.govt.nz/insurance-and-claims/cover-for-storm-flood-and-landslide-damage/",
+    "source": "Natural Hazards Commission"
+   },
+   "rights": {
+    "text": "Ask the council for a LIM report on the property. It must have a section on natural hazards.",
+    "url": "https://www.legislation.govt.nz/secondary-legislation/pco-drafted/2025/68/en/latest/",
+    "source": "New Zealand Legislation, 2025 regulations"
+   }
+  },
+  "JP": {
+   "floodMap": {
+    "name": "Hazard Map Portal (search by address)",
+    "url": "https://disaportal.gsi.go.jp/"
+   },
+   "insurance": {
+    "text": "Not always. Flood cover is a part of fire insurance that people can leave out, so check that the policy includes it.",
+    "url": "https://www.fsa.go.jp/singi/suisai/houkokusyo.pdf",
+    "source": "Financial Services Agency, 2022"
+   },
+   "rights": {
+    "text": "Before you sign, the property agent must show you where the home lies on the local flood hazard map.",
+    "url": "https://www.mlit.go.jp/totikensangyo/const/sosei_const_fr3_000074.html",
+    "source": "Japanese land and transport ministry"
+   }
+  },
+  "IN": {
+   "floodMap": {
+    "name": "Bhuvan disaster maps (ISRO, not address level)",
+    "url": "https://bhuvan-app1.nrsc.gov.in/disaster/disaster.php"
+   },
+   "insurance": {
+    "text": "Yes, in the standard home policy (Bharat Griha Raksha), which lists flood among the dangers it covers.",
+    "url": "https://www.hdfcergo.com/home-insurance/bharat-griha-raksha-policy",
+    "source": "HDFC ERGO (insurer)"
+   }
+  },
+  "BR": {
+   "floodMap": {
+    "name": "Disaster prevention map (Geological Survey, mapped towns only)",
+    "url": "https://geoportal.sgb.gov.br/desastres/"
+   },
+   "insurance": {
+    "text": "Usually not. Basic home insurance covers fire, lightning and explosion. Flood is an optional extra.",
+    "url": "https://www.infomoney.com.br/minhas-financas/seguro-residencial-tem-que-cobrir-alagamentos-e-inundacoes-veja-mitos-e-verdades/",
+    "source": "InfoMoney"
+   }
+  },
+  "ZA": {
+   "floodMap": {
+    "name": "GreenBook risk maps (town level, not address)",
+    "url": "https://greenbook.co.za/"
+   },
+   "fireMap": {
+    "name": "GreenBook national overview, includes wildfires (town level)",
+    "url": "https://greenbook.co.za/national-overview.html"
+   },
+   "insurance": {
+    "text": "Usually yes for storm and flood damage, but check the exclusions. Poor upkeep of the home can affect a claim.",
+    "url": "https://www.ewn.co.za/2026/05/22/as-wc-storm-insurance-claims-surge-insurers-spotlight-house-maintenance",
+    "source": "Eyewitness News, May 2026"
+   },
+   "rights": {
+    "text": "Ask for the owner's signed property condition report. The form lists known defects, including flooding and damp.",
+    "url": "https://hsrc.ac.za/wp-content/uploads/2023/07/ANNEXURE-A-Mandatory-Disclosure-Document-pdf.pdf",
+    "source": "Mandatory Disclosure Document (copy hosted by HSRC)"
+   }
+  }
+ },
+ "facts": [
+  {
+   "danger": "heat",
+   "text": "In Canada's 2021 heat dome in British Columbia, 98% of the heat deaths happened indoors. Most of those homes had no adequate cooling.",
+   "url": "https://news.gov.bc.ca/releases/2022PSSG0042-000903",
+   "source": "Government of British Columbia"
+  },
+  {
+   "danger": "heat",
+   "text": "In France's 2003 heatwave, older people were more likely to die if they slept on the top floor under the roof or in a home without insulation.",
+   "url": "https://www.santepubliquefrance.fr/en/node/8728",
+   "source": "Santé publique France / European Journal of Public Health"
+  },
+  {
+   "danger": "heat",
+   "text": "Shade outside the window works better than blinds inside, because it stops the sun's heat before it passes through the glass.",
+   "url": "https://www.lboro.ac.uk/media-centre/press-releases/2025/august/sun-shield-could-be-key-to-keeping-homes-cool/",
+   "source": "Loughborough University"
+  },
+  {
+   "danger": "heat",
+   "text": "Air conditioning lowers the risk of dying from heat, but explained only 14% to 20% of the drop in risk in four countries. Other changes mattered too.",
+   "url": "https://researchonline.lshtm.ac.uk/id/eprint/4658089/",
+   "source": "Sera et al., Epidemiology, 2020"
+  },
+  {
+   "danger": "heat",
+   "text": "In a heatwave, try to keep rooms below 32°C by day and 24°C at night. This matters most for babies, people over 60 and people who are ill.",
+   "url": "https://www.who.int/news-room/questions-and-answers/item/heatwaves-how-to-stay-cool",
+   "source": "World Health Organization"
+  },
+  {
+   "danger": "flood",
+   "text": "When flooding threatens, leave cellars and underground garages at once. Rising water and electric shock can kill you there.",
+   "url": "https://www.nuernberg.de/internet/notfallvorsorge_katastrophenschutz/starkregen_hochwasser.html",
+   "source": "City of Nuremberg, civil protection"
+  },
+  {
+   "danger": "fire",
+   "text": "Embers carried by the wind are the main cause of buildings catching fire in wildfires. They can get in through attic and crawl space vents.",
+   "url": "https://tfsweb.tamu.edu/wp-content/uploads/2025/01/FirewiseFactSheetsAtticandCrawlSpace_wLogo.pdf",
+   "source": "IBHS, published by Texas A&M Forest Service"
+  },
+  {
+   "danger": "sea",
+   "text": "Sea levels that used to occur once in 100 years are expected at least once a year at most coastal places studied during this century.",
+   "url": "https://www.ipcc.ch/srocc/chapter/summary-for-policymakers/spm-section-3/srocc_spm4_final_edit_sl/",
+   "source": "IPCC ocean and ice report, figure SPM.4"
+  }
+ ]
+}

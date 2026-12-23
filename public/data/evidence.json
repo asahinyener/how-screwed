@@ -1,0 +1,63 @@
+{
+ "generated": "2026-12-22",
+ "weather": {
+  "tas": {
+   "places": 71,
+   "medianModelMinusObserved": 0.04,
+   "medianAbsoluteGap": 0.61,
+   "correlation": 0.986
+  },
+  "hd30": {
+   "places": 71,
+   "medianModelMinusObserved": -2.18,
+   "medianAbsoluteGap": 8.71,
+   "correlation": 0.968
+  },
+  "hd35": {
+   "places": 71,
+   "medianModelMinusObserved": -0.17,
+   "medianAbsoluteGap": 2.5,
+   "correlation": 0.963
+  }
+ },
+ "sea": {
+  "points": 2466,
+  "shareAtLeastYearly": {
+   "ssp126|2050": 1,
+   "ssp126|2100": 49,
+   "ssp245|2050": 1,
+   "ssp245|2100": 54,
+   "ssp370|2050": 1,
+   "ssp370|2100": 56,
+   "ssp585|2050": 3,
+   "ssp585|2100": 57
+  }
+ },
+ "weights": [
+  {
+   "name": "Ours: 55 / 30 / 15",
+   "landHighOrWorse": 64,
+   "rankAgreement": 1
+  },
+  {
+   "name": "70 / 20 / 10",
+   "landHighOrWorse": 69,
+   "rankAgreement": 0.997
+  },
+  {
+   "name": "40 / 35 / 25",
+   "landHighOrWorse": 57,
+   "rankAgreement": 0.996
+  },
+  {
+   "name": "Worst hazard only",
+   "landHighOrWorse": 76,
+   "rankAgreement": 0.965
+  },
+  {
+   "name": "Plain average",
+   "landHighOrWorse": 16,
+   "rankAgreement": 0.974
+  }
+ ]
+}
