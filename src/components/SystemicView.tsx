@@ -1,9 +1,15 @@
 import type { ComponentType } from 'react';
 import { ArrowUpRight, Flame, Globe2, Info, Snowflake, Users, Waves, Wheat, Zap } from 'lucide-react';
 import type { SystemicData } from '../types';
+import { scoreRounded } from '../lib/format';
+import { sanitizeScoreCopy } from '../lib/physical';
 
 const LEVEL_COLOR: Record<string, string> = {
-  Low: '#7fe3b6', Moderate: '#f4df5a', High: '#ff9d45', 'Very high': '#ff5b3d', Extreme: '#ff3d8b',
+  Low: '#7fe3b6',
+  Moderate: '#f4df5a',
+  High: '#ff9d45',
+  'Very high': '#ff5b3d',
+  Extreme: '#ff3d8b',
 };
 const COMP_ICON: Record<string, ComponentType<{ size?: number; strokeWidth?: number }>> = {
   tipping: Snowflake, food: Wheat, trade: Globe2, compound: Zap, ecosystem: Waves,
@@ -11,12 +17,15 @@ const COMP_ICON: Record<string, ComponentType<{ size?: number; strokeWidth?: num
 
 export function SystemicView({ systemic: s }: { systemic: SystemicData }) {
   const col = LEVEL_COLOR[s.level] || '#ff9d45';
+  const modifierText = s.modifierNotes.length
+    ? sanitizeScoreCopy(s.modifierNotes.join(' ')).replace(/\s*\(\+?\d+\)\s*/g, ' ')
+    : 'shared food, trade, supply-chain and tipping-point exposure';
   return (
     <section className="block systemic-section" id="sec-systemic" aria-label="Global and systemic chain risk">
       <div className="eyebrow">GLOBAL CHAIN RISK · SHARED WORLDWIDE EXPOSURE</div>
       <h3 className="section-title">Locally mild can still be globally cooked.</h3>
       <p className="section-desc">
-        The local hazard score only measures what happens in this place's own climate. It does not count the worldwide systems this place depends on: imported food, global trade, supply chains, finance, conflict and distant tipping points. This second score measures that <b>shared worldwide exposure</b> at ~{s.warmingC.toFixed(1)}°C of warming. It is not a local probability of collapse.
+        Local hazard only measures what happens in this place's own climate. It does not count the worldwide systems this place depends on: imported food, global trade, supply chains, finance, conflict and distant tipping points. This separate shared-worldwide exposure is assessed at <b>~{s.warmingC.toFixed(1)}°C of warming</b>. It is not a local probability of collapse.
       </p>
 
       <div className="sys-card">
@@ -24,22 +33,21 @@ export function SystemicView({ systemic: s }: { systemic: SystemicData }) {
           <div>
             <div className="sys-kicker">GLOBAL CHAIN RISK · SHARED WORLDWIDE · ~{s.warmingC.toFixed(1)}°C WARMING</div>
             <div className="sys-score-row">
-              <div className="sys-score" style={{ color: col }}>{Math.round(s.score)}<small>/100</small></div>
+              <div className="sys-score" style={{ color: col }}>{s.level}</div>
               <div>
-                <div className="sys-level" style={{ color: col }}>{s.level} global chain risk</div>
+                <div className="sys-level" style={{ color: col }}>{s.level} shared chain-risk band</div>
                 <div className="sys-sub">
-                  How we got {Math.round(s.score)}: {Math.round(s.base)} points for about {s.warmingC.toFixed(1)}°C of global warming {s.modifier >= 0 ? '+' : '−'} {Math.abs(s.modifier)} for place exposure. A shared worldwide score, not a probability
-                  {s.floor ? `; ${s.floor} floor applied at late century` : ''}.
+                  Driven by about {s.warmingC.toFixed(1)}°C of global warming plus place exposure: {modifierText.trim()}. A shared worldwide screening band, not a local probability{s.floor ? `; a late-century floor applies` : ''}.
                 </div>
               </div>
             </div>
           </div>
-          <div className="sys-flag" style={{ color: col, borderColor: `${col}55` }}>{s.level}</div>
+          <div className="sys-flag" style={{ color: col, borderColor: `${col}55` }}>Shared worldwide</div>
         </div>
-        <p className="sys-headline">{s.headline}</p>
+        <p className="sys-headline">{sanitizeScoreCopy(s.headline)}</p>
         {s.modifierNotes.length > 0 && (
           <ul className="sys-mods">
-            {s.modifierNotes.map((m, i) => <li key={i}><Info size={11} /> {m}</li>)}
+            {s.modifierNotes.map((m, i) => <li key={i}><Info size={11} /> {sanitizeScoreCopy(m)}</li>)}
           </ul>
         )}
 
@@ -88,18 +96,18 @@ export function SystemicView({ systemic: s }: { systemic: SystemicData }) {
                       <small>Confidence: {c.confidence}</small>
                     </div>
                   </div>
-                  <span className="sys-comp-level" style={{ color: cCol, borderColor: `${cCol}55` }}>{c.level}</span>
+                  <span className="sys-comp-level" style={{ color: cCol, borderColor: `${cCol}55` }}>{c.level} band</span>
                 </div>
                 <div className="sys-comp-stats">
                   {c.stats.map((st, i) => (
                     <div key={i}>
                       <span>{st.label}</span>
-                      <b>{st.value}</b>
-                      {st.note && <small>{st.note}</small>}
+                      <b>{sanitizeScoreCopy(st.value)}</b>
+                      {st.note && <small>{sanitizeScoreCopy(st.note)}</small>}
                     </div>
                   ))}
                 </div>
-                <p className="sys-comp-detail">{c.detail}</p>
+                <p className="sys-comp-detail">{sanitizeScoreCopy(c.detail)}</p>
                 <div className="sys-comp-source">{c.source}</div>
               </article>
             );
@@ -112,17 +120,25 @@ export function SystemicView({ systemic: s }: { systemic: SystemicData }) {
             {s.globalMetrics.map((m, i) => (
               <div key={i} className="sys-metric">
                 <span>{m.label}</span>
-                <b>{m.value}</b>
-                <small>{m.context}</small>
+                <b>{sanitizeScoreCopy(m.value)}</b>
+                <small>{sanitizeScoreCopy(m.context)}</small>
                 <em>{m.source}</em>
               </div>
             ))}
           </div>
         </div>
 
+        <details className="score-disclosure">
+          <summary>Screening band arithmetic — secondary transparency</summary>
+          <p>
+            Shared-exposure screening band {scoreRounded(s.score)}/100 ({s.level}) at ~{s.warmingC.toFixed(1)}°C warming: warming-linked base {scoreRounded(s.base)}
+            {s.modifier !== 0 ? ` ${s.modifier > 0 ? '+' : '−'} ${Math.abs(s.modifier)} place modifiers` : ' + no place modifier'}. Ordinal screening band only — not a probability of collapse or conflict.
+          </p>
+        </details>
+
         <div className="evidence-note">
           <Info size={13} />
-          <span>{s.note}</span>
+          <span>{sanitizeScoreCopy(s.note)}</span>
         </div>
         <div className="sys-sources">
           {s.sources.map((src) => (

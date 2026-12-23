@@ -1,6 +1,7 @@
 import type { ComponentType } from 'react';
 import { BookOpen, Check, CloudRain, Droplets, Film, Share2, Sparkles, Sun, ThermometerSun, Users, Waves, Wind } from 'lucide-react';
-import type { ProgressionChapter, ProgressionData } from '../types';
+import type { ProgressionChapter, ProgressionData, Report } from '../types';
+import { chapterDisplay, physicalProgressionSummary } from '../lib/physical';
 
 const PILLAR_LABEL: Record<string, string> = {
   start: 'Starting point', heat: 'Heat', dry: 'Drying', water: 'Water stress', wet: 'Rain & rivers',
@@ -30,11 +31,12 @@ function tailLine(c: ProgressionChapter): string | null {
   return `${label}: crosses in ${c.tailYear}.`;
 }
 
-export function ProgressionList({ progression, selectedYear, onYearChange, interactive = true }: {
+export function ProgressionList({ progression, selectedYear, onYearChange, interactive = true, report }: {
   progression: ProgressionData;
   selectedYear: number;
   onYearChange?: (y: number) => void;
   interactive?: boolean;
+  report?: Report | null;
 }) {
   return (
     <ol className="prog-list">
@@ -45,6 +47,7 @@ export function ProgressionList({ progression, selectedYear, onYearChange, inter
         const tgt = targetYear(c);
         const isViewing = selectedYear === tgt;
         const tail = tailLine(c);
+        const disp = chapterDisplay(c, report);
         const small = c.kind === 'start' ? 'start' : c.kind === 'horizon' ? 'horizon' : c.already ? 'already' : c.tailOnly ? 'hot tail' : ahead ? 'ahead' : 'passed';
         return (
           <li
@@ -78,9 +81,9 @@ export function ProgressionList({ progression, selectedYear, onYearChange, inter
                   )}
                 </div>
               </div>
-              <div className="prog-title">{c.title}</div>
-              {c.metricLine && <div className="prog-metric">{c.metricLine}</div>}
-              <p className="prog-detail">{c.detail}</p>
+              <div className="prog-title">{disp.title}</div>
+              {disp.metricLine && <div className="prog-metric">{disp.metricLine}</div>}
+              <p className="prog-detail">{disp.detail}</p>
               {tail && <div className="prog-tail">{tail}</div>}
             </div>
           </li>
@@ -98,18 +101,19 @@ interface Props {
   onShare: () => void;
   onOpenStory: () => void;
   onOpenClip?: () => void;
+  report?: Report | null;
 }
 
-export function ProgressionView({ progression, selectedYear, shared, onYearChange, onShare, onOpenStory, onOpenClip }: Props) {
+export function ProgressionView({ progression, selectedYear, shared, onYearChange, onShare, onOpenStory, onOpenClip, report }: Props) {
   const p = progression;
   return (
     <section className="block progression-block" id="sec-progression" aria-label="How this place fares over time">
       <div className="eyebrow">HOW {p.place.toUpperCase()} FARES · {p.scenarioCode}</div>
       <h3 className="section-title">How this place fares over time</h3>
       <p className="section-desc">
-        A chaptered story of how this point progresses under <b>{p.scenarioName.toLowerCase()}</b> ({p.scenarioCode}), from the starting point through the first years each pressure becomes an issue, to the 2050 migration horizon. Dates marked <i>now</i> are already true in 2025; chapters after your selected year ({selectedYear}) are dimmed. Click any chapter to inspect that year.
+        A chaptered story of how this point progresses under <b>{p.scenarioName.toLowerCase()}</b> ({p.scenarioCode}), from the 2025 starting point through the first years each pressure becomes an issue, to the 2050 migration horizon. Dates marked <i>now</i> are already true in 2025; chapters after your selected year ({selectedYear}) are dimmed. Click any chapter to inspect that year. Observed 2020–2026 actuals are compared with the forecasts in the Reality check; this progression is scenario context.
       </p>
-      <p className="prog-summary">{p.summary}</p>
+      <p className="prog-summary">{physicalProgressionSummary(p, report)}</p>
       <div className="prog-actions">
         <button className="prog-action primary" onClick={onShare} title="Copy a link that opens this place with its full progression story">
           {shared ? <Check size={13} /> : <Share2 size={13} />}
@@ -123,9 +127,9 @@ export function ProgressionView({ progression, selectedYear, shared, onYearChang
             <Film size={13} /> Watch the clip
           </button>
         )}
-        <span className="prog-actions-hint">The link restores this place, your selected year and the full 2025–2100 progression.</span>
+        <span className="prog-actions-hint">The link restores this place, your selected year and the full observed 2020–2026 + projected 2025–2100 progression.</span>
       </div>
-      <ProgressionList progression={p} selectedYear={selectedYear} onYearChange={onYearChange} />
+      <ProgressionList progression={p} selectedYear={selectedYear} onYearChange={onYearChange} report={report} />
       <div className="chart-foot th-foot">
         Chapters combine physical threshold crossings (CMIP6 median and p90/p10 model tails), hazard-level transitions, the Extreme Weather Index, and Groundswell / UN DESA migration horizons. Chapter titles are editorial labels; the metric and driver are shown on every chapter. Scenario-conditional screening, not a single-year forecast.
       </div>

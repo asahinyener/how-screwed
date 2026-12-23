@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { CloudRain, Droplets, Info, Sun, ThermometerSun, Waves } from 'lucide-react';
 import type { Hazard, Stat } from '../types';
 import { bigDecimals, fmt, fmtSigned, hazardColor, isWorseChange, levelColor, rangeText, scoreRounded, unitLabel } from '../lib/format';
+import { hazardLead, sanitizeScoreCopy } from '../lib/physical';
 
 const ICONS: Record<string, React.ComponentType<{ size?: number; strokeWidth?: number }>> = {
   heat: ThermometerSun,
@@ -42,8 +43,8 @@ function StatRow({ stat }: { stat: Stat }) {
       </div>
       <div className="stat-value-line">
         <span className="stat-value">
-          {value === null ? '—' : fmt(value, stat.decimals)}
-          {stat.unit && stat.unit !== 'days/yr' && stat.unit !== 'nights/yr' && stat.unit !== 'mm/yr' ? <em>{stat.unit === '' ? '' : ` ${stat.unit}`}</em> : null}
+          {value === null ? (stat.note ? '—' : '—') : fmt(value, stat.decimals)}
+          {value !== null && stat.unit && stat.unit !== 'days/yr' && stat.unit !== 'nights/yr' && stat.unit !== 'mm/yr' ? <em>{stat.unit === '' ? '' : ` ${stat.unit}`}</em> : null}
         </span>
         {stat.percentChange !== null && (
           <span className={`pct-chip ${stat.percentChange < 0 ? 'down' : stat.percentChange > 0 ? 'up' : ''}`}>{fmtSigned(stat.percentChange, 0)}%</span>
@@ -57,13 +58,13 @@ function StatRow({ stat }: { stat: Stat }) {
             {isScoreLike && value !== null && stat.base > value ? <em className="stat-arrow"> → drier</em> : null}
           </span>
         )}
-        {range && <span>model spread {range}</span>}
+        {range && <span>model range {range}</span>}
       </div>
     </div>
   );
 }
 
-export function HazardCard({ hazard, rank }: { hazard: Hazard; rank: number }) {
+export function HazardCard({ hazard, rank, year }: { hazard: Hazard; rank: number; year?: number }) {
   const [showAll, setShowAll] = useState(false);
   const color = hazardColor(hazard.key);
   const Icon = ICONS[hazard.key] || Info;
@@ -73,6 +74,10 @@ export function HazardCard({ hazard, rank }: { hazard: Hazard; rank: number }) {
   const hiddenCount = stats.length - visible.length;
   const decimals = bigDecimals(hazard.key);
   const big = hazard.bigStat;
+  const lead = hazardLead(hazard, year);
+  const evidence = hazard.evidenceNote
+    ? sanitizeScoreCopy(hazard.evidenceNote.replace(/CMIP6 multi-model spread:[^.]*\.\s*/i, ''))
+    : null;
 
   if (compact) {
     return (
@@ -86,11 +91,17 @@ export function HazardCard({ hazard, rank }: { hazard: Hazard; rank: number }) {
             <div>
               <div className="hazard-title-row">
                 <h4>{hazard.title}</h4>
-                <span className="soft-chip">{hazard.key === 'coastal' ? 'Not a coastal hotspot' : 'No basin data'}</span>
+                <span className="soft-chip">{hazard.level === 'Not observed' ? 'Not observed' : hazard.key === 'coastal' ? 'Outside low-lying coastal band' : 'No basin data'}</span>
               </div>
               <p className="hazard-headline">{hazard.headline}</p>
             </div>
           </div>
+          {hazard.key === 'coastal' && lead.value !== '—' && (
+            <div className="hazard-phys" style={{ color }}>
+              <span className="hazard-phys-num">{lead.value}</span>
+              <span className="hazard-phys-unit">m SLR<br />by {year ?? ''}</span>
+            </div>
+          )}
         </div>
         {big && hazard.key === 'coastal' && (
           <div className="compact-slr">
@@ -102,6 +113,8 @@ export function HazardCard({ hazard, rank }: { hazard: Hazard; rank: number }) {
       </article>
     );
   }
+
+  const showBigStat = Boolean(big && big.value !== null && (hazard.key === 'heat' || hazard.key === 'dry'));
 
   return (
     <article className={`hazard-card ${hazard.key}`} style={{ ['--hcolor' as string]: color }}>
@@ -121,27 +134,17 @@ export function HazardCard({ hazard, rank }: { hazard: Hazard; rank: number }) {
             <p className="hazard-headline">{hazard.headline}</p>
           </div>
         </div>
-        <div className="hazard-score" style={{ color }}>
-          <span className="hazard-score-num">{scoreRounded(hazard.score)}</span>
-          <span className="hazard-score-den">/100</span>
+        <div className="hazard-phys" style={{ color }}>
+          <span className="hazard-phys-num">{lead.value}</span>
+          <span className="hazard-phys-unit">{lead.unit}</span>
         </div>
       </div>
 
-      <div className="score-bar">
-        <span style={{ width: `${Math.max(2, Math.min(100, hazard.score || 0))}%`, background: color }} />
-        {hazard.low !== null && hazard.high !== null && (
-          <i
-            className="score-range"
-            style={{ left: `${Math.max(0, hazard.low)}%`, width: `${Math.max(1.5, Math.min(100, hazard.high) - Math.max(0, hazard.low))}%` }}
-            title={`Model spread: ${scoreRounded(hazard.low)}–${scoreRounded(hazard.high)}`}
-          />
-        )}
-      </div>
-      {hazard.low !== null && hazard.high !== null && (
-        <div className="score-range-note">CMIP6 model spread: {scoreRounded(hazard.low)}–{scoreRounded(hazard.high)} / 100</div>
+      {lead.range && (
+        <div className="score-range-note">Model range: {lead.range} {lead.unit}</div>
       )}
 
-      {big && (
+      {showBigStat && big && (
         <div className="big-stat">
           <span className="big-stat-num">
             {big.value === null ? '—' : fmt(big.value, decimals)}
@@ -172,12 +175,21 @@ export function HazardCard({ hazard, rank }: { hazard: Hazard; rank: number }) {
         <p className="mechanism">{hazard.mechanism}</p>
       </div>
 
-      {hazard.evidenceNote && (
+      {evidence && (
         <div className="evidence-note">
           <Info size={13} />
-          <span>{hazard.evidenceNote}</span>
+          <span>{evidence}</span>
         </div>
       )}
+
+      <details className="score-disclosure hazard-index-disclosure">
+        <summary>Screening index — secondary transparency</summary>
+        <p>
+          {hazard.title} screening index {scoreRounded(hazard.score)}/100 ({hazard.level}
+          {hazard.low !== null && hazard.high !== null ? `; CMIP6 model spread ${scoreRounded(hazard.low)}–${scoreRounded(hazard.high)}/100` : ''}).
+          Physical units above are the primary readout.
+        </p>
+      </details>
     </article>
   );
 }

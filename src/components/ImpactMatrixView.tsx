@@ -2,7 +2,8 @@ import type { ComponentType } from 'react';
 import {
   ArrowUpRight, Droplets, Globe2, Info, ShieldAlert, Snowflake, ThermometerSun, Users, Wallet, Waves, Wheat, Zap,
 } from 'lucide-react';
-import type { AxisAgent, AxisMatrixData } from '../types';
+import type { ImpactArea, AxisMatrixData } from '../types';
+import { areaDisplay, areaEstimateLabel, sanitizeScoreCopy } from '../lib/physical';
 
 const AXIS_ICONS: Record<string, ComponentType<{ size?: number; strokeWidth?: number }>> = {
   heatHealth: ThermometerSun,
@@ -22,24 +23,25 @@ const LEVEL_COLOR: Record<string, string> = {
 };
 const col = (level: string) => LEVEL_COLOR[level] || '#ff9d45';
 
-const fmtScore = (v: number | null | undefined) => (v === null || v === undefined ? '—' : String(Math.round(v)));
-
-function AgentCard({ a }: { a: AxisAgent }) {
+function AreaCard({ a }: { a: ImpactArea }) {
   const Icon = AXIS_ICONS[a.key] || Globe2;
   const c = col(a.level);
+  const disp = areaDisplay(a);
+  const estLabel = areaEstimateLabel(a);
+  const detail = sanitizeScoreCopy(a.detail);
   return (
-    <article className="axis-agent" style={{ ['--ac' as string]: c }}>
+    <article className="impact-area" style={{ ['--ac' as string]: c }}>
       <div className="aa-head">
         <div className="aa-title">
           <span className="aa-icon"><Icon size={18} strokeWidth={2.2} /></span>
           <div>
-            <div className="aa-agent">{a.agent.toUpperCase()}</div>
+            <div className="aa-name">{a.title.toUpperCase()}</div>
             <h4>{a.title}</h4>
           </div>
         </div>
         <div className="aa-score-box">
-          <b style={{ color: c }}>{Math.round(a.score)}<small>/100</small></b>
-          <span style={{ color: c, borderColor: `${c}66` }}>{a.level}</span>
+          <b style={{ color: c }}>{a.level}</b>
+          <span style={{ color: c, borderColor: `${c}66` }}>risk band</span>
         </div>
       </div>
       <div className="aa-chips">
@@ -47,7 +49,7 @@ function AgentCard({ a }: { a: AxisAgent }) {
         <span>Data basis: <b>{a.basis}</b></span>
       </div>
       <div className="aa-metrics">
-        {a.metrics.map((m, i) => (
+        {disp.metrics.map((m, i) => (
           <div key={i} className="aa-metric">
             <span>{m.label}</span>
             <b>{m.value}</b>
@@ -56,13 +58,17 @@ function AgentCard({ a }: { a: AxisAgent }) {
         ))}
       </div>
       <div className="aa-estimate">
-        <div className="aa-est-label">{a.estimate.label}</div>
-        <div className="aa-est-value" style={{ color: c }}>{a.estimate.value}</div>
-        <p className="aa-est-context">{a.estimate.context}</p>
+        <div className="aa-est-label">{estLabel}</div>
+        <div className="aa-est-value" style={{ color: c }}>{disp.estimateValue}</div>
+        <p className="aa-est-context">{disp.context}</p>
       </div>
-      <p className="aa-detail">{a.detail}</p>
+      <p className="aa-detail">{detail}</p>
+      <details className="score-disclosure aa-index-disclosure">
+        <summary>Screening index — secondary transparency</summary>
+        <p>{a.title} screening index {Math.round(a.score)}/100 ({a.level} band). The band and physical indicators above are the primary readout.</p>
+      </details>
       <div className="aa-sources">
-        <span>Agent sources:</span>
+        <span>Sources:</span>
         {a.sources.map((src) => (
           <a key={src.key || src.url} href={src.url} target="_blank" rel="noreferrer">
             {src.label} <ArrowUpRight size={11} />
@@ -77,10 +83,10 @@ export function ImpactMatrixView({ matrix: m }: { matrix: AxisMatrixData }) {
   const c = m.country;
   return (
     <section className="block matrix-section" id="sec-matrix" aria-label="Country by axis impact matrix">
-      <div className="eyebrow">COUNTRY × AXIS IMPACT MATRIX · TEN AXIS AGENTS</div>
-      <h3 className="section-title">What this country faces — axis by axis.</h3>
+      <div className="eyebrow">IMPACT MATRIX · TEN AREAS</div>
+      <h3 className="section-title">What this country faces — area by area.</h3>
       <p className="section-desc">
-        Every axis has its own research agent. Each one starts from this country's real indicators (World Bank), adds the local climate projections for {c.name} in {m.year || ''}, and turns them into an impact estimate with a score, a confidence level and its sources. Where a country indicator is missing, the agent says it is using an income-group or regional proxy.
+        Each of the ten areas is scored by the same fixed rules. The score starts from this country's real indicators (World Bank), adds the local climate projections for {c.name} in {m.year || ''}, and gives a plain risk band, physical indicators, an impact estimate, a confidence level and its sources. Where a country indicator is missing, an income-group or regional average is used and marked.
       </p>
 
       <div className="mx-card">
@@ -101,7 +107,7 @@ export function ImpactMatrixView({ matrix: m }: { matrix: AxisMatrixData }) {
           </div>
         </div>
 
-        <div className="mx-table-caption">Country × axis matrix — score 0–100, higher = more exposed or lower capacity</div>
+        <div className="mx-table-caption">Country × axis matrix — risk band; higher = more exposed or lower capacity</div>
         <div className="mx-scroll">
           <table className="mx-table">
             <thead>
@@ -124,8 +130,8 @@ export function ImpactMatrixView({ matrix: m }: { matrix: AxisMatrixData }) {
                       return (
                         <td key={colDef.key} className={i === 0 ? 'mx-col-country' : ''}>
                           <span className={`mx-cell ${i === 0 ? 'country' : ''}`} title={`${row.title}: ${cell?.level || '—'}${cell?.proxied ? ' (proxy used where country data is missing)' : ''}`}>
-                            <b style={{ color: cc }}>{fmtScore(cell?.score)}{cell?.proxied ? '*' : ''}</b>
-                            <small style={{ color: cc }}>{cell?.level || '—'}</small>
+                            <b style={{ color: cc }}>{cell?.level || '—'}{cell?.proxied ? '*' : ''}</b>
+                            {cell?.proxied && <small style={{ color: cc }}>proxy</small>}
                           </span>
                         </td>
                       );
@@ -137,24 +143,23 @@ export function ImpactMatrixView({ matrix: m }: { matrix: AxisMatrixData }) {
           </table>
         </div>
         <div className="mx-legend">
-          <span><b>Country column</b> = this place's axis agents for {m.year || 'the selected year'} ({m.scenarioCode || 'selected pathway'}), combining country indicators with local climate projections.</span>
-          <span><b>Region / income / world columns</b> = static baseline averages from country indicators only (no climate layer).</span>
+          <span><b>Country column</b> = this place's scores for {m.year || 'the selected year'} ({m.scenarioCode || 'selected pathway'}), combining country indicators with local climate projections.</span>
+          <span><b>Region / income / world columns</b> = static baseline bands from country indicators only (no climate layer).</span>
           <span><b>*</b> = country indicator missing; an income-group or regional proxy was used instead.</span>
-          <span>Scores are screening indices, not probabilities or measured outcomes; higher scores mean more exposure or lower adaptive capacity.</span>
+          <span>Bands are screening labels, not probabilities or measured outcomes; higher bands mean more exposure or lower adaptive capacity. Screening indices are retained as secondary transparency in each card.</span>
         </div>
 
-        <div className="mx-agents-title">WHAT EACH AXIS AGENT FOUND</div>
-        <div className="mx-agents">
-          {m.agents.map((a) => <AgentCard key={a.key} a={a} />)}
+        <div className="mx-areas-title">AREA BY AREA</div>
+        <div className="mx-areas">
+          {m.areas.map((a) => <AreaCard key={a.key} a={a} />)}
         </div>
 
         <div className="evidence-note">
           <Info size={14} />
-          <span>{m.note}</span>
+          <span>{sanitizeScoreCopy(m.note)}</span>
         </div>
         <div className="sys-sources">
           <a href={m.source.url} target="_blank" rel="noreferrer">{m.source.label} <ArrowUpRight size={12} /></a>
-          <a href="https://github.com/asahinyener/how-screwed/blob/main/research/COUNCIL_REVIEW.md" target="_blank" rel="noreferrer">Research council review — modelling decisions & caveats <ArrowUpRight size={12} /></a>
         </div>
       </div>
     </section>

@@ -1,27 +1,44 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { BellRing, BookOpen, ClipboardCheck, Film, Flame, Globe2, HeartPulse, Info, LayoutGrid, Milestone, ReceiptText, ShieldCheck, Sparkles, Users, X, Zap } from 'lucide-react';
+import { BellRing, ClipboardCheck, Film, Flame, Globe2, HeartPulse, Info, LayoutGrid, ListChecks, Milestone, ReceiptText, ShieldCheck, Sparkles, TrendingUp, Users, X, Zap } from 'lucide-react';
 import type { ComponentType } from 'react';
 import type { DossierSection, Report, ScenarioKey, SymptomsData } from '../types';
 import { ReportView } from './ReportView';
 
-const TABS: { id: DossierSection; label: string; Icon: ComponentType<{ size?: number; strokeWidth?: number }>; target: string }[] = [
-  { id: 'overview', label: 'Overview', Icon: Sparkles, target: 'sec-overview' },
-  { id: 'progression', label: 'Timeline', Icon: Milestone, target: 'sec-progression' },
-  { id: 'reality', label: 'Observed', Icon: ClipboardCheck, target: 'sec-reality' },
-  { id: 'systemic', label: 'Global risk', Icon: Globe2, target: 'sec-systemic' },
-  { id: 'humantoll', label: 'Human toll', Icon: HeartPulse, target: 'sec-humantoll' },
-  { id: 'matrix', label: 'Impacts', Icon: LayoutGrid, target: 'sec-matrix' },
-  { id: 'symptoms', label: 'Symptoms', Icon: BellRing, target: 'sec-symptoms' },
-  { id: 'hazards', label: 'Hazards', Icon: Flame, target: 'sec-hazards' },
-  { id: 'extreme', label: 'Extremes', Icon: Zap, target: 'sec-extreme' },
-  { id: 'migration', label: 'Migration', Icon: Users, target: 'sec-migration' },
-  { id: 'actions', label: 'Actions', Icon: ShieldCheck, target: 'sec-actions' },
-  { id: 'receipts', label: 'Sources', Icon: ReceiptText, target: 'sec-receipts' },
+const TABS: { id: DossierSection; label: string; Icon: ComponentType<{ size?: number; strokeWidth?: number }> }[] = [
+  { id: 'overview', label: 'Overview', Icon: Sparkles },
+  { id: 'progression', label: 'Timeline', Icon: Milestone },
+  { id: 'futures', label: 'Futures', Icon: TrendingUp },
+  { id: 'reality', label: 'Observed', Icon: ClipboardCheck },
+  { id: 'systemic', label: 'Global risk', Icon: Globe2 },
+  { id: 'humantoll', label: 'Human toll', Icon: HeartPulse },
+  { id: 'matrix', label: 'Impacts', Icon: LayoutGrid },
+  { id: 'symptoms', label: 'Symptoms', Icon: BellRing },
+  { id: 'hazards', label: 'Hazards', Icon: Flame },
+  { id: 'extreme', label: 'Extremes', Icon: Zap },
+  { id: 'migration', label: 'Migration', Icon: Users },
+  { id: 'actions', label: 'Actions', Icon: ShieldCheck },
+  { id: 'receipts', label: 'Sources', Icon: ReceiptText },
 ];
+
+const SECTION_LABEL: Record<DossierSection, string> = {
+  overview: 'Overview',
+  progression: 'Timeline story',
+  futures: 'Futures gap & thresholds',
+  reality: 'Observed history',
+  systemic: 'Global chain risk',
+  humantoll: 'Human toll',
+  matrix: 'Impact matrix',
+  symptoms: 'Global symptoms',
+  hazards: 'Hazards & drivers',
+  extreme: 'Extreme weather',
+  migration: 'Migration',
+  actions: 'Actions',
+  receipts: 'Sources & limits',
+};
 
 export function DossierModal({
   open, report, initialSection, shared, symptomsData, symptomsLoading, symptomFilter, onToggleSymptom, onOpenSymptomsMap,
-  onClose, onShare, onOpenMethod, onYearChange, onScenarioChange, onShowExtreme, onOpenStory, onOpenClip,
+  onClose, onShare, onOpenMethod, onYearChange, onScenarioChange, onShowExtreme, onOpenClip,
 }: {
   open: boolean;
   report: Report | null;
@@ -38,21 +55,13 @@ export function DossierModal({
   onYearChange: (y: number) => void;
   onScenarioChange: (s: ScenarioKey) => void;
   onShowExtreme?: () => void;
-  onOpenStory: () => void;
   onOpenClip: () => void;
 }) {
   const [active, setActive] = useState<DossierSection>(initialSection);
   const scrollRef = useRef<HTMLDivElement>(null);
 
-  const scrollTo = useCallback((sec: DossierSection) => {
-    const tab = TABS.find((t) => t.id === sec);
-    const root = scrollRef.current;
-    if (!tab || !root) return;
-    if (sec === 'overview') { root.scrollTop = 0; return; }
-    const el = root.querySelector(`#${tab.target}`) as HTMLElement | null;
-    if (!el) return;
-    const top = el.getBoundingClientRect().top - root.getBoundingClientRect().top + root.scrollTop;
-    root.scrollTop = Math.max(0, top);
+  const resetScroll = useCallback(() => {
+    if (scrollRef.current) scrollRef.current.scrollTop = 0;
   }, []);
 
   useEffect(() => {
@@ -70,21 +79,19 @@ export function DossierModal({
   useEffect(() => {
     if (!open) return;
     setActive(initialSection);
-    // Re-scroll as layout/fonts settle so the requested section lands at the top of the scroll area.
-    const run = () => scrollTo(initialSection);
-    const t1 = window.setTimeout(run, 30);
-    const t2 = window.setTimeout(run, 180);
-    const t3 = window.setTimeout(run, 420);
-    if (document.fonts?.ready) document.fonts.ready.then(run).catch(() => {});
-    return () => { window.clearTimeout(t1); window.clearTimeout(t2); window.clearTimeout(t3); };
-  }, [open, initialSection, scrollTo]);
+    resetScroll();
+  }, [open, initialSection, resetScroll]);
+
+  useEffect(() => {
+    if (!open) return;
+    resetScroll();
+  }, [active, open, resetScroll]);
 
   if (!open || !report) return null;
 
   const pick = (sec: DossierSection) => {
     setActive(sec);
-    scrollTo(sec);
-    requestAnimationFrame(() => scrollTo(sec));
+    resetScroll();
   };
 
   return (
@@ -93,11 +100,10 @@ export function DossierModal({
         <div className="dossier-head">
           <div className="dossier-head-top">
             <div className="dossier-title">
-              <span className="eyebrow">FULL DOSSIER · {report.meta.place.toUpperCase()} · {report.meta.scenarioCode} · {report.meta.year}</span>
-              <b>Everything behind the verdict</b>
+              <span className="eyebrow">FULL DOSSIER · {report.meta.place.toUpperCase()} · {report.meta.scenarioCode} · {report.meta.year}{report.meta.dataMode === 'observed' ? ' · OBSERVED' : ''} · {SECTION_LABEL[active].toUpperCase()}</span>
+              <b>{SECTION_LABEL[active]}</b>
             </div>
             <div className="dossier-head-actions">
-              <button className="dossier-action" onClick={onOpenStory} title="Open progression story"><BookOpen size={14} /> Story</button>
               <button className="dossier-action" onClick={onOpenClip} title="Watch the story clip"><Film size={14} /> Clip</button>
               <button className="dossier-action" onClick={onOpenMethod} title="Method & limits"><Info size={14} /> Method</button>
               <button className="dossier-close" onClick={onClose} aria-label="Close dossier"><X size={18} /></button>
@@ -114,6 +120,7 @@ export function DossierModal({
         <div className="dossier-scroll" ref={scrollRef}>
           <ReportView
             report={report}
+            section={active}
             shared={shared}
             symptomsData={symptomsData}
             symptomsLoading={symptomsLoading}
@@ -125,7 +132,6 @@ export function DossierModal({
             onYearChange={onYearChange}
             onScenarioChange={onScenarioChange}
             onShowExtreme={onShowExtreme}
-            onOpenStory={onOpenStory}
             onOpenClip={onOpenClip}
           />
         </div>

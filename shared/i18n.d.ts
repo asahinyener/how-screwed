@@ -1,0 +1,11 @@
+export const LANGS: Record<string, string>;
+export type Dict = Record<string, string | Record<string, string>>;
+export function k<T extends string>(s: T): T;
+export function getLang(): string;
+export function isRtl(): boolean;
+export function useDict(lang: string, dict: Dict): void;
+export function t(s: string, p?: Record<string, string | number>): string;
+export function num(v: number, digits?: number): string;
+export function date(d: string): string;
+export function country(name: string): string;
+export function pct(v: number | string): string;

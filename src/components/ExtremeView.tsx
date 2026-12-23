@@ -1,6 +1,7 @@
 import { ArrowRight, CloudLightning, Flame, Info, Layers, Snowflake, ThermometerSun, Waves, Wind } from 'lucide-react';
-import type { ExtremeData } from '../types';
-import { hazardColor, levelColor, scoreRounded } from '../lib/format';
+import type { ExtremeComponent, ExtremeData } from '../types';
+import { levelColor } from '../lib/format';
+import { extremeLead, extremeStatsFor, sanitizeScoreCopy } from '../lib/physical';
 
 const ICONS: Record<string, React.ComponentType<{ size?: number; strokeWidth?: number }>> = {
   heat: ThermometerSun, wildfire: Flame, rain: CloudLightning, cyclone: Wind, amoc: Snowflake,
@@ -12,16 +13,40 @@ function fmtStat(v: number | null, d: number, unit: string): string {
   return `${Number(v).toFixed(d)}${unit ? (unit === '%/yr' || unit === '%' ? unit : ` ${unit}`) : ''}`;
 }
 
+function compStatText(c: ExtremeComponent | undefined, label: string): string {
+  const s = c?.stats?.find((x) => x.label === label);
+  if (!s || s.value === null || s.value === undefined) return '—';
+  return fmtStat(Number(s.value), s.decimals, s.unit);
+}
+
 export function ExtremeView({ extreme, onShowOnMap }: { extreme: ExtremeData; onShowOnMap?: () => void }) {
   const e = extreme;
   const col = levelColor(e.level);
   const comps = [...e.components].sort((a, b) => b.score - a.score);
+  const lead = extremeLead(e);
+  const heat = extremeStatsFor(e, 'heat');
+  const rain = extremeStatsFor(e, 'rain');
+  const cyclone = extremeStatsFor(e, 'cyclone');
+  const amoc = extremeStatsFor(e, 'amoc');
+  const physicals: { label: string; value: string }[] = [
+    { label: 'Days ≥35°C', value: compStatText(heat, 'Days above 35°C') },
+    { label: 'Days ≥40°C', value: compStatText(heat, 'Days above 40°C') },
+    { label: 'Days feeling ≥39°C', value: compStatText(heat, 'Days that feel ≥39°C') },
+    { label: 'Heaviest 5-day rain', value: compStatText(rain, 'Heaviest 5-day rain') },
+    { label: 'Heaviest 1-day rain', value: compStatText(rain, 'Heaviest 1-day rain') },
+  ];
+  if (cyclone?.active) {
+    physicals.push({ label: 'Cat 1+ storm chance', value: compStatText(cyclone, 'Cat 1+ storm chance, SSP2-4.5 2035–2064') });
+  }
+  if (amoc?.active) {
+    physicals.push({ label: 'AMOC collapse watch', value: `${amoc.level} band (watch, not a probability)` });
+  }
   return (
-    <section className="block extreme-section" id="sec-extreme" aria-label="Extreme weather events index">
+    <section className="block extreme-section" id="sec-extreme" aria-label="Extreme weather events">
       <div className="eyebrow">EXTREME WEATHER &amp; TIPPING POINTS</div>
       <h3 className="section-title">The weather gets weirder — not just warmer</h3>
       <p className="section-desc">
-        A second, separate index for acute extremes and high-impact wildcards: heatwaves, wildfire weather, extreme rainfall, tropical cyclones and — for Europe and the US Northeast coast — the AMOC collapse watch. It is not part of the direct local physical hazard index. It also drives the global <b>Extreme</b> map layer — switch to it to watch danger spots spread across the timeline movie.
+        A second, separate screening view for acute extremes and high-impact wildcards: heatwaves, wildfire weather, extreme rainfall, tropical cyclones and — for Europe and the US Northeast coast — the AMOC collapse watch. It is not part of the direct local physical hazard view. It also drives the global <b>Extreme</b> map layer — switch to it to watch danger spots spread across the timeline movie.
       </p>
       {onShowOnMap && (
         <button className="text-link extreme-map-link" onClick={onShowOnMap}>
@@ -31,22 +56,27 @@ export function ExtremeView({ extreme, onShowOnMap }: { extreme: ExtremeData; on
       <div className="extreme-card">
         <div className="extreme-head">
           <div>
-            <div className="mig-panel-label">EXTREME WEATHER INDEX · {{ ssp126: 'SSP1-2.6', ssp245: 'SSP2-4.5', ssp370: 'SSP3-7.0', ssp585: 'SSP5-8.5' }[e.scenario] || e.scenario}</div>
+            <div className="mig-panel-label">EXTREME WEATHER · {{ ssp126: 'SSP1-2.6', ssp245: 'SSP2-4.5', ssp370: 'SSP3-7.0', ssp585: 'SSP5-8.5' }[e.scenario] || e.scenario}</div>
             <div className="extreme-score-row">
-              <div className="extreme-score" style={{ color: col }}>{scoreRounded(e.index)}<small>/100</small></div>
+              <div className="extreme-score" style={{ color: col }}>{e.level}</div>
               <div>
-                <div className="extreme-level" style={{ color: col }}>{e.level} extreme-weather load</div>
-                <div className="extreme-sub">65% weighted blend + 35% worst component{e.components.some((c) => c.key === 'amoc' && c.active) ? ' · AMOC watch active' : ''}</div>
+                <div className="extreme-level">{lead.plain}</div>
+                <div className="extreme-sub">extreme-weather band · combined extreme heat, wildfire weather, heavy rain, cyclones{amoc?.active ? ' and AMOC watch' : ''}{lead.drivers.length ? ` · active: ${lead.drivers.slice(0, 3).join(', ')}` : ''}</div>
               </div>
+            </div>
+            <div className="extreme-physicals" aria-label="Extreme weather physical indicators">
+              {physicals.map((p) => (
+                <span key={p.label}><small>{p.label}</small><b>{p.value}</b></span>
+              ))}
             </div>
           </div>
           <div className="extreme-events">
             {e.events.length === 0 ? (
-              <span className="extreme-chip low">No high-scoring extreme component</span>
+              <span className="extreme-chip low">No extreme driver above alert threshold</span>
             ) : (
               e.events.slice(0, 4).map((ev) => (
                 <span key={ev.key} className="extreme-chip" style={{ color: levelColor(ev.level), borderColor: `${levelColor(ev.level)}55` }}>
-                  {ev.label} · {scoreRounded(ev.score)}
+                  {ev.label} · {ev.level}
                 </span>
               ))
             )}
@@ -63,11 +93,10 @@ export function ExtremeView({ extreme, onShowOnMap }: { extreme: ExtremeData; on
                   <span className="ec-icon"><Icon size={16} strokeWidth={2.2} /></span>
                   <div className="ec-title">
                     <b>{c.title}</b>
-                    <small>{c.active ? `${c.weightPct}% weight` : 'watch not active here'}</small>
+                    <small>{c.active ? `${c.level} band · ${c.weightPct}% weight` : `${c.level} band · watch not active here`}</small>
                   </div>
-                  <span className="ec-score" style={{ color: c.active ? color : '#7d8983' }}>{scoreRounded(c.score)}<small>/100</small></span>
+                  <span className="ec-level" style={{ color: c.active ? color : '#7d8983' }}>{c.level}</span>
                 </div>
-                <div className="ec-bar"><span style={{ width: `${Math.max(2, Math.min(100, c.score))}%`, background: c.active ? color : '#55615b' }} /></div>
                 {c.stats.length > 0 && (
                   <div className="ec-stats">
                     {c.stats.map((s, i) => (
@@ -76,7 +105,7 @@ export function ExtremeView({ extreme, onShowOnMap }: { extreme: ExtremeData; on
                   </div>
                 )}
                 <p className="ec-mech">{c.mechanism}</p>
-                {c.note && <div className="ec-note">{c.note}</div>}
+                {c.note && <div className="ec-note">{sanitizeScoreCopy(c.note)}</div>}
               </article>
             );
           })}

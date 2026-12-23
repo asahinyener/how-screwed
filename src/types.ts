@@ -1,5 +1,7 @@
 export type ScenarioKey = 'ssp126' | 'ssp245' | 'ssp370' | 'ssp585';
-export type MapMode = 'land' | 'heat' | 'dry' | 'wet' | 'extreme' | 'migration' | 'inbound' | 'symptoms';
+export type MapView = 'world' | 'local';
+
+export type MapMode = 'land' | 'heat' | 'dry' | 'wet' | 'extreme' | 'migration' | 'inbound' | 'symptoms' | 'closeup' | 'disasters';
 
 export interface Tier {
   key: string;
@@ -79,9 +81,21 @@ export interface ScenarioComparison {
   wet: number;
   water: number | null;
   coastal: number | null;
+  hd30?: number | null;
   hd35: number | null;
   hd40: number | null;
   hi39: number | null;
+  tr?: number | null;
+  tas?: number | null;
+  spei12?: number | null;
+  cdd?: number | null;
+  pr?: number | null;
+  rx5day?: number | null;
+  rx1day?: number | null;
+  txx?: number | null;
+  wsdi?: number | null;
+  tx95p?: number | null;
+  r95p?: number | null;
   selected: boolean;
   tier: Tier;
 }
@@ -116,6 +130,11 @@ export interface SlrSnapshot {
   median: number;
   low: number;
   high: number;
+  p05?: number | null;
+  p95?: number | null;
+  p99?: number | null;
+  regional?: boolean;
+  reference?: string;
 }
 
 export interface MigrationScenario {
@@ -239,18 +258,98 @@ export interface ExtremeData {
   scenario: ScenarioKey; source: string; note: string; evidenceNote: string;
 }
 export interface ObservedYear {
-  year: number; days: number; lastDate: string; ytd: boolean; max: number;
+  year: number; days: number; lastDate: string; ytd: boolean; complete?: boolean; max: number;
   days30: number; days33: number; days35: number; days40: number;
+  maxApparent?: number | null; minTmin?: number | null; feel35?: number | null; feel39?: number | null;
+  tr?: number | null; txMean?: number | null; tas?: number | null; pr?: number | null;
+  rx1day?: number | null; rx5day?: number | null; cdd?: number | null; precipDays?: number | null;
+  hotRun30?: number | null; hotRun35?: number | null; cwd?: number | null; rainyDays?: number | null;
+  heavyRain10?: number | null; heavyRain20?: number | null; heavyRain50?: number | null; sdii?: number | null;
+  swingDays5?: number | null; swingDays7?: number | null; meanAbsSwing?: number | null;
 }
 export interface ObservedRow {
   key: string; label: string; observed: number | null; projectedMedian: number | null; projectedHotTail: number | null; observedOnly?: boolean;
 }
+export type MetricMap = Record<string, number | null>;
+export interface HistoryMetricRow {
+  key: string; label: string; unit: string; decimals: number; methodNote?: string | null;
+  observed: number | null; observedYear: number | null; observedYtd: boolean;
+  forecastSameYear: number | null; forecastSelected: number | null; forecast2050: number | null; forecast2100: number | null;
+  forecastSelectedP10: number | null; forecastSelectedP90: number | null;
+  forecast2050P10: number | null; forecast2050P90: number | null;
+  diffSameYear: number | null; diffSelected: number | null; diff2050: number | null; diff2100: number | null;
+  exceedsSameYear: boolean; exceedsSelected: boolean; exceeds2050: boolean;
+}
+export interface HistoryAnnualYear {
+  year: number; ytd: boolean; lastDate: string | null; days: number; complete: boolean; max: number | null;
+  observed: MetricMap; forecastSameYear: MetricMap; forecast2050: MetricMap;
+  deviationsSameYear: MetricMap; deviations2050: MetricMap;
+  exceedsSameYear: string[]; exceeds2050: string[];
+}
+export interface HistoryDeviation {
+  key: string; label: string; unit: string; decimals: number;
+  observedAvg: number | null; forecastSameAvg: number | null; diffSame: number | null;
+  forecast2050: number | null; diff2050: number | null;
+  yearsAboveSame: number[]; yearsAbove2050: number[]; completeYears: number[];
+}
+export interface HistoryData {
+  available: boolean;
+  schemaVersion: number;
+  startYear: number; endYear: number; selectedYear: number; mode: 'observed' | 'projection';
+  observedYear: number | null; observedYtd: boolean; observedLastDate: string | null;
+  forecastYear: number; scenario: ScenarioKey; scenarioCode: string;
+  forecastSelected: MetricMap; forecast2050: MetricMap; forecast2100: MetricMap;
+  rows: HistoryMetricRow[];
+  annual: HistoryAnnualYear[];
+  averages: {
+    period: string | null; years: number; yearsList: number[];
+    observed: MetricMap; forecastSameYears: MetricMap;
+  };
+  deviations: HistoryDeviation[];
+  headline: string | null;
+  alert: string | null; alertLevel: 'warn' | 'ok';
+  why: string[];
+  note: string;
+}
+export interface SwingStat {
+  min?: number | null; max?: number | null; swing?: number | null; mean?: number | null; years?: number;
+  value?: number | null; base?: number | null; delta?: number | null; ratio?: number | null;
+  range?: [number | null, number | null] | null;
+}
+export interface ClimateSwingsData {
+  year: number; scenario: ScenarioKey;
+  headline: string; note: string;
+  observed: {
+    period: string | null; years: number;
+    hotDays35: SwingStat | null; hotDays40: SwingStat | null; feel35: SwingStat | null;
+    tropicalNights: SwingStat | null; annualRain: SwingStat | null;
+    heaviest5DayRain: SwingStat | null; heaviest1DayRain: SwingStat | null; drySpellDays: SwingStat | null;
+    hottestDay: number | null;
+    latest: {
+      year: number; ytd: boolean; lastDate: string | null;
+      hotRun35: number | null; hotRun30: number | null; heavyRain20: number | null; heavyRain10: number | null;
+      cwd: number | null; swingDays5: number | null; swingDays7: number | null; meanAbsSwing: number | null;
+    } | null;
+    latestComplete: { year: number; hotRun35: number | null; heavyRain20: number | null; swingDays5: number | null; meanAbsSwing: number | null } | null;
+  } | null;
+  projected: {
+    hottestDay: SwingStat | null; warmSpellDays: SwingStat | null; localExtremeHeatDays: SwingStat | null;
+    tropicalNights: SwingStat | null; drySpellDays: SwingStat | null; heaviest5DayRain: SwingStat | null;
+    heaviest1DayRain: SwingStat | null; heavyRainDays20mm: SwingStat | null; wetSpellDays: SwingStat | null;
+    extremeRainAmount: SwingStat | null;
+    hotTail: { hd35P90: number | null; hd40P90: number | null; rx5dayP90: number | null; cddP90: number | null };
+  };
+}
 export interface ObservedData {
   ok: boolean;
+  schemaVersion?: number;
   source?: string;
   url?: string;
   fetchedAt?: string;
+  startDate?: string | null;
+  endDate?: string | null;
   gridNote?: string;
+  methodNote?: string | null;
   error?: string;
   note?: string;
   years?: ObservedYear[];
@@ -258,12 +357,18 @@ export interface ObservedData {
   compareYear?: number | null;
   compareYtd?: boolean;
   compareLastDate?: string | null;
-  recentAvg?: { years: number; period: string; days30: number; days33: number; days35: number; days40: number } | null;
+  recentAvg?: {
+    years: number; period: string; days30: number; days33: number; days35: number; days40: number;
+    feel35?: number | null; feel39?: number | null; tr?: number | null; tas?: number | null; pr?: number | null;
+    rx1day?: number | null; rx5day?: number | null;
+    hotRun35?: number | null; heavyRain20?: number | null; swingDays5?: number | null; meanAbsSwing?: number | null;
+  } | null;
   rows?: ObservedRow[];
   exceedsKeys?: string[];
   alert?: string | null;
   alertLevel?: 'warn' | 'ok';
   projected?: { year: number; scenarioCode: string; hd30: number | null; hd30P90: number | null; hd35: number | null; hd35P90: number | null; hd40: number | null; hd40P90: number | null };
+  history?: HistoryData | null;
   why?: string[];
 }
 export interface ProgressionChapter {
@@ -340,7 +445,7 @@ export interface CrossBorderMapData {
   caveats: string[];
   note: string;
 }
-export type DossierSection = 'overview' | 'progression' | 'reality' | 'systemic' | 'humantoll' | 'matrix' | 'symptoms' | 'hazards' | 'extreme' | 'migration' | 'actions' | 'receipts';
+export type DossierSection = 'overview' | 'progression' | 'futures' | 'reality' | 'systemic' | 'humantoll' | 'matrix' | 'symptoms' | 'hazards' | 'extreme' | 'migration' | 'actions' | 'receipts';
 export interface SystemicComponent {
   key: string; title: string; level: string; confidence: string;
   stats: { label: string; value: string; note?: string }[];
@@ -402,21 +507,21 @@ export interface CookedData {
   level: string; band: string; tier: Tier; localScore: number; localTier: Tier; localLevel: string;
   systemicScore: number; systemicLevel: string;
   humanTollLevel: string; humanTollBand: string; humanTollCentral: number;
-  rule: 'worst-dimension';
+  rule: 'worst-dimension' | 'observed-partial-local';
   headline: string; verdictShort: string; formulaNote: string;
 }
-export interface AxisAgentMetric { label: string; value: string; note?: string }
-export interface AxisAgentSource { key?: string; label: string; url: string }
-export interface AxisAgent {
-  key: string; title: string; agent: string; question: string;
+export interface ImpactAreaMetric { label: string; value: string; note?: string }
+export interface ImpactAreaSource { key?: string; label: string; url: string }
+export interface ImpactArea {
+  key: string; title: string; question: string;
   score: number; level: string; confidence: string; basis: string; countrySpecific: boolean;
-  metrics: AxisAgentMetric[];
+  metrics: ImpactAreaMetric[];
   estimate: { label: string; value: string; context: string };
   detail: string;
-  sources: AxisAgentSource[];
+  sources: ImpactAreaSource[];
 }
 export interface AxisMatrixCell { score: number | null; level: string; proxied?: boolean }
-export interface AxisMatrixRow { key: string; title: string; agent: string; cells: Record<string, AxisMatrixCell> }
+export interface AxisMatrixRow { key: string; title: string; cells: Record<string, AxisMatrixCell> }
 export interface AxisMatrixData {
   country: {
     iso3: string | null; name: string; region: string | null; income: string; incomeKey: string | null;
@@ -424,7 +529,7 @@ export interface AxisMatrixData {
   };
   columns: { key: string; label: string }[];
   rows: AxisMatrixRow[];
-  agents: AxisAgent[];
+  areas: ImpactArea[];
   coverage: { countryAxes: number; proxyAxes: number; totalAxes: number };
   source: { label: string; url: string };
   generatedAt: string | null;
@@ -440,10 +545,13 @@ export interface SymptomDef {
 }
 export interface SymptomYearSeries {
   cells: number[]; newCells: number[]; areaMkm2: number[]; newAreaMkm2: number[]; countries: number[];
+  population?: number[]; newPopulation?: number[];
 }
 export interface SymptomEvent {
   id: string; symptomKey: string; lat: number; lon: number; country: string; iso3: string | null;
   firstYear: number; already: boolean; severity: number; baseline: number | null;
+  cellLat?: number; cellLon?: number; snappedToPlace?: boolean; snappedKm?: number | null;
+  populationCrossing?: number | null; population2100?: number | null;
   series: (number | null)[];
 }
 export interface SymptomsData {
@@ -458,6 +566,46 @@ export interface SymptomsData {
   byYear: Record<string, SymptomYearSeries>;
   events: SymptomEvent[];
 }
+export interface LocalCloseupStat { label: string; value: string; note?: string }
+export interface LocalCloseupSource {
+  key: string; title: string; present: boolean; active: boolean; severity: number; level: string;
+  summary: string; marker: { lat: number; lon: number; distanceKm?: number } | null; markerLabel?: string | null;
+  stats: LocalCloseupStat[]; detail: string; caveat: string;
+  sources: { label: string; url: string }[];
+}
+export interface HistoricalDisasterEvent {
+  id: string; type: 'wildfire' | 'flood' | 'drought' | 'cyclone' | 'heat' | string;
+  title: string; country: string; iso3?: string | null; lat: number; lon: number;
+  startDate?: string | null; endDate?: string | null; year?: number | null;
+  alertLevel?: string | null; severityText?: string | null; areaHa?: number | null; areaAcres?: number | null;
+  source: string; sourceId?: string | null; sourceUrl?: string | null; curated?: boolean; summary?: string;
+  distanceKm?: number;
+}
+export interface HistoricalDisastersData {
+  meta: {
+    generatedAt: string; period: { start: string; end: string }; eventCount: number;
+    byType: Record<string, number>; byYear: Record<string, number>; bySource: Record<string, number>;
+    sources: { name: string; url: string; access: string }[]; caveats: string[];
+  };
+  events: HistoricalDisasterEvent[];
+  total?: number;
+}
+export interface LocalCloseupData {
+  version: number; center: { lat: number; lon: number }; place: string; year: number; scenario: ScenarioKey;
+  bbox: [number, number, number, number]; sources: LocalCloseupSource[];
+  markers: { key: string; lat: number; lon: number; label: string; severity: number; level: string; distanceKm?: number }[];
+  geometry: {
+    rivers: { name: string | null; coords: number[][] }[];
+    coastlines: { name: string | null; coords: number[][] }[];
+    connections: { key: string; coords: number[][] }[];
+    bbox: [number, number, number, number];
+  };
+  historicalNearby: HistoricalDisasterEvent[];
+  historicalNearbyWildfires: HistoricalDisasterEvent[];
+  note: string;
+  attribution: { name: string; url: string; licence: string }[];
+}
+
 export interface Report {
   meta: {
     place: string;
@@ -475,6 +623,11 @@ export interface Report {
     lat: number;
     lon: number;
     warmingC?: number;
+    dataMode?: 'observed' | 'observed-unavailable' | 'projection';
+    periodType?: 'observed' | 'projected';
+    historyStartYear?: number;
+    historyEndYear?: number;
+    projectionStartYear?: number;
   };
   location: {
     name: string;
@@ -524,13 +677,29 @@ export interface Report {
     rise2025: number;
     rise2050: number;
     rise2100: SlrSnapshot;
+    rise2150?: SlrSnapshot | null;
+    highEnd2100?: { p95: number | null; p99: number | null } | null;
+    highEnd2150?: { median: number; p95: number | null; p99: number | null } | null;
     lowConfidenceNote: string;
   };
+  swings?: ClimateSwingsData | null;
+  localSeries?: {
+    years: number[]; scenario: ScenarioKey;
+    hd30: (number | null)[]; hd35: (number | null)[]; hd40: (number | null)[]; hd40P90: (number | null)[];
+    hi39?: (number | null)[]; tr: (number | null)[]; tas: (number | null)[];
+    spei12: (number | null)[]; cdd: (number | null)[]; cddP90: (number | null)[]; pr?: (number | null)[];
+    rx5day: (number | null)[]; rx5dayP90: (number | null)[]; txx: (number | null)[];
+    wsdi: (number | null)[]; tx95p: (number | null)[]; r95p: (number | null)[];
+    waterPct?: (number | null)[]; slrMedian: (number | null)[]; slrP95: (number | null)[];
+    heatScore?: (number | null)[]; dryScore?: (number | null)[]; wetScore?: (number | null)[];
+    waterScore?: (number | null)[]; coastalScore?: (number | null)[]; overallScore?: (number | null)[];
+  } | null;
   hazards: Record<'heat' | 'dry' | 'water' | 'wet' | 'coastal', Hazard>;
   timeline: TimelineData;
   scenarios: ScenarioComparison[];
   gap: Report['summary']['gap'];
   observed: ObservedData;
+  history?: HistoryData | null;
   migration: MigrationData;
   extreme: ExtremeData;
   thresholds: ThresholdsData;
@@ -539,6 +708,11 @@ export interface Report {
   humanToll: HumanTollData;
   cooked: CookedData;
   axisMatrix: AxisMatrixData;
+  population?: unknown;
+  localRelative?: unknown;
+  foodSecurity?: unknown;
+  coastalContext?: unknown;
+  localCloseup?: LocalCloseupData | null;
   actions: ActionItem[];
   receipts: Receipt[];
   workflow: WorkflowStep[];
@@ -557,6 +731,9 @@ export interface Meta {
   steps: { id: string; title: string }[];
   pool: { total: number; byRegion: Record<string, number> };
   dataVersion: string;
+  yearRange?: { min: number; max: number };
+  history?: { start: number; end: number };
+  projectionStartYear?: number;
 }
 
 export interface PlaceResult {
@@ -593,4 +770,5 @@ export interface VisitedPin {
   tier: Tier;
   year: number;
   scenario: ScenarioKey;
+  metric?: string;
 }

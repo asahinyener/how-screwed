@@ -23,7 +23,7 @@ export function ThresholdTimeline({ thresholds, year }: { thresholds: Thresholds
       <div className="eyebrow">WHEN THRESHOLDS FALL · {thresholds.scenarioCode}</div>
       <h3 className="section-title">When this place crosses the line</h3>
       <p className="section-desc">
-        Under <b>{thresholds.scenarioName.toLowerCase()}</b> ({thresholds.scenarioCode}), these are the first years the selected pathway crosses physical thresholds at this point — and what drives each crossing. Dates marked <i>now</i> are already met in 2025; dimmed years fall after your selected year ({year}). The hotter or riskier model tail is shown alongside each crossing so a median path is never read as a ceiling.
+        Under <b>{thresholds.scenarioName.toLowerCase()}</b> ({thresholds.scenarioCode}), these are the first years the selected pathway crosses physical thresholds at this point — and what drives each crossing. Dates marked <i>now</i> are already met in 2025; dimmed years fall after your selected year ({year}). The hotter or riskier model tail is shown alongside each crossing so a median path is never read as a ceiling. Observed 2020–2026 history is in the Reality check; these crossings are scenario projections from 2025.
       </p>
       {events.length === 0 ? (
         <div className="threshold-empty">No tracked thresholds are crossed by 2100 under this pathway at this point.</div>

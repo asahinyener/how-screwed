@@ -1,6 +1,6 @@
 import { Earth, Info, Minus, TrendingDown, TrendingUp, Users } from 'lucide-react';
 import type { CrossBorderData, MigrationData, ScenarioKey } from '../types';
-import { levelColor, scoreRounded } from '../lib/format';
+import { levelColor } from '../lib/format';
 
 const DIR_COLOR: Record<string, string> = { in: '#ff6f8e', out: '#5b9cff', low: '#9aa69f' };
 const SC_CODES: Record<ScenarioKey, string> = { ssp126: 'SSP1-2.6 · Low', ssp245: 'SSP2-4.5 · Mid', ssp370: 'SSP3-7.0 · High', ssp585: 'SSP5-8.5 · Very high' };
@@ -182,7 +182,7 @@ export function MigrationView({ migration, scenario, onScenarioChange, onOpenMet
             </div>
             <div>
               <b>{(g.lowEnd / 1e6).toFixed(0)}M</b>
-              <span>low end with rapid, inclusive development — {Math.round((1 - g.lowEnd / g.upTo) * 100)}% lower than the pessimistic scenario inside those countries</span>
+              <span>low end of the more climate-friendly scenario — {Math.round((1 - g.lowEnd / g.upTo) * 100)}% lower than the pessimistic ceiling inside those countries</span>
             </div>
             <div>
               <b>{Math.round(g.destinationSharePct ?? 65.5)}%</b>
@@ -242,12 +242,9 @@ export function MigrationView({ migration, scenario, onScenarioChange, onOpenMet
           </div>
           {pressure && (
             <div className="mig-pressure" style={{ ['--pcolor' as string]: levelColor(pressure.level) }}>
-              <span className="mig-pressure-label">Migration pressure</span>
-              <div className="mig-pressure-num">
-                {scoreRounded(pressure.score)}
-                <small>/100</small>
-              </div>
-              <span className="mig-pressure-level">{pressure.level}</span>
+              <span className="mig-pressure-label">Migration pressure band</span>
+              <div className="mig-pressure-num band">{pressure.level}</div>
+              <span className="mig-pressure-level">{local.found && local.relPct !== null ? `${fmtRel(local.relPct)} local pop. by ${yearShown}` : pressure.directionLabel}</span>
             </div>
           )}
         </div>
