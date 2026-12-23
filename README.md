@@ -18,7 +18,7 @@ and a short video you can send to a friend. Every number shows its reason and it
 - **13 languages.** The evidence page and the five pages below are English only so far.
 - **For specialists.** `/evidence` has the validation, known weak points, GeoTIFF downloads, a JSON API and embed code.
 
-Five newer pages, not on the live site yet:
+Five newer pages, still being tried out:
 
 | Page | Question it answers |
 |---|---|
