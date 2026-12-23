@@ -144,7 +144,7 @@ export class ClipRenderer {
   private foot() { this.text('NASA, World Bank, IPCC, WRI. OpenFreeMap © OpenMapTiles © OpenStreetMap', 70, H - 130, 25, DIM, 500); }
 }
 
-export async function encodeClip(draw: (ctx: CanvasRenderingContext2D) => ClipRenderer, onProgress: (p: number) => void, signal: AbortSignal): Promise<{ blob: Blob; ext: string }> {
+export async function encodeClip(draw: (ctx: CanvasRenderingContext2D) => ClipRenderer, onProgress: (p: number, frame: HTMLCanvasElement) => void, signal: AbortSignal): Promise<{ blob: Blob; ext: string }> {
   const { Output, BufferTarget, Mp4OutputFormat, WebMOutputFormat, CanvasSource, canEncodeVideo } = await import('mediabunny');
   const opts = { width: W, height: H, bitrate: 3_500_000 };
   const mp4 = await canEncodeVideo('avc', opts).catch(() => false);
@@ -162,7 +162,7 @@ export async function encodeClip(draw: (ctx: CanvasRenderingContext2D) => ClipRe
     if (signal.aborted) { await out.cancel(); throw new DOMException('cancelled', 'AbortError'); }
     r.draw(i / FPS);
     await src.add(i / FPS, 1 / FPS);
-    if (i % 6 === 0) { onProgress(i / n); await new Promise((f) => setTimeout(f)); }
+    if (i % 6 === 0) { onProgress(i / n, canvas); await new Promise((f) => setTimeout(f)); }
   }
   await out.finalize();
   return { blob: new Blob([target.buffer!], { type: mp4 ? 'video/mp4' : 'video/webm' }), ext: mp4 ? 'mp4' : 'webm' };

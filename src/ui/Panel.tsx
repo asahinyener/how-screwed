@@ -1,5 +1,5 @@
 import { useLayoutEffect, useRef, useState, type ReactNode } from 'react';
-import { ArrowLeft, Globe2, Flame, Tornado, Waypoints, Clapperboard, CloudRain, Download, Droplets, FileText, Link2, Sun, ThermometerSun, Waves } from 'lucide-react';
+import { ArrowLeft, ChevronDown, Globe2, Flame, Tornado, Waypoints, Clapperboard, CloudRain, Download, Droplets, FileText, Link2, Sun, ThermometerSun, Waves } from 'lucide-react';
 import { BANDS, EVENT_WORD, NOW, WORLDS, at, dangerColor, dangerLabel, dangerWord, endings, facts, headline, life, reasons, share as portion, timeline, twin, why, type Fact, type Moment, type PlaceData, type Sc } from '../../shared/story.js';
 import type { Layer } from './Globe';
 import { country, getLang, k, num, t as tr } from '../../shared/i18n.js';
@@ -138,48 +138,51 @@ function useFit(what: string) {
   return ref;
 }
 
-type Tab = 'overview' | 'life' | 'when' | 'facts' | 'more';
+type Tab = 'life' | 'when' | 'facts' | 'more';
 interface Props { d: PlaceData; sc: Sc; year: number; phone: boolean; twinOn: boolean; copied: boolean; onLayer: (l: Layer) => void; onYear: (y: number) => void; onTwin: (on: boolean) => void; onClip: () => void; onCopy: () => void; onDossier: () => void; onClose: () => void; search: ReactNode }
-/** Fits one screen: the headline stays, three tabs hold the rest, and a danger opens in place of the list. */
+/** Fits one screen: the headline stays, tabs hold the rest, and a danger opens in place of the list. On a phone it is a low sheet that leaves room for the map; a tab pulls it up. */
 export function Panel({ d, sc, year, phone, twinOn, copied, onLayer, onYear, onTwin, onClip, onCopy, onDossier, onClose, search }: Props) {
-  const [tab, setTab] = useState<Tab>(phone ? 'overview' : 'life');
+  const [tab, setTab] = useState<Tab>('life');
+  const [up, setUp] = useState(false), pulled = useRef<number | null>(null), low = phone && !up;
   const [openKey, setOpenKey] = useState<Fact['key'] | 'why' | null>(null);
   const [asked, setAsked] = useState(false);
-  const tabs: [Tab, string][] = [...(phone ? [['overview', tr('Overview')] as [Tab, string]] : [['life', tr('Daily life')] as [Tab, string]]), ['when', tr('Timeline')], ['facts', tr('Dangers')], ['more', tr('More')]];
-  const cur: Tab = !phone && tab === 'overview' ? 'life' : phone && tab === 'life' ? 'overview' : tab;
-  const body = useFit(`${cur}|${openKey}|${asked}|${d.place.lat}|${getLang()}`);
+  const tabs: [Tab, string][] = [['life', tr('Daily life')], ['when', tr('Timeline')], ['facts', tr('Dangers')], ['more', tr('More')]];
+  const cur = tab;
+  const body = useFit(`${up}|${cur}|${openKey}|${asked}|${d.place.lat}|${getLang()}`);
   const h = headline(d, sc, year), list = facts(d, sc, year), t = twin(d, sc, year), opened = list.find((f) => f.key === openKey);
   const score = at(d, d.sc[sc].overall, year), now = at(d, d.sc[sc].overall, NOW);
   const mark = h.mark.replace(/[\u2066\u2069]/g, ''), cut = h.sentence.indexOf(mark), pre = h.sentence.slice(0, cut), post = cut < 0 ? undefined : h.sentence.slice(cut + mark.length);
-  const show = (key: Fact['key'] | 'why', reason: boolean) => { setTab('facts'); setAsked(reason); setOpenKey(key); onTwin(false); onLayer(key === 'why' ? 'overall' : MAP[key] ?? 'overall'); };
+  const show = (key: Fact['key'] | 'why', reason: boolean) => { setUp(true); setTab('facts'); setAsked(reason); setOpenKey(key); onTwin(false); onLayer(key === 'why' ? 'overall' : MAP[key] ?? 'overall'); };
   const hottest = d.observed.reduce<{ y: number; max: number } | null>((m, o) => (!m || o.max > m.max ? o : m), null);
-  const pick = (k: Tab) => { setTab(k); if (openKey) { setOpenKey(null); onLayer('overall'); } };
+  const pick = (k: Tab) => { setUp(true); setTab(k); if (openKey) { setOpenKey(null); onLayer('overall'); } };
   const keys = (e: React.KeyboardEvent) => {
     const step = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0; if (!step) return;
     const k = tabs[(tabs.findIndex(([x]) => x === cur) + step + tabs.length) % tabs.length][0]; pick(k); document.getElementById(`tab-${k}`)?.focus();
   };
+  const ask = <button className="ask" onClick={() => show('why', true)}>{tr('Why?')}</button>;
+  const because = <div className="because">{ask}{why(d, sc, year).map((p) => <button key={p.key} onClick={() => show(p.key, true)} title={`${p.title}: ${dangerWord(p.score)}`}><span>{p.title}</span><b><i style={{ background: dangerColor(p.score) }} />{Math.round(p.score)}</b></button>)}</div>;
   const summary = <>
     <p className="lead" aria-live="polite">{post === undefined ? h.sentence : <>{pre}<mark style={{ color: dangerColor(Math.max(h.score, 34)) }}>{mark}</mark>{post}</>}</p>
-    <div className="meter" role="img" aria-label={`${dangerLabel(score)}: ${tr('{score}/100 in {year}', { score, year })}. ${tr('Today')}: ${now}/100.`}>
-      <div className="meter-top"><b>{dangerLabel(score)}</b><span>{tr('{score}/100 in {year}', { score, year })}</span></div>
+    <div className="meter" role={phone ? 'group' : 'img'} aria-label={`${dangerLabel(score)}: ${tr('{score}/100 in {year}', { score, year })}. ${tr('Today')}: ${now}/100.`}>
+      <div className="meter-top"><b>{dangerLabel(score)}</b><span>{phone ? `${score}/100` : tr('{score}/100 in {year}', { score, year })}</span>{phone && ask}</div>
       <div className="meter-bar"><i className="was" style={{ left: `${now}%` }} /><i className="is" style={{ left: `${score}%` }} /></div>
       <div className="meter-scale">{BANDS.map((x) => <span key={x}>{tr(x)}</span>)}</div>
-    </div>
-    <div className="because"><button className="ask" onClick={() => show('why', true)}>{tr('Why?')}</button>{why(d, sc, year).map((p) => <button key={p.key} onClick={() => show(p.key, true)} title={`${p.title}: ${dangerWord(p.score)}`}><span>{p.title}</span><b><i style={{ background: dangerColor(p.score) }} />{Math.round(p.score)}</b></button>)}</div></>;
-  const share = <div className="actions"><button className="primary" onClick={onClip}><Clapperboard size={18} /> {phone ? tr('Video') : tr('Make a video')}</button><button onClick={onCopy} aria-label={copied ? tr('Link copied') : tr('Copy link')}><Link2 size={18} />{phone ? '' : ` ${copied ? tr('Copied') : tr('Link')}`}</button></div>;
+    </div></>;
+  const share = <div className="actions"><button className="primary" onClick={onClip}><Clapperboard size={18} /> {!phone ? tr('Make a video') : up ? tr('Video') : tr('Make a video to share')}</button><button onClick={onCopy} aria-label={copied ? tr('Link copied') : tr('Copy link')}><Link2 size={18} />{phone ? '' : ` ${copied ? tr('Copied') : tr('Link')}`}</button></div>;
   const twinCard = t && (t.none ? <p className="twin-card">{tr('By {year}, no large city on Earth has lived with a climate like the one here.', { year })}</p>
-    : <button className="twin-card" onClick={() => onTwin(!twinOn)} aria-pressed={twinOn}>{tr('By {year}, the climate here is closest to what {city}, {country} had around 2000.', { year, city: t.name!, country: country(t.country!) })} <u>{twinOn ? tr('Hide on the globe') : tr('Show on the globe')}</u></button>);
+    : <button className="twin-card" onClick={() => { setUp(false); onTwin(!twinOn); }} aria-pressed={twinOn}>{tr('By {year}, the climate here is closest to what {city}, {country} had around 2000.', { year, city: t.name!, country: country(t.country!) })} <u>{twinOn ? tr('Hide on the globe') : tr('Show on the globe')}</u></button>);
   return (
     <>
-      <div className="panel-bar"><button className="icon-btn" onClick={onClose} aria-label={tr('Back to the globe')} title={tr('Back to the globe')}><ArrowLeft size={20} className="flip" /></button>{search}</div>
-      <div className="title"><h1>{d.place.name}</h1><p className="where">{country(d.place.country)}{d.place.coastal && !phone ? `, ${tr('near the coast')}` : ''}</p></div>
+      {phone && <button className="grip" tabIndex={-1} aria-hidden onClick={() => setUp(!up)} />}
+      <div className="panel-bar">{phone && up ? <button className="icon-btn" onClick={() => setUp(false)} aria-label={tr('Show the map')} title={tr('Show the map')}><ChevronDown size={24} /></button> : <button className="icon-btn" onClick={onClose} aria-label={tr('Back to the globe')} title={tr('Back to the globe')}><ArrowLeft size={20} className="flip" /></button>}{search}</div>
+      <div className={`title ${low ? 'low' : ''}`} onTouchStart={(e) => { pulled.current = e.touches[0].clientY; }} onTouchEnd={(e) => { const by = e.changedTouches[0].clientY - (pulled.current ?? 0); if (phone && Math.abs(by) > 28) setUp(by < 0); }}><h1>{d.place.name}</h1><p className="where">{country(d.place.country)}{d.place.coastal && !phone ? `, ${tr('near the coast')}` : ''}</p></div>
+      {low && <div className="summary">{summary}</div>}
       {phone && share}
-      {!phone && <div className={cur === 'more' || openKey ? 'summary away' : 'summary'}>{summary}</div>}
-      <div className="tabs" role="tablist" aria-label={d.place.name} onKeyDown={keys}>{tabs.map(([k, l]) => <button key={k} id={`tab-${k}`} role="tab" aria-selected={cur === k} aria-controls="tabpanel" tabIndex={cur === k ? 0 : -1} onClick={() => pick(k)}>{l}</button>)}</div>
-      <div className="tabpanel" ref={body} id="tabpanel" role="tabpanel" aria-labelledby={`tab-${cur}`} tabIndex={0}>
-        {cur === 'overview' && <>{summary}<Life d={d} sc={sc} year={year} max={window.innerHeight < 740 ? 2 : 3} onOpen={(x) => show(x, true)} /></>}
-        {cur === 'life' && <Life d={d} sc={sc} year={year} max={5} onOpen={(x) => show(x, true)} />}
-        {cur === 'when' && <When d={d} sc={sc} year={year} onGo={(m) => { onYear(m.when === 'future' ? m.year : NOW); if (m.key === 'twin') onTwin(true); else { onTwin(false); onLayer(MAP[m.key] ?? 'overall'); } }} />}
+      {!phone && <div className={cur === 'more' || openKey ? 'summary away' : 'summary'}>{summary}{because}</div>}
+      <div className="tabs" role="tablist" aria-label={d.place.name} onKeyDown={keys}>{tabs.map(([k, l]) => <button key={k} id={`tab-${k}`} role="tab" aria-selected={cur === k && !low} aria-controls="tabpanel" tabIndex={cur === k ? 0 : -1} onClick={() => pick(k)}>{l}</button>)}</div>
+      {!low && <div className="tabpanel" ref={body} id="tabpanel" role="tabpanel" aria-labelledby={`tab-${cur}`} tabIndex={0}>
+        {cur === 'life' && <>{phone && because}<Life d={d} sc={sc} year={year} max={phone && window.innerHeight < 700 ? 4 : 5} onOpen={(x) => show(x, true)} /></>}
+        {cur === 'when' && <When d={d} sc={sc} year={year} onGo={(m) => { setUp(false); onYear(m.when === 'future' ? m.year : NOW); if (m.key === 'twin') onTwin(true); else { onTwin(false); onLayer(MAP[m.key] ?? 'overall'); } }} />}
         {cur === 'facts' && (openKey === 'why' ? <Why d={d} sc={sc} year={year} score={score} onBack={() => setOpenKey(null)} onOpen={(x) => show(x, true)} /> : opened ? <Detail key={opened.key} f={opened} asked={asked} d={d} sc={sc} year={year} onBack={() => { setOpenKey(null); onLayer('overall'); }} />
           : <ul className="facts">{list.map((f) => <Tile key={f.key} f={f} onOpen={() => show(f.key, false)} />)}</ul>)}
         {cur === 'more' && <div className="more">
@@ -189,7 +192,7 @@ export function Panel({ d, sc, year, phone, twinOn, copied, onLayer, onYear, onT
           <div className="links"><button className="wide" onClick={onDossier}><FileText size={17} /> {tr('Full evidence')}</button><button onClick={() => downloadCsv(d)}><Download size={17} /> {tr('Download data (CSV)')}</button><a className="btn" href="/evidence">{tr('Check our work')}</a></div>
           <p className="fine">{tr('Middle of about 30 climate models on a 25 km grid, for a typical year around {year}. Not a forecast for one exact year or street.', { year })}{d.missing.water ? ` ${tr('Water-supply data is missing here and left out of the score.')}` : ''}{d.missing.observed ? ` ${tr('Recent weather could not be checked here just now, so these are model numbers only.')}` : ''}</p>
         </div>}
-      </div>
+      </div>}
       {!phone && share}
     </>
   );

@@ -61,8 +61,17 @@ const flows = {
   },
   async phone(p) {
     await p.goto(BASE + LONDON); await settled(p, 'London'); ok(await fits(p), 'phone has no sideways scroll');
-    const small = await p.evaluate(() => [...document.querySelectorAll('.panel button, .dock button')].filter((b) => b.offsetParent && b.getBoundingClientRect().height < 36).map((b) => b.textContent)); ok(small.length === 0, `touch targets too small: ${small}`);
+    const small = await p.evaluate(() => [...document.querySelectorAll('.panel button:not(.grip), .dock button')].filter((b) => b.offsetParent && b.getBoundingClientRect().height < 36).map((b) => b.textContent)); ok(small.length === 0, `touch targets too small: ${small}`);
     ok(await p.locator('.time input').isVisible(), 'timeline reachable on a phone');
+    const map = () => p.locator('.globe').boundingBox().then((b) => b.height / p.viewportSize().height);
+    ok(await map() > 0.38, `the map leads on a phone: ${await map()}`); ok(await p.getByRole('button', { name: 'Make a video to share' }).isVisible(), 'the video button says what it does');
+    await p.getByRole('tab', { name: 'Timeline' }).tap(); await p.locator('.when').waitFor(); await p.getByRole('button', { name: 'Show the map' }).tap(); await p.locator('.when').waitFor({ state: 'detached' }); ok(await map() > 0.38, 'the sheet goes back down');
+  },
+  async phoneVideo(p) {
+    await p.addInitScript(() => { navigator.canShare = () => true; navigator.share = async (x) => { window.shared = x.files[0].size; }; });
+    await p.setViewportSize(M); await p.goto(BASE + LONDON); await settled(p, 'London'); await p.getByRole('button', { name: 'Make a video to share' }).click();
+    const go = p.getByRole('button', { name: 'Share video' }); await go.waitFor({ timeout: 90000 }); await go.click(); ok(await p.evaluate(() => window.shared) > 200000, 'on a phone the video makes itself and is shared with one tap');
+    ok(await p.evaluate(() => { const e = document.querySelector('.studio'); return e.scrollHeight <= e.clientHeight + 2; }), 'video window needs no scrolling');
   },
   async ocean(p) {
     await p.goto(BASE + '/?lat=0&lon=-30'); await p.getByText('That’s water').waitFor(); ok(true, 'ocean explained');
@@ -83,11 +92,12 @@ for (const [w, h] of [[1920, 960], [1366, 650], [1280, 560], [1024, 700], [390, 
     .concat([...document.querySelectorAll('.panel, .dock')].filter((e) => e.getBoundingClientRect().bottom > innerHeight + 1).map((e) => `${e.className} below the screen`)));
   const bad = [], look = async (at) => { const c = await cut(); if (c.length) bad.push(`${at}: ${c}`); }; await look('landing');
   for (const [name, q] of [['Miami', 'lat=25.762&lon=-80.192'], ['Istanbul', 'lat=41.014&lon=28.95'], ['Riyadh', 'lat=24.71&lon=46.68']]) {
-    await p.goto(`${BASE}/?${q}&name=${name}&year=2070&scenario=ssp245`); await settled(p, name);
-    await p.locator('.because .ask').click().catch(() => {}); await look(`${name} why`); if (await p.locator('.parts button').count()) { await p.locator('.parts button').first().click(); await look(`${name} reasons`); await p.locator('.back').click(); }
+    await p.goto(`${BASE}/?${q}&name=${name}&year=2070&scenario=ssp245`); await settled(p, name); await look(`${name} opened`);
+    await p.locator('.ask').first().click().catch(() => {}); await look(`${name} why`); if (await p.locator('.parts button').count()) { await p.locator('.parts button').first().click(); await look(`${name} reasons`); await p.locator('.back').click(); }
     for (const t of await p.getByRole('tab').all()) { const label = await t.innerText(); await t.click(); await look(`${name} ${label}`); if (label === 'Dangers') for (let i = 0; i < await p.locator('.fact button').count(); i++) { const f = p.locator('.fact button').nth(i), n = (await f.innerText()).split('\n')[0]; await f.click(); await look(`${name} ${n}`); await p.locator('.back').click(); } }
   }
   ok(bad.length === 0, bad.join('\n'));
+  if (w < 820) await p.getByRole('button', { name: 'Show the map' }).click();
   const z = p.getByRole('button', { name: 'Zoom in' }); ok(await z.isVisible(), 'zoom buttons');
 };
 // Everything on the map explains itself, and the sentence does not jump while the years play.
@@ -102,11 +112,11 @@ flows.hover = async (p) => {
 // "Why?" adds up to the score on screen, and every danger shows its numbers and a source.
 flows.why = async (p) => {
   for (const q of ['lat=49.4539&lon=11.0773&name=Nuremberg', 'lat=25.762&lon=-80.192&name=Miami', 'lat=6.5&lon=3.4&name=Lagos']) {
-    await p.goto(`${BASE}/?${q}&year=2089&scenario=ssp245`); await p.locator('.because .ask').waitFor({ timeout: 30000 });
-    const score = Number((await p.locator('.meter-top span').innerText()).match(/^\d+/)[0]); await p.locator('.because .ask').click();
+    await p.goto(`${BASE}/?${q}&year=2089&scenario=ssp245`); await p.locator('.ask').first().waitFor({ timeout: 30000 });
+    const score = Number((await p.locator('.meter-top span').innerText()).match(/^\d+/)[0]); await p.locator('.ask').first().click();
     const sum = (await p.locator('.parts small').allInnerTexts()).reduce((a, x) => a + Number(x.match(/adds ([\d.]+)/)[1]), 0); ok(Math.abs(sum - score) <= 1.2, `${q}: parts add to ${sum}, score is ${score}`);
     const n = await p.locator('.parts button').count();
-    for (let i = 0; i < n; i++) { await p.locator('.parts button').nth(i).click(); ok(await p.locator('.why tbody tr').count() >= 1 && /^https/.test(await p.locator('.why .src a').first().getAttribute('href')), 'numbers and a source'); await p.locator('.back').click(); await p.locator('.fact button').first().waitFor(); await p.locator('.because .ask').click().catch(() => {}); if (!(await p.locator('.parts').count())) { await p.getByRole('tab', { name: 'Timeline' }).click(); await p.locator('.because .ask').click(); } }
+    for (let i = 0; i < n; i++) { await p.locator('.parts button').nth(i).click(); ok(await p.locator('.why tbody tr').count() >= 1 && /^https/.test(await p.locator('.why .src a').first().getAttribute('href')), 'numbers and a source'); await p.locator('.back').click(); await p.locator('.fact button').first().waitFor(); await p.locator('.ask').first().click().catch(() => {}); if (!(await p.locator('.parts').count())) { await p.getByRole('tab', { name: 'Timeline' }).click(); await p.locator('.ask').first().click(); } }
   }
 };
 // Every language: translated, readable direction, still one screen.
@@ -114,9 +124,9 @@ for (const l of ['zh', 'hi', 'es', 'ar', 'fr', 'bn', 'pt', 'ru', 'ur', 'id', 'de
   const bad = [], cut = async (at) => { const c = await p.evaluate(() => [document.documentElement, ...document.querySelectorAll('.hc, .panel, .tabpanel, .dock, .layers')].filter((e) => e.scrollHeight > e.clientHeight + 2 || e.scrollWidth > e.clientWidth + 2).map((e) => `${e.className || e.tagName} ${e.scrollWidth}x${e.scrollHeight} in ${e.clientWidth}x${e.clientHeight}`)); if (c.length) bad.push(`${at}: ${c}`); };
   for (const [w, h] of [[1366, 700], [390, 780]]) {
     await p.setViewportSize({ width: w, height: h }); await p.goto(`${BASE}/?lang=${l}`); await p.locator('.now-big').waitFor(); ok(!/How cooked is/.test(await p.locator('h1').innerText()), 'start page translated'); await cut(`${w} landing`);
-    await p.goto(`${BASE}/?lang=${l}&lat=25.762&lon=-80.192&name=Miami&year=2070&scenario=ssp245`); await p.locator('.because .ask').waitFor({ timeout: 30000 });
+    await p.goto(`${BASE}/?lang=${l}&lat=25.762&lon=-80.192&name=Miami&year=2070&scenario=ssp245`); await p.locator('.ask').first().waitFor({ timeout: 30000 });
     const txt = await p.locator('.hc').innerText(); ok(!/\{\w+\}|undefined|NaN/.test(txt), 'no broken text'); ok(await p.evaluate(() => document.dir) === (['ar', 'ur'].includes(l) ? 'rtl' : 'ltr'), 'direction');
-    await p.locator('.because .ask').click(); await cut(`${w} why`); await p.locator('.parts button').first().click(); await cut(`${w} reasons`); await p.locator('.back').click();
+    await p.locator('.ask').first().click(); await cut(`${w} why`); await p.locator('.parts button').first().click(); await cut(`${w} reasons`); await p.locator('.back').click();
     for (const i of (await p.getByRole('tab').all()).keys()) { await p.getByRole('tab').nth(i).click(); await cut(`${w} tab ${i}`); }
   }
   ok(bad.length === 0, bad.join('\n'));

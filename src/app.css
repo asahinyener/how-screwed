@@ -172,8 +172,6 @@ button { cursor: pointer; }
 }
 @media (max-height: 820px) and (min-width: 821px) and (max-width: 1080px) { .panel:has(.facts) .lead { display: none; } }
 @media (max-width: 820px) {
-  .hc.has-place .panel:has(#tab-overview[aria-selected=true]) { height: 66dvh; }
-  .hc.has-place:has(#tab-overview[aria-selected=true]) .harms { display: flex; }
 }
 /* Numbers keep their width and the sentence keeps its room, so nothing jumps while the years play. */
 .hc { font-variant-numeric: tabular-nums; } .summary .lead { min-height: 3.66em; }
@@ -214,3 +212,18 @@ button { cursor: pointer; }
 /* Short screens: the address alone, so the start page never scrolls in long languages. */
 @media (max-height: 820px) { .for-experts { font-size: 14px; line-height: 1.3; margin-top: 6px !important; } .for-experts span { display: none; } }
 @media (max-height: 720px) and (min-width: 821px) { .now li:nth-child(3) { display: none; } }
+/* Phones: the map comes first. A low sheet holds the headline and the video button; a tab pulls it up over the map. */
+.grip { display: none; }
+@media (max-width: 820px) {
+  .hc.has-place .panel { position: relative; padding-top: 14px; border-radius: 18px 18px 0 0; margin-top: -16px; z-index: 3; }
+  .hc .grip { display: block; position: absolute; top: 0; left: 50%; width: 120px; min-height: 16px; height: 16px; margin-left: -60px; padding: 0; border: 0; background: none; } .grip::before { content: ''; position: absolute; left: 40px; top: 6px; width: 40px; height: 4px; border-radius: 2px; background: #56656b; }
+  .meter-top :is(b, span) { white-space: nowrap; } .panel:has(.title.low) .tabs button { min-height: 38px; } .panel:has(.title.low) { padding-bottom: 2px !important; }
+  .title { touch-action: none; } .title.low { padding-inline-end: 0; }
+  .hc.has-place .panel:has(.title.low) { height: auto; } .panel:has(.title.low) .summary .lead { margin: 4px 0 6px; font-size: clamp(17px, 2.6vh, 20px); min-height: 2.5em; line-height: 1.25; }
+  .panel:has(.title.low) .meter-scale { display: none; } .meter-top { align-items: center; } .meter-top span { margin-inline-start: auto; } .hc .meter-top .ask { min-height: 36px; padding: 0 12px; font-size: 14px; margin-inline-start: 10px; } .panel:has(.title.low) .meter-bar { margin: 6px 0 12px; }
+  .hc .title.low ~ .actions { position: static; display: flex; gap: 8px; } .hc .title.low ~ .actions .primary { flex: 1; min-height: 48px; font-size: 17px; }
+  .has-place:has(.title:not(.low)) :is(.views, .zoom, .harms, .layer-pick, .lang, .method, .maplibregl-ctrl-bottom-right) { display: none !important; }
+  .hc.has-place:has(.title.low) .harms { display: flex; bottom: 22px; } .hc .harms button { padding: 0 7px; gap: 5px; } .has-place .maplibregl-ctrl-bottom-right { bottom: 20px; }
+  .has-place .views button { padding: 0 9px; } .has-place button.method { top: 10px; right: 10px; width: 40px; min-height: 40px; } .has-place .lang { top: 10px; right: 54px; width: 40px; height: 40px; } .has-place .zoom { top: 58px; flex-direction: column; }
+  .studio .about, .studio hr { display: none; } .studio h2 { font-size: 21px; padding-inline-end: 36px; } .studio-side { gap: 10px; } .studio-screen canvas { height: min(56dvh, 480px); } .studio .actions { flex-wrap: nowrap; } .studio .actions > * { flex: 1 1 auto; padding: 0 10px; } .studio button.primary { min-height: 52px; font-size: 18px; }
+}
