@@ -1,11 +1,12 @@
 import { useEffect, useRef, useState } from 'react';
-import { Download, Link2, Loader2, Share2, X } from 'lucide-react';
-import { WORLDS, headline, type PlaceData, type Sc } from '../../shared/story.js';
+import '../studio.css';
+import { Download, Loader2, Share2, X } from 'lucide-react';
+import { shareLine, type PlaceData, type Sc } from '../../shared/story.js';
 import { LangMenu } from './LangMenu';
-import { num, t as tr } from '../../shared/i18n.js';
-import { ClipRenderer, H, W, clipLength, encodeClip, loadClip, type ClipAssets } from '../lib/clip';
+import { t as tr } from '../../shared/i18n.js';
+import { ClipRenderer, H, W, encodeClip, loadClip, type ClipAssets } from '../lib/clip';
 
-export default function ClipStudio({ d, sc, year, lang, onLang, url, copied, onCopy, onClose }: { d: PlaceData; sc: Sc; year: number; lang: string; onLang: (l: string) => void; url: string; copied: boolean; onCopy: () => void; onClose: () => void }) {
+export default function ClipStudio({ d, sc, year, lang, onLang, url, onClose }: { d: PlaceData; sc: Sc; year: number; lang: string; onLang: (l: string) => void; url: string; copied?: boolean; onCopy?: () => void; onClose: () => void }) {
   const canvas = useRef<HTMLCanvasElement>(null);
   const dialog = useRef<HTMLDivElement>(null);
   const [assets, setAssets] = useState<ClipAssets | null>(null);
@@ -36,14 +37,14 @@ export default function ClipStudio({ d, sc, year, lang, onLang, url, copied, onC
     const ctx = canvas.current?.getContext('2d', { alpha: false });
     if (!assets || !ctx || busy) return;
     const r = make(ctx);
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) { r.draw(8); return; }
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) { r.draw(5); return; }
     let raf = 0; const t0 = performance.now();
     const loop = (t: number) => { r.draw(((t - t0) / 1000) % r.length); raf = requestAnimationFrame(loop); };
     raf = requestAnimationFrame(loop);
     return () => cancelAnimationFrame(raf);
   }, [assets, busy]);
 
-  const text = `${headline(d, sc, year).sentence} ${tr('How cooked is your place?')}`;
+  const text = `${shareLine(d, sc, year)} ${tr('How cooked is your place?')}`;
   const save = (f: File) => { const a = document.createElement('a'); a.href = URL.createObjectURL(f); a.download = f.name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 60000); };
   const canShare = (f: File) => Boolean(navigator.canShare?.({ files: [f] }));
   const share = async (f: File) => {
@@ -71,19 +72,13 @@ export default function ClipStudio({ d, sc, year, lang, onLang, url, copied, onC
         <button className="icon-btn studio-x" onClick={onClose} aria-label={tr('Close')}><X size={20} /></button>
         <div className="studio-screen"><canvas ref={canvas} width={W} height={H} />{!assets && !error && <p className="drawing" role="status"><Loader2 className="spin" size={28} />{!auto && tr('Drawing {place} year by year, {n}%', { place: d.place.name, n: Math.round(ready * 100) })}</p>}</div>
         <div className="studio-side">
-          <h2>{tr('Climate timeline')}: {d.place.name}</h2>
-          <p className="about">{assets && `${tr('Length: {n} seconds.', { n: num(clipLength(assets.moments.length)) })} `}{tr('Vertical, for Stories, Reels, TikTok and WhatsApp. Shows what happens here and when if the world warms {temp}.', { temp: WORLDS[sc].temp })}</p>
-          {!busy && !working && <LangMenu wide={tr('Video language')} lang={lang} onLang={onLang} />}
+          <h2>{tr('A video about {place}', { place: d.place.name })}</h2>
           {busy || working ? <div className="bar" role="progressbar" aria-label={tr('Video')} aria-valuenow={percent}><i style={{ width: `${percent}%` }} /><span>{tr('Making your video, {n}%', { n: percent })}</span></div>
-            : file && canShare(file) ? <><button className="primary" onClick={() => share(file)}><Share2 size={19} /> {tr('Share video')}</button><button onClick={() => save(file)}><Download size={18} /> {tr('Save to device')}</button></>
-            : <button className="primary" onClick={file ? () => save(file) : create} disabled={!assets}><Download size={19} /> {file ? tr('Save again') : tr('Create video')}</button>}
+            : file && canShare(file) ? <><button className="primary" onClick={() => share(file)}><Share2 size={20} /> {tr('Share video')}</button><button className="quiet" onClick={() => save(file)}><Download size={18} /> {tr('Save to device')}</button></>
+            : <button className="primary" onClick={file ? () => save(file) : create} disabled={!assets}><Download size={20} /> {tr('Save video')}</button>}
           {file && !canShare(file) && <p className="note" role="status">{tr('Saved to your downloads as {file}.', { file: file.name })}</p>}
           {error && <p className="note warn" role="alert">{error}</p>}
-          <hr />
-          <p className="about">{tr('Or send the link. It shows a preview card with the number for {place}.', { place: d.place.name })}</p>
-          <div className="actions"><button onClick={onCopy}><Link2 size={18} /> {copied ? tr('Link copied') : tr('Copy link')}</button>
-            <a className="btn" href={`https://wa.me/?text=${encodeURIComponent(`${text} ${url}`)}`} target="_blank" rel="noreferrer">WhatsApp</a>
-            <a className="btn" href={`https://x.com/intent/post?text=${encodeURIComponent(text)}&url=${encodeURIComponent(url)}`} target="_blank" rel="noreferrer">X</a></div>
+          {!busy && !working && <LangMenu wide={tr('Video language')} lang={lang} onLang={onLang} />}
         </div>
       </div>
     </div>

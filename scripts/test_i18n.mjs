@@ -1,7 +1,7 @@
 // Every text in the app has a translation in every language, with the same {placeholders}.
 import fs from 'node:fs';
 import { LANGS } from '../shared/i18n.js';
-const files = ['shared/story.js', 'src/App.tsx', ...['Globe', 'Panel', 'Search', 'ClipStudio', 'Today'].map((f) => `src/ui/${f}.tsx`), 'src/ui/closeup.ts', 'src/lib/clip.ts', 'src/lib/stills.ts'];
+const files = ['shared/story.js', 'src/App.tsx', ...['Globe', 'Panel', 'Search', 'ClipStudio', 'Today', 'Share', 'Worlds'].map((f) => `src/ui/${f}.tsx`), 'src/ui/closeup.ts', 'src/lib/clip.ts', 'src/lib/stills.ts'];
 export const keys = [...new Set(files.flatMap((f) => [...fs.readFileSync(new URL(`../${f}`, import.meta.url), 'utf8').matchAll(/\b(?:t|tr|k)\('((?:[^'\\]|\\.)+)'/g)].map((m) => m[1])))];
 if (process.argv.includes('--list')) { console.log(keys.join('\n')); process.exit(); }
 let bad = 0; const marks = (s) => [...new Set(s.match(/\{\w+\}/g) || [])].sort().join();

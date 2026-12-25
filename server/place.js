@@ -122,7 +122,7 @@ export function placeFor({ lat, lon, name, live = true }) {
 async function build(key, { lat, lon, name, live }) {
   const { bundle } = await getBundle({ lat, lon, name, year: 2050, scenario: 'ssp245', replay: false, full: false, live });
   const data = buildPlace(bundle, name);
-  const partial = Object.values(data.missing).some(Boolean); // these fill in soon, so keep them only briefly
+  const partial = Object.values(data.missing).some(Boolean) || bundle.observed?.stopgap; // these fill in soon, so keep them only briefly
   if (partial && !live) return data; // must not hold back the visitor's own request, which looks things up
   if (cache.size >= 400) cache.delete(cache.keys().next().value);
   cache.set(key, { until: Date.now() + (partial ? 60e3 : 6 * 3600e3), data });

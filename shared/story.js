@@ -88,9 +88,9 @@ export function facts(data, scenario, year) {
     else add('coast', { series: 'sea', big: cm(sea), short: t('higher sea'), detail: t('sea-level rise at this coast'), was: t('{v} if ice melts faster', { v: cm(high) }), more: t('This point is {h} m above the sea and {km} km from the coast. Floods come first during storms.', { h: data.place.elevation ?? '?', km: data.place.coastKm }) });
   }
   const fire = v('fire'), fires = data.events?.byType?.wildfire || 0;
-  if (fire !== null && (fire >= 20 || fires)) add('fire', { series: 'fire', big: dangerWord(fire), short: t('wildfire weather'), detail: t('danger from heat, dry air and long dry spells'), was: t('large fires within {km} km since 2020: {n}', { km: data.events?.radiusKm ?? 150, n: fires }), more: t('Counts weather only. Wind, sparks and how land is managed decide whether a fire starts.') });
+  if (fire !== null && (Math.max(...s.fire) >= 20 || fires)) add('fire', { series: 'fire', big: dangerWord(fire), short: t('wildfire weather'), detail: t('danger from heat, dry air and long dry spells'), was: t('large fires within {km} km since 2020: {n}', { km: data.events?.radiusKm ?? 150, n: fires }), more: t('Counts weather only. Wind, sparks and how land is managed decide whether a fire starts.') });
   if (data.river && v('flood') !== null) { const r = RIVER[data.river] || [data.river, '?']; add('flood', { series: 'rx5day', big: t(r[0]), short: t('river-flood risk'), detail: t('river-flood risk: {p} in 1,000 people here are flooded in a typical year', { p: r[1] }), was: t('heaviest 5-day rain {v} by {year}', { v: updown(up('rx5day')), year }), more: t('The risk rating is for the whole river basin, not one street.') }); }
-  if (data.storm) add('storm', { series: 'storm', big: per(data.storm.any), short: t('chance of a hit each year'), detail: t('chance each year of a hurricane-strength storm here by mid-century'), was: t('{v} for a major one', { v: per(data.storm.major) }), more: t('Warmer seas make the strongest storms stronger and wetter, and they arrive on a higher sea.') });
+  if (data.storm) { const every = (p) => t('Every {n} years', { n: Math.round(100 / p) }), { any, major } = data.storm; add('storm', { series: 'storm', big: any >= 60 ? t('Every year') : any >= 0.5 ? every(any) : per(any), short: t('a hurricane on average'), detail: t('a hurricane-strength storm here on average, by mid-century'), was: major >= 0.5 ? t('Every {n} years a major one', { n: Math.round(100 / major) }) : t('{v} for a major one', { v: per(major) }), more: t('Warmer seas make the strongest storms stronger and wetter, and they arrive on a higher sea.') }); }
   // Rows keep their place while the years play.
   const end = (x) => s[x]?.at(-1) ?? 0;
   return out.sort((x, y) => end(y.key) - end(x.key));
@@ -164,6 +164,38 @@ export function headline(data, scenario, year) {
   return { ...pick, was, ...line };
 }
 
+/** What a friend reads next to the link: one short sentence in people's units. Always about the future. */
+export function shareLine(data, scenario, year) {
+  const h = headline(data, scenario, year), p = { year, place: data.place.name, big: h.mark, t: h.T };
+  return h.key === 'heat' ? (h.T ? t('{place} could have {big} a year above {t}°C by {year}.', p) : t('The hottest day of the year in {place} could reach {big} by {year}.', p))
+    : h.key === 'wet' ? t('The wettest day of the year in {place} could bring {big} of rain by {year}.', p) : h.sentence;
+}
+
+/** What each danger does to people. Fixed sentences, so nothing jumps while the years play. */
+export const MEANS = {
+  heat: k('Work, sport and sleep get harder. Older people, babies and outdoor workers are hit first.'),
+  water: k('Limits on water use and higher bills get more likely, most of all in dry years.'),
+  dry: k('Gardens and harvests suffer, and food can get more expensive.'),
+  wet: k('Streets and cellars flood when the drains cannot keep up.'),
+  coast: k('The sea reaches homes, roads and drains near the shore more often.'),
+  fire: k('Smoke in the air, and days when you must be ready to leave.'),
+  flood: k('Homes and roads near the river can go under water.'),
+  storm: k('Roofs torn off, days without power, and sea water pushed inland.'),
+};
+/** What the colours of each map layer show. */
+export const MAP_SHOWS = {
+  overall: k('All dangers together. The worst ones count most.'),
+  heat: k('Hot days and warm nights, scored from what people can bear.'),
+  sea: k('Coasts that a rising sea can flood.'),
+  fire: k('How often the weather is hot and dry enough for big fires.'),
+  dry: k('How dry an ordinary year gets, compared with the past.'),
+  wet: k('How heavy the heaviest rain of the year gets.'),
+  flood: k('How many people rivers flood, and how much heavier the rain gets.'),
+  storm: k('How likely a hurricane is in any one year.'),
+  water: k('How much of the water that rain refills is already being used.'),
+  events: k('Floods, fires, storms, droughts and heatwaves since 2020. Tap a dot for its source.'),
+};
+
 const GROW = 18; // years a child takes to grow up
 /**
  * What the numbers mean for a day, a home and a childhood here. Sudden dangers come first, slow pressures last.
@@ -171,6 +203,7 @@ const GROW = 18; // years a child takes to grow up
  */
 export function life(data, scenario, year, max = 5) {
   const s = data.sc[scenario], b = data.base, v = (x, d = 1) => at(data, s[x] || [], year, d), end = (x) => s[x]?.at(-1) ?? 0, out = [];
+  const peak = (x) => Math.max(...(s[x] || [0]).map((q) => q ?? 0)); // the same rows in every year: only their numbers change
   const add = (key, rank, score, big, text, was) => out.push({ key, rank, score, big, text, was: was ? t('{v} around 2000', { v: was }) : null });
   const chance = (yearly) => { let safe = 1; for (let i = 0; i < GROW; i++) safe *= 1 - Math.min(1, yearly(Math.min(2100, year + i))); return 1 - safe; };
   const odds = (p) => (p > 0.95 ? t('Almost certain') : p < 0.095 ? per(Math.max(1, Math.round(p * 100))) : t('{n} in 10', { n: Math.round(p * 10) }));
@@ -182,22 +215,22 @@ export function life(data, scenario, year, max = 5) {
   if (T) add('heat', 100, v('heat'), days(v(`hd${T}`)), t({ 30: k('a year above 30°C: classrooms and offices without cooling get hard to bear'), 35: k('a year above 35°C: hard work and sport outside at midday get dangerous'), 40: k('a year above 40°C: staying outside for long is dangerous for anyone') }[T]), days(b[`hd${T}`] ?? 0));
   else if (v('txx') !== null) add('heat', 60, v('heat'), deg(v('txx')), t('on the hottest day of the year'), deg(b.txx));
   const nights = (x) => t('{n} nights', { n: n(x), count: Math.round(x) });
-  if (v('tr') >= (b.tr ?? 0) + 5) add('heat', 85, v('heat'), nights(v('tr')), t('a year stay above 20°C: hard to sleep without cooling'), nights(b.tr ?? 0));
-  if (v('fire') >= 40) add('fire', 45 + end('fire') / 2, v('fire'), `${t(TITLE.fire)}: ${dangerWord(v('fire'))}`, t('smoke in the air, and days when you must be ready to leave'));
+  if (peak('tr') >= (b.tr ?? 0) + 5) add('heat', 85, v('heat'), nights(v('tr')), t('a year stay above 20°C: hard to sleep without cooling'), nights(b.tr ?? 0));
+  if (peak('fire') >= 40) add('fire', 45 + end('fire') / 2, v('fire'), `${t(TITLE.fire)}: ${dangerWord(v('fire'))}`, t('smoke in the air, and days when you must be ready to leave'));
   const tubs = (x) => t('{n} bathtubs', { n: Math.round((x * 100) / 150), count: Math.round((x * 100) / 150) }); // 1 mm on a 100 m² roof is 100 litres; a tub holds 150
-  if (v('rx1day') >= 8) add('wet', 40 + end('wet') / 2, v('wet'), tubs(v('rx1day')), t('of rain on one house roof on the wettest day of the year'), tubs(b.rx1day));
+  if (peak('rx1day') >= 8) add('wet', 40 + end('wet') / 2, v('wet'), tubs(v('rx1day')), t('of rain on one house roof on the wettest day of the year'), tubs(b.rx1day));
   const pct = v('waterPct', 0);
-  if (pct >= 40) add('water', 35, v('water'), litres(pct).big, pct > 105 ? t('used here are not refilled by rain: limits and higher bills get more likely') : t('that rain refills here are taken: a dry year can bring limits on water use'));
+  if (peak('waterPct') >= 40) add('water', 35, v('water'), litres(pct).big, pct > 105 ? t('used here are not refilled by rain: limits and higher bills get more likely') : t('that rain refills here are taken: a dry year can bring limits on water use'));
   const weeks = (x) => t('{n} weeks', { n: Math.round(x / 7), count: Math.round(x / 7) });
-  if (v('cdd') >= Math.max(28, b.cdd + 3)) add('dry', 30, v('dry'), weeks(v('cdd')), t('without real rain at a stretch: hard on gardens, crops and food prices'), weeks(b.cdd));
+  if (peak('cdd') >= Math.max(28, b.cdd + 3)) add('dry', 30, v('dry'), weeks(v('cdd')), t('without real rain at a stretch: hard on gardens, crops and food prices'), weeks(b.cdd));
   return out.sort((x, y) => y.rank - x.rank).slice(0, max);
 }
 
 /** The two ends of the century, in the headline's own unit. */
 export function endings(data, scenario, year = 2100) {
   const h = headline(data, scenario, year), f = (x) => { const v = at(data, data.sc[x][h.series] || [], year, 2) ?? 0; return { value: v, label: h.series.startsWith('hd') ? days(v) : h.series === 'txx' ? deg(v) : h.series === 'sea' ? `+${Math.round(v * 100)} cm` : h.series === 'rx1day' ? `${n(v)} mm` : `${Math.round(v)}/100` }; };
-  if (h.often !== undefined) { const g = (x) => { const y = at(data, data.sc[x].floodYears, year, 1) ?? 100; return { value: 100 / Math.max(1, y), label: y <= 1.5 ? t('Every year') : t('Every {n} years', { n: Math.round(y) }) }; }; return { text: h.detail, title: h.title, fast: g('ssp126'), worst: g('ssp585') }; }
-  return { text: h.series === 'sea' ? t('sea-level rise at this coast') : h.short, title: h.title, fast: f('ssp126'), worst: f('ssp585') };
+  if (h.often !== undefined) { const g = (x) => { const y = at(data, data.sc[x].floodYears, year, 1) ?? 100; return { value: 100 / Math.max(1, y), label: y <= 1.5 ? t('Every year') : t('Every {n} years', { n: Math.round(y) }) }; }; return { text: h.detail, title: h.title, fast: g('ssp126'), worst: g('ssp585'), all: Object.fromEntries(Object.keys(WORLDS).map((x) => [x, g(x)])) }; }
+  return { text: h.series === 'sea' ? t('sea-level rise at this coast') : h.short, title: h.title, fast: f('ssp126'), worst: f('ssp585'), all: Object.fromEntries(Object.keys(WORLDS).map((x) => [x, f(x)])) };
 }
 
 const MONTHS = [[14, k('Two weeks')], [21, k('Three weeks')], [30, k('A month')], [60, k('Two months')], [90, k('Three months')], [120, k('Four months')], [180, k('Six months')], [240, k('Eight months')], [300, k('Ten months')]];

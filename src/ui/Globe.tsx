@@ -1,11 +1,15 @@
 import { useEffect, useRef, useState } from 'react';
 import { Minus, Plus } from 'lucide-react';
-import { AttributionControl, Map as MlMap, Marker, Popup, setWorkerUrl, type CanvasSource, type GeoJSONSource } from 'maplibre-gl';
+import { addProtocol, AttributionControl, Map as MlMap, Marker, Popup, setWorkerUrl, type CanvasSource, type GeoJSONSource } from 'maplibre-gl';
 import workerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?url';
 import 'maplibre-gl/dist/maplibre-gl.css';
 import { EVENT_WORD, at, dangerColor, dangerLabel, dangerWord, facts, type PlaceData, type Sc, type Twin } from '../../shared/story.js';
 import { MERC, MercatorPainter, SoftGlobe, loadField, loadGrid, loadJson, sample, type Field, type FieldMode, type Grid } from '../lib/fields';
-import { CLOSE, HARM, emberLevel, addCloseUp, labels, paintCloseUp, restyle, tint } from './closeup';
+import { CLOSE, HARM, addCloseUp, addPhoto, labels, paintCloseUp, present, restyle } from './closeup';
+import { demProtocol } from '../lib/dem';
+import '../map.css';
+
+addProtocol('dem', demProtocol);
 import { country, date as day, k, t as tr } from '../../shared/i18n.js';
 
 setWorkerUrl(workerUrl);
@@ -62,11 +66,14 @@ export default function Globe(props: Props) {
   const marker = useRef<Marker | null>(null);
   const { layer, sc, year, place, pending, twin, idle, data } = props;
   const [view, setView] = useState<View>('world');
+  const [photo, setPhoto] = useState(false);
+  const [laid, setLaid] = useState(false); // first the plain photo, so people see their town; then the dangers fade in
+  const flying = useRef(false), aim = useRef<{ lat: number; lon: number } | null>(null);
   const visited = useRef(false), hadTwin = useRef(false);
 
   useEffect(() => {
     let m: MlMap;
-    let dead = false;
+    let dead = false, dropPhoto: (() => void) | null = null, missed = 0;
     try {
       m = new MlMap({
         container: box.current!, style: 'https://tiles.openfreemap.org/styles/dark', center: [18, 24], zoom: small() ? 0.7 : 1.7,
@@ -78,6 +85,9 @@ export default function Globe(props: Props) {
     if (!small()) m.setPadding({ top: 20, bottom: 240, left: 0, right: 0 });
     m.addControl(new AttributionControl({ compact: true }), 'bottom-right');
     m.on('style.load', () => { try { m.setProjection({ type: 'globe' }); } catch { /* flat map is fine */ } });
+    // A tapped view button shows its choice at once; the zoom only decides while the reader moves the map by hand.
+    m.on('zoom', () => { if (!flying.current) setView(viewOf(m.getZoom())); });
+    m.on('moveend', () => { flying.current = false; setView(viewOf(m.getZoom())); });
     m.on('load', async () => {
       try {
         const g = await loadGrid();
@@ -88,6 +98,7 @@ export default function Globe(props: Props) {
         m.addLayer({ id: 'danger', type: 'raster', source: 'danger', paint: { 'raster-resampling': 'linear', 'raster-fade-duration': 0, 'raster-opacity': WASH } }, m.getLayer('waterway') ? 'waterway' : undefined);
         restyle(m);
         addCloseUp(m);
+        dropPhoto = addPhoto(m); setPhoto(true);
         m.addSource('arc', { type: 'geojson', data: { type: 'FeatureCollection', features: [] } });
         m.addLayer({ id: 'arc', type: 'line', source: 'arc', layout: { 'line-cap': 'round' }, paint: { 'line-color': '#f6f1e7', 'line-width': 2, 'line-dasharray': [1, 2] } });
         m.addSource('events', { type: 'geojson', generateId: true, data: { type: 'FeatureCollection', features: [] } });
@@ -95,8 +106,6 @@ export default function Globe(props: Props) {
           'circle-radius': ['interpolate', ['linear'], ['zoom'], 0, ['case', ['boolean', ['feature-state', 'hot'], false], 7, 3], 4, ['case', ['boolean', ['feature-state', 'hot'], false], 10, 5], 9, 9] as any, 'circle-stroke-width': 1, 'circle-stroke-color': '#0e1214',
           'circle-color': ['match', ['get', 't'], ...Object.entries(EVENT_COLOR).flat(), '#f6f1e7'] as any } });
         m.addLayer({ id: 'events-near', type: 'circle', source: 'events', minzoom: CLOSE - 1, paint: { 'circle-radius': 7, 'circle-stroke-width': 2.5, 'circle-stroke-color': '#f6f1e7', 'circle-color': ['match', ['get', 't'], ...Object.entries(EVENT_COLOR).flat(), '#f6f1e7'] as any } });
-        m.on('zoomend', () => setView(viewOf(m.getZoom())));
-        setView(viewOf(m.getZoom()));
         if (small()) box.current?.querySelector('.maplibregl-ctrl-attrib')?.classList.remove('maplibregl-compact-show');
         setReady(true);
       } catch { if (!dead) setFailed(true); }
@@ -142,19 +151,21 @@ export default function Globe(props: Props) {
         if (!box.towns.length) loadJson<[string, string, number, number][]>('places').then((t) => { box.towns = t; }).catch(() => {});
       }
       const c = Math.cos((la * Math.PI) / 180), near = all.current!.towns.reduce<[number, string] | null>((b, t) => { const q = Math.hypot(t[2] - la, (t[3] - lo) * c); return !b || q < b[0] ? [q, `${t[0]}, ${country(t[1])}`] : b; }, null);
-      const parts = HAZARDS.map(([k, n]) => [tr(n), all.current!.f[k] ? sample(all.current!.f[k]!, G, la, lo, yr) : null] as [string, number | null]).filter((q) => q[1] !== null && q[1]! >= 12).sort((a, b) => b[1]! - a[1]!).slice(0, 4);
+      const parts = HAZARDS.map(([k, n]) => [tr(n), all.current!.f[k] ? sample(all.current!.f[k]!, G, la, lo, yr) : null] as [string, number | null]); // always the same rows in the same order
       show({ title: near && near[0] < 2.5 ? tr('Near {place}', { place: near[1] }) : tr('Here'), score: v, lines: ly === 'overall' ? parts : [], foot: `${y5}. ${tr('Click to open this place.')}` });
     }); });
     m.on('mouseout', () => { over.current = false; cancelAnimationFrame(raf); heat(null); setTip(null); });
     m.on('movestart', () => setTip(null));
-    m.on('error', () => { /* missing basemap tiles are not fatal: the danger grid is ours */ });
+    // Missing basemap tiles are not fatal: the danger grid is ours. Without photos the drawn close-up comes back.
+    m.on('error', (e) => { if ((e as { sourceId?: string }).sourceId === 'sat' && dropPhoto && ++missed >= 4) { dropPhoto(); dropPhoto = null; setPhoto(false); } });
+    m.on('sourcedata', (e) => { if (e.sourceId === 'sat' && e.tile) missed = 0; });
     const ro = new ResizeObserver(() => m.resize());
     ro.observe(box.current!);
     return () => { dead = true; ro.disconnect(); m.remove(); map.current = null; };
   }, []);
 
   // Load the active field, then repaint for every year change without touching the network.
-  const [loaded, setLoaded] = useState(0);
+  const [loaded, setLoaded] = useState(0), begun = useRef(false);
   useEffect(() => {
     if (layer === 'events') return;
     let live = true;
@@ -169,7 +180,7 @@ export default function Globe(props: Props) {
     const src = m.getSource('danger') as CanvasSource | undefined;
     const push = () => { if (src) { src.play(); src.pause(); m.triggerRepaint(); } };
     push();
-    if (loaded === 1) props.onReady();
+    if (!begun.current) { begun.current = true; props.onReady(); }
     const t = small() ? 0 : window.setTimeout(() => { p.paintFine(f, year); push(); }, 220);
     return () => window.clearTimeout(t);
   }, [ready, loaded, year]);
@@ -185,16 +196,15 @@ export default function Globe(props: Props) {
     }).catch(() => setFailed(true));
   }, [ready, layer, view === 'close' && Boolean(place)]);
 
-  // Close-up colours follow the year; picking one danger dims the others.
-  const harms = data ? HARM.map((h) => ({ h, v: at(data, data.sc[sc][h.score] || [], year) as number | null }))
-    .filter(({ h, v }) => v !== null && v !== undefined && (h.key !== 'sea' || data.seaFlood)).sort((a, b) => (data.sc[sc][b.h.score]?.at(-1) ?? 0) - (data.sc[sc][a.h.score]?.at(-1) ?? 0)) : [];
+  // Close-up colours follow the year; picking one danger singles it out.
   const solo = HARM.some((h) => h.key === layer) ? layer : null;
   const y5 = Math.round(year);
   useEffect(() => {
     const m = map.current;
     if (!ready || !m || !m.getLayer('l-forest')) return;
-    if (data) paintCloseUp(m, data, sc, year, solo);
-  }, [ready, data, sc, y5, solo]);
+    if (data) paintCloseUp(m, data, sc, year, solo, false, photo ? layer : null, laid);
+    marker.current?.getElement().style.setProperty('--c', data && !pending ? dangerColor(Math.max(20, at(data, data.sc[sc].overall, year) as number)) : '#f6f1e7');
+  }, [ready, data, sc, y5, layer, photo, pending, laid]);
 
   useEffect(() => { if (ready && map.current) labels(map.current); }, [ready, props.lang]);
   // Slow drift on the landing globe; any interaction or chosen place stops it.
@@ -224,21 +234,33 @@ export default function Globe(props: Props) {
     const m = map.current;
     if (!m) return;
     const c: [number, number] = target ? [target.lon, target.lat] : [m.getCenter().lng, 20];
-    m.flyTo({ center: v === 'world' ? [c[0], Math.max(-35, Math.min(35, c[1]))] : c, zoom: v === 'close' ? (state.current.layer === 'sea' ? 12 : Math.max(small() ? 9 : 9.6, Math.min(m.getZoom(), 11.5))) : v === 'region' ? 4.8 : small() ? 0.7 : 1.7, duration: calm() ? 0 : 1800, essential: true });
+    m.flyTo({ center: v === 'world' ? [c[0], Math.max(-35, Math.min(35, c[1]))] : c, zoom: v === 'close' ? (state.current.layer === 'sea' ? 12 : Math.max(small() ? 11 : 11.4, Math.min(m.getZoom(), 12.5))) : v === 'region' ? 4.8 : small() ? 0.7 : 1.7, duration: calm() ? 0 : v === 'close' && m.getZoom() < 6 ? 2600 : 1800, essential: true });
+    flying.current = !calm(); setView(v);
   };
+  // The pin lands and the flight starts the moment a place is chosen, before any data arrives.
   useEffect(() => {
     const m = map.current;
-    marker.current?.remove(); marker.current = null;
-    if (!m || !target) return;
-    const el = document.createElement('div'); el.className = 'pin';
-    marker.current = new Marker({ element: el }).setLngLat([target.lon, target.lat]).addTo(m);
-  }, [target?.lat, target?.lon, ready]);
-  useEffect(() => {
-    const m = map.current;
-    if (!m || !target) return;
+    if (!m) return;
+    if (!target) { marker.current?.remove(); marker.current = null; aim.current = null; return; }
+    const was = aim.current, at0: [number, number] = [target.lon, target.lat];
+    aim.current = target;
+    if (was && marker.current && Math.hypot(was.lat - target.lat, was.lon - target.lon) < 0.03) { marker.current.setLngLat(at0); return; } // the same place, with its data
+    marker.current?.remove();
+    const el = document.createElement('div'); el.className = 'drop-pin';
+    el.innerHTML = '<svg width="34" height="44" viewBox="0 0 34 44" aria-hidden="true"><path d="M17 42C17 42 31 26.5 31 16A14 14 0 0 0 3 16C3 26.5 17 42 17 42Z"/><circle cx="17" cy="16" r="5"/></svg>';
+    marker.current = new Marker({ element: el, anchor: 'bottom' }).setLngLat(at0).addTo(m);
     visited.current = true;
     go('close');
   }, [target?.lat, target?.lon]);
+  useEffect(() => {
+    const m = map.current;
+    setLaid(false);
+    if (!m || !ready || !data || !photo) return;
+    let t = 0;
+    const land = () => { t = window.setTimeout(() => setLaid(true), calm() ? 0 : 1100); };
+    if (m.isMoving()) m.once('moveend', land); else land();
+    return () => { window.clearTimeout(t); m.off('moveend', land); };
+  }, [ready, photo, data?.place.lat, data?.place.lon]);
   // The threatened shore is thin: singling out the sea moves in to street scale.
   useEffect(() => { const m = map.current; if (m && ready && data?.seaFlood && layer === 'sea' && m.getZoom() >= CLOSE) go('close'); }, [layer, ready, Boolean(data)]);
   // Leaving a place zooms back out to the whole globe and stays put.
@@ -266,13 +288,13 @@ export default function Globe(props: Props) {
     <div className="globe">
       <div ref={box} className="globe-map" dir="ltr" aria-label={tr('World map of climate danger. Click any land to open that place.')} />
       {noGl && <FlatGlobe {...props} />}
-      {tip && <div className="tip" style={{ left: tip.x, top: tip.y, transform: `translate(${tip.x > (box.current?.clientWidth ?? 0) - 270 ? 'calc(-100% - 14px)' : '16px'}, ${tip.y < 190 ? '14px' : 'calc(-100% - 10px)'})` }}>
+      {tip && <div className="tip">
         <b>{tip.title}</b>{tip.score !== undefined && <span className="tip-score"><i style={{ background: dangerColor(tip.score) }} />{dangerLabel(tip.score)}, {Math.round(tip.score)}/100</span>}
-        {tip.lines.map(([n, v]) => <span key={n} className="tip-row">{n}<i><u style={{ width: `${v}%`, background: dangerColor(v) }} /></i><b>{Math.round(v!)}</b></span>)}{tip.foot && <small>{tip.foot}</small>}</div>}
-      {target && !noGl && <div className="views" role="group" aria-label={tr('Map distance')}>{([['close', tr('Close-up')], ['region', tr('Region')], ['world', tr('World')]] as [View, string][]).map(([k, l]) => <button key={k} aria-pressed={view === k} onClick={() => go(k)}>{l}</button>)}</div>}
+        {tip.lines.map(([n, v]) => <span key={n} className="tip-row">{n}<i><u style={{ width: `${v ?? 0}%`, background: dangerColor(v ?? 0) }} /></i><b>{v === null ? '–' : Math.round(v)}</b></span>)}{tip.foot && <small>{tip.foot}</small>}</div>}
+      {target && !noGl && <div className="views" data-view={view} role="group" aria-label={tr('Map distance')}>{([['close', tr('Close-up')], ['region', tr('Region')], ['world', tr('World')]] as [View, string][]).map(([k, l]) => <button key={k} aria-pressed={view === k} onClick={() => go(k)}>{l}</button>)}</div>}
       {!noGl && <div className="zoom" role="group" aria-label={tr('Zoom')}><button onClick={() => map.current?.zoomIn()} aria-label={tr('Zoom in')} title={tr('Zoom in')}><Plus size={20} /></button><button onClick={() => map.current?.zoomOut()} aria-label={tr('Zoom out')} title={tr('Zoom out')}><Minus size={20} /></button></div>}
-      {data && place && view === 'close' && !noGl && <ul className="harms" aria-label={tr('What the colours mean. Pick one to single it out.')}>{harms.map(({ h, v }) => <li key={h.key}><button aria-pressed={solo === h.key} onClick={() => props.onLayer(solo === h.key ? 'overall' : h.key)}><i className={h.key === 'fire' ? 'ember' : ''} style={{ background: tint(h, v!), ['--e' as string]: emberLevel(v!) }} /><span><b>{tr(h.label)}</b><small>{tr(h.what)}: {dangerWord(v!)}</small></span></button></li>)}</ul>}
-      {data?.seaFlood && place && view === 'close' && (!solo || solo === 'sea') && !noGl && <p className="sea-note"><i /> {tr('under a 1-in-100-year sea flood in the past')} <i className="new" /> {tr('added by {year}. No sea walls assumed.', { year: y5 })}</p>}
+      {data && place && view === 'close' && photo && layer === 'overall' && !noGl && <div className={`paint-key ${laid ? 'on' : ''}`} role="group" aria-label={tr('On the map')}>{present(data, sc).map((h) => <button key={h.key} onClick={() => props.onLayer?.(h.key as Layer)}><i style={{ background: h.color }} />{tr(h.label)}</button>)}</div>}
+      {data?.seaFlood && place && view === 'close' && layer === 'sea' && !noGl && <p className="sea-key"><i /> {tr('under a 1-in-100-year sea flood in the past')} <i className="new" /> {tr('added by {year}. No sea walls assumed.', { year: y5 })}</p>}
       {failed && <div className="map-fail" role="alert">{tr('The map colours did not load.')} <button onClick={() => setRetry((n) => n + 1)}>{tr('Try again')}</button></div>}
     </div>
   );

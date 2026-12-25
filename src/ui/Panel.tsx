@@ -1,12 +1,20 @@
-import { useLayoutEffect, useRef, useState, type ReactNode } from 'react';
-import { ArrowLeft, ChevronDown, Globe2, Flame, Tornado, Waypoints, Clapperboard, CloudRain, Download, Droplets, FileText, Link2, Sun, ThermometerSun, Waves } from 'lucide-react';
-import { BANDS, EVENT_WORD, NOW, WORLDS, at, dangerColor, dangerLabel, dangerWord, endings, facts, headline, life, reasons, share as portion, timeline, twin, why, type Fact, type Moment, type PlaceData, type Sc } from '../../shared/story.js';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { ArrowLeft, CalendarDays, ChevronDown, ChevronRight, Clock3, Download, Droplets, FileText, Flame, Globe2, Grid2x2, LineChart, Sprout, Sun, ThermometerSun, Tornado, TriangleAlert, Waves, Waypoints, CloudRain, HelpCircle } from 'lucide-react';
+import { BANDS, EVENT_WORD, MAP_SHOWS, MEANS, NOW, WORLDS, at, dangerColor, dangerLabel, dangerWord, endings, facts, headline, life, reasons, share as portion, shareLine, timeline, twin, why, type Fact, type Moment, type PlaceData, type Sc } from '../../shared/story.js';
 import type { Layer } from './Globe';
-import { country, getLang, k, num, t as tr } from '../../shared/i18n.js';
+import { Share } from './Share';
+import { Steady } from './Steady';
+import { Worlds } from './Worlds';
+import { country, date, getLang, k, num, t as tr } from '../../shared/i18n.js';
 
 const SCS = Object.keys(WORLDS) as Sc[];
+/** Years checked for the longest version of a changing text. */
+const YEARS = [2025, NOW, NOW + 1, ...Array.from({ length: 15 }, (_, i) => 2030 + i * 5)];
 export const ICON = { heat: ThermometerSun, water: Droplets, dry: Sun, wet: CloudRain, coast: Waves, fire: Flame, flood: Waypoints, storm: Tornado, twin: Globe2 };
-const MAP: Record<Fact['key'], Layer | null> = { heat: 'heat', water: 'water', dry: 'dry', wet: 'wet', coast: 'sea', fire: 'fire', flood: 'flood', storm: 'storm' };
+type Key = Fact['key'];
+/** A danger and its map layer are one thing: choosing either shows both. */
+const MAP: Record<Key, Layer> = { heat: 'heat', water: 'water', dry: 'dry', wet: 'wet', coast: 'sea', fire: 'fire', flood: 'flood', storm: 'storm' };
+const KEY = Object.fromEntries(Object.entries(MAP).map(([key, l]) => [l, key])) as Partial<Record<Layer, Key>>;
 const DAYS = (v: number) => tr('{n} days', { n: Math.round(v) }), SCORE = (v: number) => `${Math.round(v)}/100`, MM = (v: number) => `${num(v)} mm`;
 const UNIT: Record<string, (v: number) => string> = {
   hd30: DAYS, hd35: DAYS, hd40: DAYS, txx: (v) => `${Math.round(v)}°C`, waterPct: portion, fire: SCORE, storm: SCORE, dry: SCORE, rx5day: MM, rx1day: MM, sea: (v) => `+${Math.round(v * 100)} cm`,
@@ -25,7 +33,7 @@ export function Futures({ d, series, sc, year }: { d: PlaceData; series: string;
   for (let i = 1; i < 4; i++) ends[i].y = Math.max(ends[i].y, ends[i - 1].y + 15);
   const over = ends[3].y - (H - B + 4); if (over > 0) ends.forEach((e) => { e.y -= over; });
   for (let i = 2; i >= 0; i--) ends[i].y = Math.min(ends[i].y, ends[i + 1].y - 15);
-  const yr = hover ?? year;
+  const yr = hover ?? year, shaded = (q: number) => tr('Shaded: 8 in 10 models say {a} to {b} in {year}.', { a: fmt(at(d, low, q, 1)), b: fmt(at(d, high, q, 1)), year: q });
   const move = (e: React.PointerEvent<SVGSVGElement>) => { const b = e.currentTarget.getBoundingClientRect(); setHover(Math.max(2025, Math.min(2100, Math.round(2025 + (((e.clientX - b.left) / b.width) * W - L) / (W - L - R) * 75)))); };
   return (
     <figure className="futures">
@@ -39,53 +47,67 @@ export function Futures({ d, series, sc, year }: { d: PlaceData; series: string;
         {ends.map((e) => <text key={e.s} x={W - R + 7} y={e.y + 4} className={e.s === sc ? 'on' : ''}>{WORLDS[e.s].temp}: {fmt(d.sc[e.s][series].at(-1) ?? 0)}</text>)}
         <text x={L} y={H - 6}>2025</text><text x={W - R} y={H - 6} textAnchor="end">2100</text>
       </svg>
-      <p className="readout">{yr}: {SCS.map((s) => <span key={s} className={s === sc ? 'on' : ''}>{WORLDS[s].temp} <b>{fmt(at(d, d.sc[s][series], yr, 2))}</b></span>)}</p>
-      {band && <p className="readout">{tr('Shaded: 8 in 10 models say {a} to {b} in {year}.', { a: fmt(at(d, low, yr, 1)), b: fmt(at(d, high, yr, 1)), year: yr })}</p>}
+      <p className="readout cells"><span><b>{yr}</b></span> {SCS.map((s) => <span key={s} className={s === sc ? 'on' : ''}>{WORLDS[s].temp} <b>{fmt(at(d, d.sc[s][series], yr, 2))}</b></span>)}</p>
+      {band && <p className="readout"><Steady block now={shaded(yr)} of={YEARS.map(shaded)} /></p>}
     </figure>
   );
 }
 
-function Tile({ f, onOpen }: { f: Fact; onOpen: () => void }) {
+/** A danger at a glance: icon, name and one word. Tapping it opens its card and colours the map. */
+function Sign({ f, onOpen }: { f: Fact; onOpen: () => void }) {
   const I = ICON[f.key];
-  return (
-    <li className="fact"><button onClick={onOpen} aria-label={`${f.title}: ${dangerWord(f.score)}. ${f.big} ${f.detail}.`}>
-      <span className="fact-icon" style={{ background: dangerColor(f.score) }}><I size={17} strokeWidth={2.4} /></span>
-      <span className="fact-text"><span className="fact-top">{f.title}: {dangerWord(f.score)}, {Math.round(f.score)}</span><strong>{f.big}</strong><small>{f.short}</small></span>
-    </button></li>
-  );
+  return <button className="sign" onClick={onOpen}><span className="fact-icon" style={{ background: dangerColor(f.score) }}><I size={19} strokeWidth={2.4} /></span><span><b>{f.title}</b><small>{dangerWord(f.score)}</small></span></button>;
 }
 
-/** One danger: the chart, or the numbers and sources its score is built from. */
-function Detail({ f, d, sc, year, asked, onBack }: { f: Fact; d: PlaceData; sc: Sc; year: number; asked: boolean; onBack: () => void }) {
-  const [open, setOpen] = useState(asked), r = reasons(d, sc, year, f.key), score = Math.round(f.score);
+type Deep = 'why' | 'chart' | null;
+/** One danger, opened in steps: what it does to people here, then the reasons or the four futures. */
+function Card({ f, d, sc, year, deep, setDeep }: { f: Fact; d: PlaceData; sc: Sc; year: number; deep: Deep; setDeep: (x: Deep) => void }) {
+  const I = ICON[f.key], r = reasons(d, sc, year, f.key), now = facts(d, sc, NOW).find((x) => x.key === f.key)!;
+  const ever = useMemo(() => YEARS.map((y) => ({ y, f: facts(d, sc, y).find((x) => x.key === f.key)! })), [d, sc, f.key]);
+  const bigs = ever.map((x) => x.f.big), note = (x: Fact, y: number) => `${tr('Danger score: {a} today, {b} in {year}.', { a: r.today, b: Math.round(x.score), year: y })} ${x.was.replace(/^\p{L}/u, (c) => c.toLocaleUpperCase(getLang()))}.${x.more ? ` ${x.more}` : ''}`;
+  const open = (x: 'why' | 'chart') => setDeep(deep === x ? null : x), end = facts(d, sc, 2100).find((x) => x.key === f.key)!, moves = end.big !== now.big;
   return (
-    <div className="detail">
-      <div className="detail-top"><button className="back" onClick={onBack} autoFocus><ArrowLeft size={17} className="flip" /> {tr('All dangers')}</button>
-        <button className="ask" aria-pressed={open} onClick={() => setOpen(!open)}>{open ? tr('Show the chart') : tr('Why {score}/100?', { score })}</button></div>
-      <p className="detail-line"><b>{f.title}: {dangerLabel(f.score)}, {score}/100.</b> <strong>{f.big}</strong> {f.detail} <small>({f.was})</small></p>
-      {open ? <div className="why">
+    <div className={`detail ${deep ?? ''}-open`}>
+      <h2 className="card-head"><span className="fact-icon" style={{ background: dangerColor(f.score) }}><I size={20} strokeWidth={2.4} /></span>{f.title}<b><Steady now={dangerWord(f.score)} of={ever.map((x) => dangerWord(x.f.score))} /></b></h2>
+      <div className={`then-now ${moves ? '' : 'one'}`}>{moves && <><span><small>{tr('Today')}</small><strong>{now.big}</strong></span><ChevronRight size={18} className="flip" aria-hidden /></>}<span><small>{year}</small><strong style={{ color: dangerColor(Math.max(34, f.score)) }}><Steady now={f.big} of={bigs} /></strong></span></div>
+      <p className="unit"><Steady block now={f.detail} of={ever.map((x) => x.f.detail)} /></p>
+      {!deep && <><p className="means">{tr(MEANS[f.key])}</p><p className="fine shows"><i />{tr('On the map')}: {tr(MAP_SHOWS[MAP[f.key]])}</p></>}
+      <div className="deeper"><button className="ask" aria-expanded={deep === 'why'} onClick={() => open('why')}><HelpCircle size={17} /> {tr('Why?')}</button>{f.series && <button aria-expanded={deep === 'chart'} onClick={() => open('chart')}><LineChart size={17} /> {tr('Four futures')}</button>}</div>
+      {deep === 'why' && <div className="why">
         <table><thead><tr><th>{tr('What we measure')}</th><th>{r.since}</th><th>{year}</th></tr></thead>
           <tbody>{r.rows.map((x) => <tr key={x.label}><th scope="row">{x.label}{x.hint && <small>{x.hint}</small>}</th><td>{x.then}</td><td><b>{x.now}</b></td></tr>)}</tbody></table>
-        <p className="fine">{tr('Danger score: {a} today, {b} in {year}.', { a: r.today, b: score, year })}</p>
+        <p className="fine"><Steady block now={note(f, year)} of={ever.map((x) => note(x.f, x.y))} /></p>
         <p className="fine src">{tr('Source')}: {r.sources.map((x) => <a key={x.url} href={x.url} target="_blank" rel="noreferrer">{x.name}</a>)}</p>
-      </div> : f.series && <Futures d={d} series={f.series} sc={sc} year={year} />}
-      {f.more && <p className="fine more-note">{f.more}</p>}
+      </div>}
+      {deep === 'chart' && f.series && <Futures d={d} series={f.series} sc={sc} year={year} />}
     </div>
   );
 }
 
+/** What already hit this place. */
+function Past({ d }: { d: PlaceData }) {
+  return <div className="detail">
+    <h2 className="card-head"><span className="fact-icon past"><TriangleAlert size={20} strokeWidth={2.4} /></span>{tr('Disasters')}<b>{num(d.events.total)}</b></h2>
+    <p className="unit">{tr('Major climate disasters within {km} km since 2020: {n}', { km: d.events.radiusKm, n: d.events.total })} ({Object.entries(d.events.byType).map(([x, n]) => `${tr(EVENT_WORD[x] || x)} ${n}`).join(', ')}).</p>
+    <ul className="past-list">{d.events.recent.slice(0, 3).map((e) => <li key={e.url + e.title}><a href={e.url} target="_blank" rel="noreferrer">{e.title}</a> <small>{date(e.date)}</small></li>)}</ul>
+    <p className="fine shows"><i />{tr('On the map')}: {tr(MAP_SHOWS.events)}</p>
+  </div>;
+}
+
 /** How the overall number adds up, danger by danger. */
-function Why({ d, sc, year, score, onBack, onOpen }: { d: PlaceData; sc: Sc; year: number; score: number; onBack: () => void; onOpen: (key: Fact['key']) => void }) {
-  const parts = why(d, sc, year), first = parts[0], before = first ? at(d, d.sc[sc][first.key], NOW) : 0;
+function Why({ d, sc, year, score, onOpen }: { d: PlaceData; sc: Sc; year: number; score: number; onOpen: (key: Key) => void }) {
+  const parts = why(d, sc, year), ever = useMemo(() => YEARS.map((y) => why(d, sc, y)), [d, sc]);
+  const already = ([first]: ReturnType<typeof why>) => { const n = first ? at(d, d.sc[sc][first.key], NOW) ?? 0 : 0; return n >= 40 ? tr('{danger}: already {n}/100 today, not only in the future.', { danger: first.title, n }) : null; };
+  const line = (p: (typeof parts)[number]) => `${p.title}${p.with ? ` + ${p.with}` : ''}|${dangerWord(p.score)}, ${Math.round(p.score)}/100`, count = (p: (typeof parts)[number]) => tr('counts {w}%, adds {n} points', { w: p.weight, n: num(p.points, 1) });
   return (
     <div className="detail">
-      <div className="detail-top"><button className="back" onClick={onBack} autoFocus><ArrowLeft size={17} className="flip" /> {tr('All dangers')}</button></div>
-      <p className="detail-line"><b>{tr('Why {score}/100?', { score })}</b> {tr('The worst danger counts most, because being safe from one danger does not cancel another.')}</p>
-      <ul className="parts">{parts.map((p) => <li key={p.key}><button onClick={() => onOpen(p.key)}>
-        <span><b>{p.title}{p.with && ` + ${p.with}`}</b> {dangerWord(p.score)}, {Math.round(p.score)}/100</span>
+      <h2>{tr('Why {score}/100?', { score })}</h2>
+      <p className="unit">{tr('The worst danger counts most, because being safe from one danger does not cancel another.')}</p>
+      <ul className="parts">{parts.map((p, i) => <li key={i}><button onClick={() => onOpen(p.key)}>
+        <Steady block now={line(p)} of={ever.map((x) => x[i] && line(x[i]))} text={(x) => <><b>{x.split('|')[0]}</b> {x.split('|')[1]}</>} />
         <i><u style={{ width: `${p.score}%`, background: dangerColor(p.score) }} /></i>
-        <small>{tr('counts {w}%, adds {n} points', { w: p.weight, n: num(p.points, 1) })}</small></button></li>)}</ul>
-      {first && before >= 40 && <p className="fine">{tr('{danger}: already {n}/100 today, not only in the future.', { danger: first.title, n: before })}</p>}
+        <small>{count(p)}</small></button></li>)}</ul>
+      <p className="fine"><Steady block now={already(parts)} of={ever.map(already)} /></p>
       <p className="fine">{tr('Under 20 is low, 20 moderate, 40 high, 60 very high, 80 and over extreme. Tap a danger for its numbers and sources.')}</p>
       <p className="fine src"><a href="/evidence">{tr('Check our work')}</a></p>
     </div>
@@ -93,14 +115,11 @@ function Why({ d, sc, year, score, onBack, onOpen }: { d: PlaceData; sc: Sc; yea
 }
 
 /** What it means for a day, a home and a childhood here. */
-function Life({ d, sc, year, max, onOpen }: { d: PlaceData; sc: Sc; year: number; max: number; onOpen: (key: Fact['key']) => void }) {
-  const e = endings(d, sc);
-  return <div className="life">
-    <ul className="when">{life(d, sc, year, max).map((m) => { const I = ICON[m.key]; return (
-      <li key={m.key + m.text}><button onClick={() => onOpen(m.key)}><span className="fact-icon" style={{ background: dangerColor(m.score) }}><I size={16} strokeWidth={2.4} /></span>
-        <span className="when-text"><b>{m.big}</b> <span>{m.text}{m.was && ` (${m.was})`}</span></span></button></li>); })}</ul>
-    <p className="ours"><b>{tr('It depends on us.')}</b> {tr('In 2100: {a} with fast cuts, {b} in the worst case.', { a: e.fast.label, b: e.worst.label })} <span>({e.text})</span></p>
-  </div>;
+function Life({ d, sc, year, max, onOpen }: { d: PlaceData; sc: Sc; year: number; max: number; onOpen: (key: Key) => void }) {
+  const ever = useMemo(() => YEARS.map((y) => life(d, sc, y, max)), [d, sc, max]), line = (m?: { big: string; text: string; was: string | null }) => (m ? `${m.big}|${m.text}${m.was ? ` (${m.was})` : ''}` : null);
+  return <ul className="when life">{life(d, sc, year, max).map((m, i) => { const I = ICON[m.key]; return (
+    <li key={i}><button onClick={() => onOpen(m.key)}><span className="fact-icon" style={{ background: dangerColor(m.score) }}><I size={16} strokeWidth={2.4} /></span>
+      <span className="when-text"><Steady block now={line(m)} of={ever.map((x) => line(x[i]))} text={(x) => <><b>{x.split('|')[0]}</b> <span>{x.split('|')[1]}</span></>} /></span></button></li>); })}</ul>;
 }
 
 function When({ d, sc, year, onGo }: { d: PlaceData; sc: Sc; year: number; onGo: (m: Moment) => void }) {
@@ -128,72 +147,84 @@ function useFit(what: string) {
   const ref = useRef<HTMLDivElement>(null), last = useRef({ what: '', w: 0, h: 0, z: 1 });
   const fit = () => {
     const el = ref.current; if (!el) return;
-    const box = el.parentElement!.getBoundingClientRect(), l = last.current;
-    let z = l.what === what && l.w === box.width && l.h === box.height ? l.z : 1; // while the years play the size only goes down, so it never flickers
+    const w = window.innerWidth, h = window.innerHeight, l = last.current;
+    let z = l.what === what && l.w === w && l.h === h ? l.z : 1; // while the years play the size only goes down, so it never flickers
     for (el.style.zoom = String(z); el.scrollHeight > el.clientHeight + 1 && z > 0.62; ) { z -= 0.04; el.style.zoom = String(z); }
-    last.current = { what, w: box.width, h: box.height, z };
+    last.current = { what, w, h, z };
   };
   useLayoutEffect(fit);
-  useLayoutEffect(() => { window.addEventListener('resize', fit); document.fonts?.ready.then(fit); return () => window.removeEventListener('resize', fit); }, [what]);
+  useLayoutEffect(() => {
+    window.addEventListener('resize', fit); document.fonts?.ready.then(fit);
+    return () => window.removeEventListener('resize', fit);
+  }, [what]);
   return ref;
 }
 
-type Tab = 'life' | 'when' | 'facts' | 'more';
-interface Props { d: PlaceData; sc: Sc; year: number; phone: boolean; twinOn: boolean; copied: boolean; onLayer: (l: Layer) => void; onYear: (y: number) => void; onTwin: (on: boolean) => void; onClip: () => void; onCopy: () => void; onDossier: () => void; onClose: () => void; search: ReactNode }
-/** Fits one screen: the headline stays, tabs hold the rest, and a danger opens in place of the list. On a phone it is a low sheet that leaves room for the map; a tab pulls it up. */
-export function Panel({ d, sc, year, phone, twinOn, copied, onLayer, onYear, onTwin, onClip, onCopy, onDossier, onClose, search }: Props) {
-  const [tab, setTab] = useState<Tab>('life');
-  const [up, setUp] = useState(false), pulled = useRef<number | null>(null), low = phone && !up;
-  const [openKey, setOpenKey] = useState<Fact['key'] | 'why' | null>(null);
-  const [asked, setAsked] = useState(false);
-  const tabs: [Tab, string][] = [['life', tr('Daily life')], ['when', tr('Timeline')], ['facts', tr('Dangers')], ['more', tr('More')]];
-  const cur = tab;
-  const body = useFit(`${up}|${cur}|${openKey}|${asked}|${d.place.lat}|${getLang()}`);
-  const h = headline(d, sc, year), list = facts(d, sc, year), t = twin(d, sc, year), opened = list.find((f) => f.key === openKey);
-  const score = at(d, d.sc[sc].overall, year), now = at(d, d.sc[sc].overall, NOW);
-  const mark = h.mark.replace(/[\u2066\u2069]/g, ''), cut = h.sentence.indexOf(mark), pre = h.sentence.slice(0, cut), post = cut < 0 ? undefined : h.sentence.slice(cut + mark.length);
-  const show = (key: Fact['key'] | 'why', reason: boolean) => { setUp(true); setTab('facts'); setAsked(reason); setOpenKey(key); onTwin(false); onLayer(key === 'why' ? 'overall' : MAP[key] ?? 'overall'); };
-  const hottest = d.observed.reduce<{ y: number; max: number } | null>((m, o) => (!m || o.max > m.max ? o : m), null);
-  const pick = (k: Tab) => { setUp(true); setTab(k); if (openKey) { setOpenKey(null); onLayer('overall'); } };
-  const keys = (e: React.KeyboardEvent) => {
-    const step = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0; if (!step) return;
-    const k = tabs[(tabs.findIndex(([x]) => x === cur) + step + tabs.length) % tabs.length][0]; pick(k); document.getElementById(`tab-${k}`)?.focus();
-  };
-  const ask = <button className="ask" onClick={() => show('why', true)}>{tr('Why?')}</button>;
-  const because = <div className="because">{ask}{why(d, sc, year).map((p) => <button key={p.key} onClick={() => show(p.key, true)} title={`${p.title}: ${dangerWord(p.score)}`}><span>{p.title}</span><b><i style={{ background: dangerColor(p.score) }} />{Math.round(p.score)}</b></button>)}</div>;
-  const summary = <>
-    <p className="lead" aria-live="polite">{post === undefined ? h.sentence : <>{pre}<mark style={{ color: dangerColor(Math.max(h.score, 34)) }}>{mark}</mark>{post}</>}</p>
-    <div className="meter" role={phone ? 'group' : 'img'} aria-label={`${dangerLabel(score)}: ${tr('{score}/100 in {year}', { score, year })}. ${tr('Today')}: ${now}/100.`}>
-      <div className="meter-top"><b>{dangerLabel(score)}</b><span>{phone ? `${score}/100` : tr('{score}/100 in {year}', { score, year })}</span>{phone && ask}</div>
-      <div className="meter-bar"><i className="was" style={{ left: `${now}%` }} /><i className="is" style={{ left: `${score}%` }} /></div>
-      <div className="meter-scale">{BANDS.map((x) => <span key={x}>{tr(x)}</span>)}</div>
-    </div></>;
-  const share = <div className="actions"><button className="primary" onClick={onClip}><Clapperboard size={18} /> {!phone ? tr('Make a video') : up ? tr('Video') : tr('Make a video to share')}</button><button onClick={onCopy} aria-label={copied ? tr('Link copied') : tr('Copy link')}><Link2 size={18} />{phone ? '' : ` ${copied ? tr('Copied') : tr('Link')}`}</button></div>;
-  const twinCard = t && (t.none ? <p className="twin-card">{tr('By {year}, no large city on Earth has lived with a climate like the one here.', { year })}</p>
-    : <button className="twin-card" onClick={() => { setUp(false); onTwin(!twinOn); }} aria-pressed={twinOn}>{tr('By {year}, the climate here is closest to what {city}, {country} had around 2000.', { year, city: t.name!, country: country(t.country!) })} <u>{twinOn ? tr('Hide on the globe') : tr('Show on the globe')}</u></button>);
+type View = 'home' | 'all' | 'card' | 'why' | 'life' | 'when' | 'act' | 'more';
+interface Props { d: PlaceData; sc: Sc; year: number; phone: boolean; twinOn: boolean; layer: Layer; link: (year: number) => string; onSc: (s: Sc) => void; onLayer: (l: Layer) => void; onYear: (y: number) => void; onTwin: (on: boolean) => void; onClip: () => void; onDossier: () => void; onClose: () => void; search: ReactNode }
+/**
+ * Opens with very little: the name, one sentence, the danger level, three signs and Share. Everything else takes a tap,
+ * one view at a time, and Back always leads one step up. On a phone it is a low sheet, so the map stays in sight.
+ */
+export function Panel({ d, sc, year, phone, twinOn, layer, link, onSc, onLayer, onYear, onTwin, onClip, onDossier, onClose, search }: Props) {
+  const list = facts(d, sc, year), key = KEY[layer], fact = list.find((f) => f.key === key), past = layer === 'events';
+  const [view, setView] = useState<View>(fact || past ? 'card' : 'home'), from = useRef<View>('home'), pulled = useRef(0);
+  const [deep, setDeep] = useState<Deep>(null);
+  // The map layer leads: whatever picks it, its card opens; when it is cleared, the card closes.
+  useEffect(() => { setDeep(null); if (fact || past) setView('card'); else if (layer !== 'overall') onLayer('overall'); else setView((v) => (v === 'card' ? from.current : v)); }, [layer]);
+  const go = (v: View) => { setView(v); if (layer !== 'overall') onLayer('overall'); };
+  const openLayer = (l: Layer) => { if (view !== 'card') from.current = view; onTwin(false); onLayer(l); };
+  const card = (x: Key) => openLayer(MAP[x]);
+  const back = () => go(view === 'card' ? from.current : 'home');
+  const body = useFit(`${view}|${layer}|${deep}|${phone}|${getLang()}`);
+
+  const h = headline(d, sc, year), t = twin(d, sc, year), score = at(d, d.sc[sc].overall, year), now = at(d, d.sc[sc].overall, NOW), last = at(d, d.sc[sc].overall, 2100);
+  const heads = useMemo(() => YEARS.map((y) => headline(d, sc, y)), [d, sc]), LEVELS = [10, 30, 50, 70, 90].map(dangerLabel);
+  const low = view === 'home' || view === 'card', tall = !low || deep !== null; // the sheet on a phone has two heights and nothing in between
+  // A link from the first years would share the present. Share what is coming instead, and open the link on that same year.
+  const shared = year < 2030 ? 2050 : year;
+  const ends = view === 'act' ? endings(d, sc) : null;
+  const hottest = view === 'more' ? d.observed.reduce<{ y: number; max: number } | null>((m, o) => (!m || o.max > m.max ? o : m), null) : null;
+  const names: Record<Exclude<View, 'home' | 'card'>, string> = { all: tr('All dangers'), why: tr('Why?'), life: tr('Daily life'), when: tr('Timeline'), act: tr('What if we act?'), more: tr('Evidence and data') };
+  const openers = <nav className="openers" aria-label={tr('More')}>{([['life', CalendarDays], ['when', Clock3], ['act', Sprout], ['more', FileText]] as const).map(([v, I]) => <button key={v} className="opener" data-view={v} onClick={() => go(v)}><I size={18} /><span>{names[v]}</span>{v === 'act' && <small>{WORLDS[sc].temp}</small>}<ChevronRight size={18} className="flip" /></button>)}</nav>;
+  const signs = (some: Fact[]) => some.map((f) => <Sign key={f.key} f={f} onOpen={() => card(f.key)} />);
+  const grown = (y: number) => tr('A child born this year turns {n} in {year}.', { n: y - NOW, year: y });
+  const like = (y: number) => { const q = twin(d, sc, y); return !q ? null : q.none ? tr('By {year}, no large city on Earth has lived with a climate like the one here.', { year: y }) : tr('By {year}, the climate here is closest to what {city}, {country} had around 2000.', { year: y, city: q.name!, country: country(q.country!) }); };
+  const likes = useMemo(() => YEARS.map(like), [d, sc]);
+  const twinCard = likes.some(Boolean) && <button className="twin-card" disabled={!t || t.none} style={t ? undefined : { visibility: 'hidden' }} onClick={() => { if (phone) go('home'); onTwin(!twinOn); }} aria-pressed={twinOn}><Steady block now={like(year)} of={likes} /> <u style={t?.none ? { visibility: 'hidden' } : undefined}>{twinOn ? tr('Hide on the globe') : tr('Show on the globe')}</u></button>;
   return (
     <>
-      {phone && <button className="grip" tabIndex={-1} aria-hidden onClick={() => setUp(!up)} />}
-      <div className="panel-bar">{phone && up ? <button className="icon-btn" onClick={() => setUp(false)} aria-label={tr('Show the map')} title={tr('Show the map')}><ChevronDown size={24} /></button> : <button className="icon-btn" onClick={onClose} aria-label={tr('Back to the globe')} title={tr('Back to the globe')}><ArrowLeft size={20} className="flip" /></button>}{search}</div>
-      <div className={`title ${low ? 'low' : ''}`} onTouchStart={(e) => { pulled.current = e.touches[0].clientY; }} onTouchEnd={(e) => { const by = e.changedTouches[0].clientY - (pulled.current ?? 0); if (phone && Math.abs(by) > 28) setUp(by < 0); }}><h1>{d.place.name}</h1><p className="where">{country(d.place.country)}{d.place.coastal && !phone ? `, ${tr('near the coast')}` : ''}</p></div>
-      {low && <div className="summary">{summary}</div>}
-      {phone && share}
-      {!phone && <div className={cur === 'more' || openKey ? 'summary away' : 'summary'}>{summary}{because}</div>}
-      <div className="tabs" role="tablist" aria-label={d.place.name} onKeyDown={keys}>{tabs.map(([k, l]) => <button key={k} id={`tab-${k}`} role="tab" aria-selected={cur === k && !low} aria-controls="tabpanel" tabIndex={cur === k ? 0 : -1} onClick={() => pick(k)}>{l}</button>)}</div>
-      {!low && <div className="tabpanel" ref={body} id="tabpanel" role="tabpanel" aria-labelledby={`tab-${cur}`} tabIndex={0}>
-        {cur === 'life' && <>{phone && because}<Life d={d} sc={sc} year={year} max={phone && window.innerHeight < 700 ? 4 : 5} onOpen={(x) => show(x, true)} /></>}
-        {cur === 'when' && <When d={d} sc={sc} year={year} onGo={(m) => { setUp(false); onYear(m.when === 'future' ? m.year : NOW); if (m.key === 'twin') onTwin(true); else { onTwin(false); onLayer(MAP[m.key] ?? 'overall'); } }} />}
-        {cur === 'facts' && (openKey === 'why' ? <Why d={d} sc={sc} year={year} score={score} onBack={() => setOpenKey(null)} onOpen={(x) => show(x, true)} /> : opened ? <Detail key={opened.key} f={opened} asked={asked} d={d} sc={sc} year={year} onBack={() => { setOpenKey(null); onLayer('overall'); }} />
-          : <ul className="facts">{list.map((f) => <Tile key={f.key} f={f} onOpen={() => show(f.key, false)} />)}</ul>)}
-        {cur === 'more' && <div className="more">
+      {phone && <button className="grip" tabIndex={-1} aria-hidden onClick={() => (view === 'home' ? go('all') : back())} />}
+      <div className="panel-bar">{view === 'home' ? <button className="icon-btn" onClick={onClose} aria-label={tr('Back to the globe')} title={tr('Back to the globe')}><ArrowLeft size={20} className="flip" /></button>
+        : <button className="icon-btn back" onClick={back} aria-label={tr('Back')} title={tr('Back')}>{phone && view !== 'card' ? <ChevronDown size={24} /> : <ArrowLeft size={20} className="flip" />}</button>}{search}</div>
+      <div className={`title ${low ? 'low' : ''}`} onTouchStart={(e) => { pulled.current = e.touches[0].clientY; }} onTouchEnd={(e) => { const by = e.changedTouches[0].clientY - pulled.current; if (!phone || Math.abs(by) < 28) return; if (by > 0 && view !== 'home') go('home'); if (by < 0 && view === 'home') go('all'); }}>
+        <h1>{d.place.name}</h1><p className="where">{view === 'home' || view === 'card' ? country(d.place.country) : names[view]}</p></div>
+      <div className={`view view-${view} ${tall ? 'tall' : 'short'}`} key={view}><div className="fit" ref={body}>
+        {view === 'home' && <>
+          <p className="lead" title={h.sentence}><strong style={{ color: dangerColor(Math.max(h.score, 34)) }}><Steady now={h.big} of={heads.map((x) => x.big)} /></strong> <Steady block now={h.detail} of={heads.map((x) => x.detail)} /> <small><Steady block now={h.was} of={heads.map((x) => x.was)} /></small></p>
+          {d.missing.observed && <p className="fine unchecked" role="status">{tr('Recent weather could not be checked here just now, so these are model numbers only.')}</p>}
+          <button className="meter ask" onClick={() => go('why')} aria-label={`${dangerLabel(score)} ${year} ${tr('Why?')} 2100: ${dangerLabel(last)}. ${tr('{score}/100 in {year}', { score, year })}. ${tr('Today')}: ${now}/100.`}>
+            <span className="meter-top"><b><Steady now={dangerLabel(score)} of={LEVELS} /></b> <span>{year}</span> <u>{tr('Why?')}</u></span>{' '}
+            <span className="meter-bar"><i className="was" style={{ left: `${now}%` }} /><i className="end" style={{ left: `${last}%` }} /><i className="is" style={{ left: `${score}%` }} /></span>
+            <span className="meter-end">2100: <b>{dangerLabel(last)}</b></span>
+          </button>
+          <div className="signs">{signs(list.slice(0, 3))}<button className="sign rest" onClick={() => go('all')}><span className="fact-icon"><Grid2x2 size={18} /></span><span><b>{phone ? tr('More') : tr('All dangers')}</b></span></button></div>
+          {!phone && openers}</>}
+        {view === 'card' && (past ? <Past d={d} /> : fact && <Card key={fact.key} f={fact} d={d} sc={sc} year={year} deep={deep} setDeep={setDeep} />)}
+        {view === 'all' && <><div className="signs">{signs(list)}{d.events.total > 0 && <button className="sign" onClick={() => openLayer('events')}><span className="fact-icon past"><TriangleAlert size={18} /></span><span><b>{tr('Disasters')}</b><small>{tr('{n} since 2020', { n: d.events.total })}</small></span></button>}</div>{phone && openers}</>}
+        {view === 'why' && <Why d={d} sc={sc} year={year} score={score} onOpen={card} />}
+        {view === 'life' && <Life d={d} sc={sc} year={year} max={phone && window.innerHeight < 700 ? 4 : 5} onOpen={card} />}
+        {view === 'when' && <When d={d} sc={sc} year={year} onGo={(m) => { onYear(m.when === 'future' ? m.year : NOW); if (m.key === 'twin') { if (phone) go('home'); onTwin(true); } else card(m.key); }} />}
+        {ends && <div className="act"><p className="unit"><b>{tr('It depends on us.')}</b> {tr('{place} in {year}', { place: d.place.name, year: 2100 })}: {ends.text}</p><Worlds sc={sc} onSc={onSc} values={ends.all} /><p className="fine">{tr(WORLDS[sc].blurb)} {WORLDS[sc].code}</p></div>}
+        {view === 'more' && <div className="more">
           {twinCard}
-          {year > NOW && <p>{tr('A child born this year turns {n} in {year}.', { n: year - NOW, year })}</p>}
-          {(hottest || d.events.total > 0) && <p><b>{tr('Already happening.')}</b> {hottest && tr('Hottest day since 2020: {t}°C in {year}.', { t: num(hottest.max, 1), year: hottest.y })} {d.events.total > 0 && <>{tr('Major climate disasters within {km} km since 2020: {n}', { km: d.events.radiusKm, n: d.events.total })} ({Object.entries(d.events.byType).map(([x, n]) => `${tr(EVENT_WORD[x] || x)} ${n}`).join(', ')}). {d.events.recent[0] && <a href={d.events.recent[0].url} target="_blank" rel="noreferrer">{tr('Latest')}: {d.events.recent[0].title}</a>}</>}</p>}
+          <p><Steady block now={year > NOW ? grown(year) : null} of={YEARS.filter((y) => y > NOW).map(grown)} /></p>
+          {hottest && <p><b>{tr('Already happening.')}</b> {tr('Hottest day since 2020: {t}°C in {year}.', { t: num(hottest.max, 1), year: hottest.y })}</p>}
           <div className="links"><button className="wide" onClick={onDossier}><FileText size={17} /> {tr('Full evidence')}</button><button onClick={() => downloadCsv(d)}><Download size={17} /> {tr('Download data (CSV)')}</button><a className="btn" href="/evidence">{tr('Check our work')}</a></div>
-          <p className="fine">{tr('Middle of about 30 climate models on a 25 km grid, for a typical year around {year}. Not a forecast for one exact year or street.', { year })}{d.missing.water ? ` ${tr('Water-supply data is missing here and left out of the score.')}` : ''}{d.missing.observed ? ` ${tr('Recent weather could not be checked here just now, so these are model numbers only.')}` : ''}</p>
+          <p className="fine">{tr('Middle of about 30 climate models on a 25 km grid, for a typical year around {year}. Not a forecast for one exact year or street.', { year })}{d.missing.water ? ` ${tr('Water-supply data is missing here and left out of the score.')}` : ''}</p>
         </div>}
-      </div>}
-      {!phone && share}
+      </div></div>
+      <Share text={`${shareLine(d, sc, shared)} ${tr('How cooked is your place?')}`} title={`How Cooked? ${d.place.name}`} url={link(shared)} onVideo={onClip} />
     </>
   );
 }

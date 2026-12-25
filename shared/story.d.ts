@@ -38,4 +38,7 @@ export function reasons(d: PlaceData, sc: Sc, year: number, key: Fact['key']): R
 export function share(v: number): string;
 export interface LifeItem { key: Fact['key']; rank: number; score: number; big: string; text: string; was: string | null }
 export function life(d: PlaceData, sc: Sc, year: number, max?: number): LifeItem[];
-export function endings(d: PlaceData, sc: Sc, year?: number): { text: string; title: string; fast: { value: number; label: string }; worst: { value: number; label: string } };
+export function endings(d: PlaceData, sc: Sc, year?: number): { text: string; title: string; fast: { value: number; label: string }; worst: { value: number; label: string }; all: Record<Sc, { value: number; label: string }> };
+export function shareLine(d: PlaceData, sc: Sc, year: number): string;
+export const MEANS: Record<Fact['key'], string>;
+export const MAP_SHOWS: Record<string, string>;

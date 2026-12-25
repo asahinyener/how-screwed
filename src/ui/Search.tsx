@@ -9,14 +9,16 @@ export const norm = (s: string) => s.replace(/ı/g, 'i').normalize('NFD').replac
 let index: Promise<{ k: string; c: string; r: Row }[]> | null = null;
 const places = () => (index ??= loadJson<Row[]>('places').then((rows) => rows.map((r) => ({ k: norm(r[0]), c: norm(r[1]), r }))).catch((e) => { index = null; throw e; }));
 
-/** Local list first (instant, no server), public geocoder only when it finds too little. */
-export function Search({ onPick, autoFocus, hint }: { onPick: (h: Hit) => void; autoFocus?: boolean; hint?: string }) {
+/** `start` puts a big "Use my location" button above the field; the browser only asks after that tap.
+ * Local list first (instant, no server), public geocoder only when it finds too little. */
+export function Search({ onPick, start, hint }: { onPick: (h: Hit) => void; start?: boolean; hint?: string }) {
   const [q, setQ] = useState('');
   const [hits, setHits] = useState<Hit[]>([]);
   const [open, setOpen] = useState(false);
   const [sel, setSel] = useState(0);
   const [busy, setBusy] = useState(false);
   const [note, setNote] = useState('');
+  const [finding, setFinding] = useState(false);
   const seq = useRef(0);
   const input = useRef<HTMLInputElement>(null);
   const id = useId();
@@ -54,20 +56,23 @@ export function Search({ onPick, autoFocus, hint }: { onPick: (h: Hit) => void; 
   }, []);
 
   const choose = (h: Hit) => { setOpen(false); setQ(''); setNote(''); input.current?.blur(); onPick(h); };
+  // Refused or impossible: say so kindly and put the cursor where the town can be typed.
+  const typeInstead = (why: string) => { setFinding(false); setNote(why); input.current?.focus(); };
   const locate = () => {
-    if (!navigator.geolocation) { setNote(t('Your browser cannot share a location. Search for your town instead.')); return; }
-    setBusy(true); setNote('');
+    if (!navigator.geolocation) { typeInstead(t('Your browser cannot share a location. Search for your town instead.')); return; }
+    setFinding(true); setNote('');
     navigator.geolocation.getCurrentPosition(
       // Two decimals (about 1 km) is all a 25 km climate grid can use, so that is all we send.
-      (p) => { setBusy(false); choose({ name: '', country: '', lat: +p.coords.latitude.toFixed(2), lon: +p.coords.longitude.toFixed(2) }); },
-      () => { setBusy(false); setNote(t('Location is blocked. Search for your town instead.')); }, { timeout: 10000, maximumAge: 6e5 });
+      (p) => { setFinding(false); choose({ name: '', country: '', lat: +p.coords.latitude.toFixed(2), lon: +p.coords.longitude.toFixed(2) }); },
+      (e) => typeInstead(e.code === 1 ? t('Location is blocked. Search for your town instead.') : t('We could not find your location. Search for your town instead.')), { timeout: 10000, maximumAge: 6e5 });
   };
   const show = open && q.trim().length >= 2;
   return (
     <div className="search">
+      {start && <button className="primary locate" onClick={locate} disabled={finding}>{finding ? <Loader2 size={20} className="spin" /> : <LocateFixed size={20} />} {finding ? t('Finding you…') : t('Use my location')}</button>}
       <div className="search-row">
         <Icon size={20} aria-hidden />
-        <input ref={input} value={q} autoFocus={autoFocus} placeholder={hint || t('Search your city or town')} aria-label={t('Search your city or town')} role="combobox" aria-expanded={show} aria-controls={id}
+        <input ref={input} value={q} placeholder={hint || t('Search your city or town')} aria-label={t('Search your city or town')} role="combobox" aria-expanded={show} aria-controls={id}
           aria-activedescendant={show && hits[sel] ? `${id}-${sel}` : undefined} autoComplete="off" spellCheck={false}
           onFocus={() => { setOpen(true); places().catch(() => {}); }} onBlur={() => window.setTimeout(() => setOpen(false), 150)}
           onChange={(e) => { setQ(e.target.value); setOpen(true); }}
@@ -77,7 +82,7 @@ export function Search({ onPick, autoFocus, hint }: { onPick: (h: Hit) => void; 
             else if (e.key === 'Enter' && hits[sel]) choose(hits[sel]);
             else if (e.key === 'Escape') { setOpen(false); input.current?.blur(); }
           }} />
-        {busy ? <Loader2 size={18} className="spin" /> : <button className="icon-btn" onClick={locate} title={t('Use my location')} aria-label={t('Use my location')}><LocateFixed size={18} /></button>}
+        {busy || (finding && !start) ? <Loader2 size={18} className="spin" /> : !start && <button className="icon-btn" onClick={locate} title={t('Use my location')} aria-label={t('Use my location')}><LocateFixed size={18} /></button>}
       </div>
       {show && (
         <ul className="hits" id={id} role="listbox">

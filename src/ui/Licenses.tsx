@@ -20,6 +20,7 @@ const SOURCES: [what: string, credit: string, url: string, licence: string][] = 
   ['Country statistics', 'World Bank Open Data', 'https://data.worldbank.org/', 'CC BY 4.0'],
   ['Disaster list', 'European Union, EFFIS (modified). GDACS, European Commission and United Nations. NASA EONET. National Interagency Fire Center', 'https://forest-fire.emergency.copernicus.eu/about-effis/data-license', 'EFFIS: CC BY 4.0. Others: open, terms vary'],
   ['Fire weather pilot', 'NASA NEX-GDDP-FWI (provisional)', 'https://zenodo.org/records/10433232', 'CC0'],
+  ['Satellite photos', 'EOxCloudless by EOX IT Services GmbH (Contains modified Copernicus Sentinel data 2016), brightened', 'https://cloudless.eox.at', 'CC BY 4.0'],
   ['Map tiles', 'OpenFreeMap © OpenMapTiles, data from OpenStreetMap', 'https://www.openstreetmap.org/copyright', 'ODbL'],
   ['Coasts, borders, lakes, towns', 'Made with Natural Earth', 'https://www.naturalearthdata.com/', 'Public domain'],
   ['Terrain', 'AWS Terrain Tiles by Mapzen: ArcticDEM, Geoscience Australia, data.gv.at, Natural Resources Canada, EU-DEM (Copernicus), ETOPO1, INEGI, LINZ, Kartverket, Environment Agency, USGS', 'https://github.com/tilezen/joerd/blob/master/docs/attribution.md', 'Open, credit each source'],

@@ -12,23 +12,28 @@ import { PNG } from 'pngjs';
 import { cycloneChance } from './extreme.js';
 import { lookupCoastalExtremes } from './coastalContext.js';
 import { interp } from './scoring.js';
+import { heights, terrain, tileUrl } from '../shared/terrain.js';
 
 const DIR = process.env.CACHE_DIR || path.join(path.dirname(fileURLToPath(import.meta.url)), 'cache');
 const Z = 10, N = 2 ** Z, RADIUS = 10, STEP = 0.25, MAX = 12;
+const VERSION = 2; // 2: US squares stored in feet are converted
+const US = (lat, lon) => lat > 23 && lat < 51 && lon > -127 && lon < -65;
+/** Results saved before the feet fix are wrong in the US only. */
+export const lowlandIsOld = (low, lat, lon) => Boolean(low) && low.v !== VERSION && US(lat, lon);
 const mem = new Map();
 
-const tile = async (x, y) => {
-  if (y < 0 || y >= N) return null;
-  const res = await fetch(`https://s3.amazonaws.com/elevation-tiles-prod/terrarium/${Z}/${((x % N) + N) % N}/${y}.png`, { signal: AbortSignal.timeout(8000) });
+const read = async (z, x, y) => {
+  const res = await fetch(tileUrl(z, x, y), { signal: AbortSignal.timeout(8000) });
   if (!res.ok) throw new Error(`terrain ${res.status}`);
-  return PNG.sync.read(Buffer.from(await res.arrayBuffer())).data;
+  return heights(PNG.sync.read(Buffer.from(await res.arrayBuffer())).data);
 };
+const tile = async (x, y) => (y < 0 || y >= N ? null : terrain(read, Z, ((x % N) + N) % N, y));
 
 /** Cumulative km² reachable by the sea at 0, 0.25 … 12 m; null when terrain could not be read. */
 export async function lowlandAround(lat, lon) {
   const key = `${lat.toFixed(3)}_${lon.toFixed(3)}`, file = path.join(DIR, `lowland_${key}.json`);
   if (mem.has(key)) return mem.get(key);
-  try { const v = JSON.parse(fs.readFileSync(file, 'utf8')); mem.set(key, v); return v; } catch { /* not cached yet */ }
+  try { const v = JSON.parse(fs.readFileSync(file, 'utf8')); if (!lowlandIsOld(v, lat, lon)) { mem.set(key, v); return v; } } catch { /* not cached yet */ }
   try {
     const r = (lat * Math.PI) / 180, px = ((lon + 180) / 360) * N * 256, py = ((1 - Math.asinh(Math.tan(r)) / Math.PI) / 2) * N * 256;
     const kmPx = (40075.017 * Math.cos(r)) / (N * 256), R = Math.ceil(RADIUS / kmPx), W = 2 * R + 1, x0 = Math.floor(px) - R, y0 = Math.floor(py) - R;
@@ -40,8 +45,7 @@ export async function lowlandAround(lat, lon) {
       if ((i - R) ** 2 + (j - R) ** 2 > R * R) continue;
       const X = x0 + i, Y = y0 + j, d = tiles.get(`${Math.floor(X / 256)},${Math.floor(Y / 256)}`);
       if (!d) continue;
-      const o = ((Y & 255) * 256 + (X & 255)) * 4;
-      el[j * W + i] = d[o] * 256 + d[o + 1] + d[o + 2] / 256 - 32768;
+      el[j * W + i] = d[(Y & 255) * 256 + (X & 255)];
     }
     // Flood outward from the sea, lowest barrier first: each cell gets the level at which water reaches it.
     const levels = MAX / STEP + 1, buckets = Array.from({ length: levels }, () => []), seen = new Uint8Array(W * W), km2 = new Array(levels).fill(0);
@@ -56,7 +60,7 @@ export async function lowlandAround(lat, lon) {
       }
     }
     for (let b = 1; b < levels; b++) km2[b] += km2[b - 1];
-    const out = { step: STEP, radiusKm: RADIUS, km2: km2.map((v) => Math.round(v * 100) / 100) };
+    const out = { v: VERSION, step: STEP, radiusKm: RADIUS, km2: km2.map((v) => Math.round(v * 100) / 100) };
     mem.set(key, out); if (mem.size > 1000) mem.delete(mem.keys().next().value);
     try { fs.writeFileSync(file, JSON.stringify(out)); } catch { /* read-only disk */ }
     return out;

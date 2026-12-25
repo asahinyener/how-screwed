@@ -1,152 +1,178 @@
-/** Vertical share video: drawn on canvas, encoded in the browser to MP4 (WebM where H.264 is missing). */
-import { NOW, WORLDS, at, dangerColor, endings, timeline, type Moment, type PlaceData, type Sc } from '../../shared/story.js';
+/** Vertical share video: one town, photographed from space, and what the warming does to it. Drawn on canvas, encoded in the browser to MP4 (WebM where H.264 is missing). */
+import '@fontsource/instrument-serif/400.css';
+import { NOW, TITLE, WORLDS, at, dangerLabel, endings, facts, life, timeline, type PlaceData, type Sc } from '../../shared/story.js';
 import { getLang, isRtl, t as tr } from '../../shared/i18n.js';
 import { loadField, loadGrid } from './fields';
-import { FIRST, HIGH, LAST, Spread } from './spread';
-import { FOCUS_Y, STILL_H, STILL_W, drawStills, type Still } from './stills';
+import { SAT_CREDIT } from './satellite';
+import { LAST, Spread } from './spread';
+import { FX, FY, H, W, danger, photo, seam, type Danger, type Look } from './stills';
 
-export const W = 1080, H = 1920, FPS = 30;
-const RUN = 4.8, INTRO = RUN + 1.6, STEP = 4, CHOICE = RUN + 3.4, END = 2.6, CUT = 0.14, PANE = 660, GAP = 12;
-export const clipLength = (moments: number) => INTRO + STEP * moments + CHOICE + END;
-const FONT = '"Bricolage Grotesque Variable", system-ui, sans-serif';
-const INK = '#f6f1e7', DIM = '#b9c1bd', BG = '#0e1214';
-const ease = (t: number) => { const u = Math.max(0, Math.min(1, t)); return u * u * (3 - 2 * u); };
+export { H, W };
+export const FPS = 30;
+const OPEN = 2.8, SCENE = 3.7, COUNT = 1.1, ENDS = 3.8, END = 2.7, SINCE = 2000, WHEN = 2070;
+export const clipLength = (scenes: number) => OPEN + SCENE * scenes + ENDS + END;
+const SANS = '"Bricolage Grotesque Variable", system-ui, sans-serif', SERIF = '"Instrument Serif", "Noto Naskh Arabic", "Geeza Pro", "Noto Serif", "Songti SC", "Noto Serif SC", Georgia, serif';
+const INK = '#fbf6ec', SOFT = 'rgba(251,246,236,.82)', BG = '#0b0f11', MAX = 900;
+const clamp = (v: number) => Math.max(0, Math.min(1, v));
+const out3 = (u: number) => 1 - (1 - clamp(u)) ** 3;
+const smooth = (u: number) => { u = clamp(u); return u * u * (3 - 2 * u); };
+const ltr = (s: string) => `\u2066${s}\u2069`; // keeps 2.7°C in order inside Arabic and Urdu
 const mix = (a: number, b: number, t: number) => a + (b - a) * t;
 
-export interface ClipAssets { moments: Moment[]; stills: Still[]; front: Spread; fast: Spread; worst: Spread }
-export async function loadClip(d: PlaceData, sc: Sc, tick: (p: number) => void, signal: AbortSignal): Promise<ClipAssets> {
-  const moments = timeline(d, sc);
-  const [grid, overall, storm, low, top] = await Promise.all([loadGrid(), loadField('overall', sc), loadField('storm', sc), loadField('overall', 'ssp126'), loadField('overall', 'ssp585'), document.fonts.load(`800 100px ${FONT}`), document.fonts.load(`500 40px ${FONT}`)]);
-  const lat = Math.max(-55, Math.min(58, d.place.lat)), pane = (f: typeof low) => new Spread(grid, f, lat, d.place.lon, 1050, W, PANE, W / 2, 310);
-  return { moments, front: new Spread(grid, overall, lat, d.place.lon, 1050, STILL_W, STILL_H, W / 2, FOCUS_Y), fast: pane(low), worst: pane(top), stills: await drawStills(d, sc, moments, grid, { overall, storm }, tick, signal) };
+/** One thing that happens here: a year, one big number, one line. `count` gives the number while the years run. */
+export interface Scene { from: number; year: number; today: boolean; big: string; text: string; note: string | null; look: Look; power: number; count?: (year: number) => string; twin?: { lat: number; lon: number } }
+type Pic = { image: HTMLCanvasElement; danger: Danger };
+export interface ClipAssets { scenes: Scene[]; home: HTMLCanvasElement; pics: Pic[]; hot: Danger; old: Spread | null }
+
+/** What happens in this place, strongest first. */
+export function pick(d: PlaceData, sc: Sc): Scene[] {
+  const s = d.sc[sc], b = d.base, pool: (Scene & { key: string; w: number })[] = [], days = (v: number) => tr('{n} days', { n: Math.round(v), count: Math.round(v) });
+  const run = (x: string, was: number) => (y: number) => { const first = at(d, s[x], NOW, 2) ?? was; return y <= NOW ? mix(was, first, clamp((y - SINCE) / (NOW - SINCE))) : (at(d, s[x], y, 2) ?? first); };
+  const add = (key: string, w: number, look: Look, e: Partial<Scene> & { year: number; big: string; text: string }) => pool.push({ key, w, look, from: NOW, today: false, note: null, power: clamp((at(d, s[key] || [], e.year) ?? 60) / 100), ...e });
+  const heat = facts(d, sc, WHEN).find((f) => f.key === 'heat'), T = heat?.T, x = T ? `hd${T}` : 'tx95p', was = b[x] ?? (T ? 0 : 18), end = at(d, s[x] || [], WHEN, 2);
+  if (heat && end !== null && end - was >= 5) { const v = run(x, was); add('heat', 70 + heat.score / 2, 'heat', { from: SINCE, year: WHEN, big: T ? heat.big : days(end), text: T ? heat.short : tr('of heat that was rare here around 2000'), note: tr('{v} around 2000', { v: days(was) }), count: (y) => days(v(y)) }); }
+  const storm = life(d, sc, NOW, 9).find((l) => l.key === 'storm');
+  if (storm && (d.storm?.any ?? 0) >= 2) add('storm', 130, 'storm', { year: NOW, today: true, big: storm.big, text: storm.text });
+  const yrs = s.floodYears ? at(d, s.floodYears, WHEN, 1) : null, often = (v: number) => (v <= 1.5 ? tr('Every year') : tr('Every {n} years', { n: Math.round(v) }));
+  if (d.seaFlood && (s.floodKm?.at(-1) ?? 0) >= 0.3 && yrs !== null && yrs <= 60) { const v = run('floodYears', 100); add('coast', 75 + (at(d, s.coast, WHEN) ?? 0) / 2, 'sea', { from: SINCE, year: WHEN, big: often(yrs), text: tr('a sea flood that used to come once in 100 years'), note: tr('If sea walls do not hold it back'), count: (y) => often(v(y)) }); }
+  for (const m of timeline(d, sc, 12)) {
+    if (m.when !== 'future' || m.key === 'heat' || m.key === 'flood' || pool.some((q) => q.key === m.key)) continue;
+    const base = { year: m.year, big: m.big, text: m.text, note: null };
+    if (m.key === 'twin') { if (m.twin?.lat !== undefined) add('twin', (m.twin.km ?? 0) > 800 ? 84 : 50, 'none', { ...base, twin: { lat: m.twin.lat, lon: m.twin.lon! } }); }
+    else if (m.key === 'fire') add('fire', m.score + 20, 'fire', { ...base, big: tr(TITLE.fire), text: dangerLabel(m.score), note: m.text });
+    else add(m.key, m.score + (m.key === 'wet' ? 15 : m.key === 'coast' ? 25 : 20), ({ coast: 'sea', dry: 'dry', water: 'dry', wet: 'rain' } as Record<string, Look>)[m.key] ?? 'none', base);
+  }
+  // Dangers that are already high have no year to cross, so they are told as today's.
+  for (const f of facts(d, sc, NOW)) if (f.score >= 50 && ['fire', 'dry', 'water'].includes(f.key) && !pool.some((q) => q.key === f.key)) add(f.key, f.score + 5, f.key === 'fire' ? 'fire' : 'dry', { year: NOW, today: true, ...(f.key === 'fire' ? { big: tr(TITLE.fire), text: dangerLabel(f.score), note: f.detail } : { big: f.big, text: f.detail }) });
+  return pool.sort((p, q) => q.w - p.w).filter((p, i, l) => l.findIndex((q) => q.look === p.look) === i);
 }
 
-/**
- * The place's own timeline: one sharp scene per moment, the choice, the question back.
- * Scenes cut hard. Only the year on a running map counts. Other words never move or fade while they are up, so there is time to read them.
- * They stay between y 200 and 1600, clear of the buttons social apps draw on top.
- */
+export async function loadClip(d: PlaceData, sc: Sc, tick: (p: number) => void, signal: AbortSignal): Promise<ClipAssets> {
+  const { lat, lon, coastKm } = d.place, ranked = pick(d, sc); let done = 0, scenes = ranked.slice(0, 3);
+  const step = () => tick(Math.min(1, ++done / (scenes.length + 3)));
+  const fonts = Promise.all([document.fonts.load(`400 100px "Instrument Serif"`, d.place.name + 'aş'), document.fonts.load(`600 40px ${SANS}`, 'aş')]).then(step);
+  const shots = new Map<string, Promise<HTMLCanvasElement | null>>(), shot = (a: number, o: number, z: number) => { const k = `${a},${o},${z}`; if (!shots.has(k)) shots.set(k, photo(a, o, z, signal)); return shots.get(k)!; };
+  const home = await shot(lat, lon, 13); step(); await fonts;
+  if (!home) {
+    scenes.sort((p, q) => p.year - q.year);
+    // No photos: the danger map from the globe, which needs no other server.
+    const [grid, all] = await Promise.all([loadGrid(), loadField('overall', sc)]), blank = document.createElement('canvas'); tick(1);
+    return { scenes, home: blank, pics: [], hot: { frames: [] }, old: new Spread(grid, all, Math.max(-55, Math.min(58, lat)), lon, 1150, W, H, FX, FY) };
+  }
+  // A twin city is only worth showing with a clean photo.
+  const twin = scenes.find((s) => s.twin), view = twin && (await shot(twin.twin!.lat, twin.twin!.lon, 13));
+  if (twin && (!view || seam(view))) scenes = ranked.filter((s) => s !== twin).slice(0, 3);
+  scenes.sort((p, q) => p.year - q.year);
+  const flood = (year: number) => (d.seaFlood?.rp100 ?? 0) + Math.max(0.1, at(d, d.sc[sc].sea || [], year, 2) ?? 0);
+  const pics = await Promise.all(scenes.map(async (s): Promise<Pic> => {
+    const zoom = s.twin || s.look === 'heat' ? 13 : s.look === 'sea' ? ((coastKm ?? 0) > 6 ? 11 : 12) : s.look === 'storm' ? 8 : 11, spot = s.twin ?? { lat, lon };
+    const image = (await shot(spot.lat, spot.lon, zoom)) ?? home, own = image !== home || zoom === 13;
+    const pic = { image, danger: await danger(own && !(s.look === 'sea' && !d.seaFlood) ? s.look : 'none', image, { ...spot, zoom }, s.power, flood(s.year), signal) }; step(); return pic;
+  }));
+  const h = scenes.findIndex((s) => s.look === 'heat'), hot = h >= 0 ? pics[h].danger : await danger('heat', home, { lat, lon, zoom: 13 }, 0.8, 0, signal); step();
+  return { scenes, home, pics, hot, old: null };
+}
+
+/** Opening, scenes, two endings, question. Hard cuts; the photo pushes in slowly; words hold still. All words stay between y 200 and 1600, clear of the buttons social apps draw on top. */
 export class ClipRenderer {
   length: number;
-  /** Year this place first reaches high danger, or null if it does not by the last mapped year. */
-  private since: number | null = null;
-  constructor(private ctx: CanvasRenderingContext2D, private a: ClipAssets, private d: PlaceData, private sc: Sc, private host: string) { this.length = clipLength(a.moments.length); for (let y = FIRST; y <= LAST; y++) if ((at(d, d.sc[sc].overall, y, 1) ?? 0) >= HIGH) { this.since = y; break; } }
-  private text(s: string, x: number, y: number, size: number, color = INK, weight = 800, max = W - 140, align: CanvasTextAlign = 'left', fixed = false) {
-    const c = this.ctx;
-    c.direction = isRtl() ? 'rtl' : 'ltr';
-    if (isRtl() && !fixed) { x = W - x; align = align === 'left' ? 'right' : 'left'; } // right-to-left languages mirror the words, not the map
-    c.font = `${weight} ${size}px ${FONT}`;
-    const w = c.measureText(s).width;
-    if (w > max) c.font = `${weight} ${Math.floor((size * max) / w)}px ${FONT}`;
-    c.fillStyle = color; c.textAlign = align; c.fillText(s, x, y);
-  }
-  private wrap(s: string, x: number, y: number, size: number, lh: number, color = INK, weight = 800, max = W - 140, lines = 3): number {
-    const c = this.ctx, out: string[] = [];
-    c.font = `${weight} ${size}px ${FONT}`;
-    let line = '';
-    const bits = getLang() === 'zh' ? [...new Intl.Segmenter('zh', { granularity: 'word' }).segment(s)].map((q) => q.segment) : s.split(/(?<= )/);
-    for (const w of bits) { if (line && !/^[，。、：？！）]/.test(w) && c.measureText((line + w).trimEnd()).width > max) { out.push(line); line = w; } else line += w; }
-    out.push(line);
-    if (out.length > lines && size > 40) return this.wrap(s, x, y, size * 0.9, lh * 0.9, color, weight, max, lines); // smaller words rather than missing words
-    if (out.length > lines) { out.length = lines; out[lines - 1] += '…'; }
-    for (const l of out) { this.text(l.trim(), x, y, size, color, weight, max); y += lh; }
-    return y;
-  }
-  private pin(X: number, Y: number, label: string, up = true) {
-    const c = this.ctx;
-    c.beginPath(); c.arc(X, Y, 17, 0, 7); c.fillStyle = INK; c.fill(); c.lineWidth = 7; c.strokeStyle = BG; c.stroke();
-    c.font = `800 42px ${FONT}`; const w = c.measureText(label).width + 40, bx = Math.max(24, Math.min(W - w - 24, X - w / 2)), by = up ? Y - 102 : Y + 34;
-    c.fillStyle = BG; c.beginPath(); c.roundRect(bx, by, w, 66, 14); c.fill(); this.text(label, bx + 20, by + 48, 42, INK, 800, 900, 'left', true);
-  }
-  /** Darkens the top and bottom of a picture so the words stand out. */
-  private veil() {
-    const c = this.ctx;
-    for (const [from, to2, k] of [[0, 380, 0.94], [STILL_H, 860, 1]] as const) {
-      const g = c.createLinearGradient(0, from, 0, to2); g.addColorStop(0, `rgba(14,18,20,${k})`); g.addColorStop(0.5, `rgba(14,18,20,${k * 0.8})`); g.addColorStop(1, 'rgba(14,18,20,0)');
-      c.fillStyle = g; c.fillRect(0, Math.min(from, to2), W, Math.abs(to2 - from) + 1);
-    }
-  }
-  /** Two rings leaving the place the moment danger arrives. `s` is seconds since then. */
-  private ring(q: { x: number; y: number }, s: number) {
-    const c = this.ctx;
-    for (const wait of [0, 0.35]) { const u = (s - wait) / 1.1; if (u <= 0 || u >= 1) continue; c.globalAlpha = 1 - u; c.lineWidth = 12 * (1 - u) + 2; c.strokeStyle = INK; c.beginPath(); c.arc(q.x, q.y, 20 + 190 * ease(u), 0, 7); c.stroke(); c.globalAlpha = 1; }
-  }
-  private tag(label: string, x: number, y: number, color: string) {
-    const c = this.ctx; c.font = `700 40px ${FONT}`; const w = c.measureText(label).width + 44, bx = Math.max(24, Math.min(W - w - 24, x - w / 2));
-    c.fillStyle = color; c.beginPath(); c.roundRect(bx, y, w, 68, 14); c.fill(); this.text(label, bx + 22, y + 48, 40, INK, 700, 900, 'left', true);
-  }
-  /** One picture with its pins. `u` runs 0 to 1 over the scene: a slow push in, with a quick punch at the cut. */
-  private shot(s: Still, u: number, punch: number) {
-    const c = this.ctx, z = 1 + 0.03 * u + 0.05 * (1 - ease(punch)), cx = W / 2, cy = FOCUS_Y, to = (q: { x: number; y: number }) => [cx + (q.x - cx) * z, cy + (q.y - cy) * z] as const;
-    c.save(); c.beginPath(); c.rect(0, 0, STILL_W, STILL_H); c.clip(); // never slide under the words
-    c.drawImage(s.image, cx - cx * z, cy - cy * z, STILL_W * z, STILL_H * z); c.restore();
-    this.veil();
-    if (s.event) { const [x, y] = to(s.event); c.fillStyle = 'rgba(255,140,60,.28)'; c.beginPath(); c.arc(x, y, 52, 0, 7); c.fill(); c.fillStyle = '#ff8c3c'; c.beginPath(); c.arc(x, y, 21, 0, 7); c.fill(); c.lineWidth = 6; c.strokeStyle = INK; c.stroke(); }
-    for (const q of s.pins) { const [x, y] = to(q); this.pin(x, y, q.name, q.up); }
-  }
+  private card = document.createElement('canvas'); private said = '';
+  private shade = new Map<string, HTMLCanvasElement>(); private whole: { of: Danger; image: HTMLCanvasElement } | null = null;
+  constructor(private ctx: CanvasRenderingContext2D, private a: ClipAssets, private d: PlaceData, private sc: Sc, private host: string) { this.length = clipLength(a.scenes.length); this.card.width = W; this.card.height = H; }
 
-  /** Every moment on one line, filling up as the years pass. */
-  private rail(year: number, active: number) {
-    const c = this.ctx, ms = this.a.moments, L = 90, R = W - 90, y = 1660, x = (yr: number) => mix(L, R, (Math.max(2020, Math.min(2100, yr)) - 2020) / 80);
-    c.lineCap = 'round'; c.lineWidth = 10; c.strokeStyle = '#33424a'; c.beginPath(); c.moveTo(L, y); c.lineTo(R, y); c.stroke();
-    c.strokeStyle = INK; c.beginPath(); c.moveTo(L, y); c.lineTo(x(year), y); c.stroke();
-    const spotOf = (m: Moment) => (m.when === 'now' ? NOW + 1.5 : m.year);
-    ms.map((m, i) => ({ m, i })).sort((p, q) => Number(p.i === active) - Number(q.i === active)).forEach(({ m, i }) => { const on = i <= active, big = i === active; c.beginPath(); c.arc(x(spotOf(m)), y, big ? 24 : 15, 0, 7); c.fillStyle = on ? (m.key === 'twin' ? '#c9d3cf' : dangerColor(Math.max(34, m.score))) : '#56676e'; c.fill(); c.lineWidth = 6; c.strokeStyle = BG; c.stroke(); });
-    this.text('2020', L - 10, y + 62, 34, DIM, 500, 200, 'left', true); this.text('2100', R + 10, y + 62, 34, DIM, 500, 200, 'right', true);
+  /** Words are drawn once with their shadow, then laid over every frame until they change. */
+  private words(key: string, alpha: number, write: (c: CanvasRenderingContext2D) => void) {
+    if (key !== this.said) { const c = this.card.getContext('2d')!; c.clearRect(0, 0, W, H); c.direction = isRtl() ? 'rtl' : 'ltr'; c.textAlign = 'center'; c.shadowColor = 'rgba(5,9,11,.55)'; c.shadowBlur = 26; c.shadowOffsetY = 2; write(c); this.said = key; }
+    this.ctx.globalAlpha = clamp(alpha); this.ctx.drawImage(this.card, 0, 160, W, 1460, 0, 160, W, 1460); this.ctx.globalAlpha = 1;
   }
+  private bits(s: string) { return getLang() === 'zh' ? [...new Intl.Segmenter('zh', { granularity: 'word' }).segment(s)].map((q) => q.segment) : s.split(/(?<= )/); }
+  private lines(c: CanvasRenderingContext2D, s: string, max: number) {
+    const fill = (room: number) => { const rows: string[] = []; let line = ''; for (const w of this.bits(s)) { if (line && !/^[，。、：？！）]/.test(w) && c.measureText((line + w).trimEnd()).width > room) { rows.push(line.trim()); line = w; } else line += w; } rows.push(line.trim()); return rows; };
+    // Even lines read better than one long and one short.
+    let rows = fill(max); for (let m = max * 0.92; m > max * 0.5; m *= 0.94) { const r = fill(m); if (r.length > rows.length || r.some((x) => c.measureText(x).width > max)) break; rows = r; }
+    return rows;
+  }
+  /** Centred words starting with their first baseline at y. Shrinks until they fit. Returns the last baseline. */
+  private say(c: CanvasRenderingContext2D, s: string, y: number, size: number, font = SANS, weight = 500, color = INK, rows = 1, lh = 1.16, max = MAX): number {
+    let l: string[];
+    for (;; size *= 0.95) { c.font = `${font === SERIF ? 400 : weight} ${Math.round(size)}px ${font}`; l = rows > 1 ? this.lines(c, s, max) : [s]; if ((l.length <= rows && l.every((x) => c.measureText(x).width <= max)) || size < 26) break; }
+    c.fillStyle = color; l.forEach((x, i) => c.fillText(x, W / 2, y + i * size * lh)); return y + (l.length - 1) * size * lh;
+  }
+  /** Darkens the top and bottom so the words stand out. */
+  private veil(top: number, bottom: number) {
+    const key = `${top} ${bottom}`; let v = this.shade.get(key);
+    if (!v) {
+      v = document.createElement('canvas'); v.width = 4; v.height = H; const c = v.getContext('2d')!;
+      for (const [from, to, k] of [[0, 620, top], [H, 900, bottom]] as const) { const g = c.createLinearGradient(0, from, 0, to); for (let i = 0; i <= 8; i++) g.addColorStop(i / 8, `rgba(8,13,16,${k * (1 - smooth(i / 8))})`); c.fillStyle = g; c.fillRect(0, Math.min(from, to), 4, Math.abs(to - from)); }
+      this.shade.set(key, v);
+    }
+    this.ctx.drawImage(v, 1, 0, 2, H, 0, 0, W, H);
+  }
+  /** Photo and full danger in one picture: most frames show this, and it draws twice as fast. */
+  private full(image: HTMLCanvasElement, f: Danger) {
+    if (this.whole?.of !== f) { const c = this.whole?.image ?? document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d')!; g.drawImage(image, 0, 0); g.drawImage(f.frames[f.frames.length - 1], 0, 0, W, H); this.whole = { of: f, image: c }; }
+    return this.whole.image;
+  }
+  /** A photo at scale z around the place, with its danger grown to `k` (0 to 1). */
+  private scene(image: HTMLCanvasElement, f: Danger, z: number, k: number, t: number) {
+    const c = this.ctx, x = FX - FX * z, y = FY - FY * z;
+    const n = f.frames.length, q = clamp(k) * n;
+    if (n && q >= n) { c.drawImage(this.full(image, f), x, y, W * z, H * z); return; }
+    c.drawImage(image, x, y, W * z, H * z);
+    if (n && q > 0) { const i = Math.floor(q), u = q - i; if (i > 0) { c.globalAlpha = 1; c.drawImage(f.frames[i - 1], x, y, W * z, H * z); } c.globalAlpha = u; c.drawImage(f.frames[i], x, y, W * z, H * z); c.globalAlpha = 1; }
+    if (f.drift && f.spin) { c.fillStyle = 'rgba(8,20,30,.38)'; c.fillRect(0, 0, W, H); const s = mix(1250, 1120, out3(t / 1.4)); c.save(); c.globalAlpha = smooth(t / 0.5); c.translate(FX + mix(420, 60, out3(t / 2.4)), FY + mix(260, -60, out3(t / 2.4))); c.rotate(-(this.d.place.lat >= 0 ? 1 : -1) * (0.4 + t * 0.16)); if (this.d.place.lat < 0) c.scale(-1, 1); c.drawImage(f.drift, -s / 2, -s / 2, s, s); c.restore(); }
+    else if (f.drift) { c.globalAlpha = 0.45 * k; c.fillStyle = '#0c1a24'; c.fillRect(0, 0, W, H); c.globalAlpha = 0.9 * k; const s = 2300; c.drawImage(f.drift, -760 + t * 60, -240 + t * 22, s, s); c.globalAlpha = 1; }
+  }
+  private old(year: number) { const f = this.a.old!; this.ctx.drawImage(f.paint(year), 0, 0, W, H); }
 
   draw(t: number) {
-    const { ctx: c, d, sc, a } = this, p = d.place, ms = a.moments, n = ms.length, chaptersEnd = INTRO + STEP * n;
+    const { ctx: c, d, sc, a } = this, p = d.place, n = a.scenes.length, all = OPEN + SCENE * n;
     c.globalAlpha = 1; c.fillStyle = BG; c.fillRect(0, 0, W, H);
-    if (t < INTRO) {
-      // The danger front crosses the region, and marks the year it gets here.
-      const year = mix(FIRST, LAST, Math.min(1, t / RUN)), f = a.front, q = f.at(p.lat, p.lon), here = this.since, hit = here !== null && year >= here;
-      c.drawImage(f.paint(year), 0, 0, f.w, f.h); this.veil();
-      if (hit) this.ring(q, t - ((Math.max(FIRST, here!) - FIRST) / (LAST - FIRST)) * RUN);
-      this.pin(q.x, q.y, p.name);
-      const note = hit ? (here! <= FIRST ? tr('High danger already') : tr('High danger from {year}', { year: Math.ceil(here!) })) : t >= RUN ? tr('Still below high danger in {year}', { year: LAST }) : '';
-      if (note) this.tag(note, q.x, q.y + 44, hit ? '#e84832' : '#33424a');
-      this.text(String(Math.floor(year)), 62, 1180, 230);
-      const end = this.wrap(tr('What climate change does here'), 70, 1290, 76, 86, INK, 800, W - 140, 2); this.text(p.name, 68, end + 50, 130);
-      this.wrap(tr('Land lights up the year it reaches high danger.'), 70, end + 126, 42, 48, DIM, 500, W - 140, 2);
-      return this.foot();
+    if (t < OPEN) {
+      const z = 1.02 + 0.16 * smooth(t / (OPEN * 1.25));
+      if (a.old) this.old(SINCE + 5); else this.scene(a.home, { frames: [] }, z, 0, t);
+      this.veil(0.35, 0.8);
+      return this.words('open', 1, (x) => { const y = this.say(x, p.name, 1310, 250, SERIF); this.say(x, tr('What climate change does here'), y + 108, 50, SANS, 550, SOFT, 2); });
     }
-    if (t < chaptersEnd) {
-      const i = Math.floor((t - INTRO) / STEP), s = t - INTRO - i * STEP, m = ms[i], still = a.stills[i + 1];
-      this.shot(still, s / STEP, s / CUT / 1.6);
-      this.text(p.name, 70, 210, 60, INK, 800, 560); this.text(tr('{temp} world', { temp: WORLDS[sc].temp }), W - 70, 210, 44, DIM, 500, 300, 'right');
-      if (still.chip) { c.font = `600 36px ${FONT}`; const w = c.measureText(still.chip.label).width + 78; c.fillStyle = 'rgba(14,18,20,.92)'; c.beginPath(); const x0 = isRtl() ? W - 70 - w : 70; c.roundRect(x0, 244, w, 58, 12); c.fill(); c.fillStyle = still.chip.color; c.beginPath(); c.roundRect(isRtl() ? W - 112 : 84, 259, 28, 28, 6); c.fill(); this.text(still.chip.label, 126, 286, 36, INK, 600); }
-      this.text(m.when === 'now' ? tr('Today') : String(m.year), 62, 1180, 230);
-      this.text(m.big, 68, 1318, 112, m.key === 'twin' ? INK : dangerColor(Math.max(38, m.score)));
-      const end = this.wrap(m.text, 70, 1396, 52, 60, INK, 500);
-      if (m.note && end < 1560) this.wrap(m.note, 70, end + 6, 42, 48, DIM, 500, W - 140, 1);
-      const at0 = (k: Moment) => (k.when === 'now' ? NOW + 1.5 : k.year);
-      this.rail(mix(i ? at0(ms[i - 1]) : 2020, at0(m), ease(s / 0.35)), i);
-    } else if (t < chaptersEnd + CHOICE) {
-      // One clock, one map, two futures.
-      const s = t - chaptersEnd, year = mix(NOW, LAST, Math.min(1, s / RUN)), e = endings(d, sc, LAST);
-      ([[a.fast, e.fast, 'ssp126', 0, '#4a8e76'], [a.worst, e.worst, 'ssp585', PANE + GAP, '#e84832']] as const).forEach(([f, v, k, y, color]) => {
-        c.drawImage(f.paint(year), 0, y, f.w, f.h);
-        const g = c.createLinearGradient(0, y + PANE - 250, 0, y + PANE); g.addColorStop(0, 'rgba(14,18,20,0)'); g.addColorStop(0.6, 'rgba(14,18,20,.88)'); g.addColorStop(1, 'rgba(14,18,20,.96)'); c.fillStyle = g; c.fillRect(0, y + PANE - 250, W, 250);
-        const q = f.at(p.lat, p.lon); this.pin(q.x, y + q.y, p.name);
-        c.fillStyle = color; c.fillRect(0, y + PANE - 10, W, 10);
-        this.text(tr(WORLDS[k].name), 70, y + PANE - 48, 60, INK, 750, 460);
-        if (s >= RUN) this.text(v.label, W - 70, y + PANE - 48, 84, INK, 800, 460, 'right'); // the answer, once the clock stops
+    if (t < all) {
+      const i = Math.min(n - 1, Math.floor((t - OPEN) / SCENE)), s = t - OPEN - i * SCENE, m = a.scenes[i], k = out3((s - 0.15) / COUNT), year = m.today ? NOW : Math.round(mix(m.from, m.year, k));
+      const z = (m.look === 'heat' ? 1.2 : 1.03) + 0.07 * (s / SCENE);
+      if (a.old) this.old(year);
+      else if (m.twin) { this.scene(a.home, { frames: [] }, 1.2 + 0.03 * s, 0, s); c.globalAlpha = smooth((s - 0.35) / 0.7); this.scene2(a.pics[i].image, z); c.globalAlpha = 1; }
+      else this.scene(a.pics[i].image, a.pics[i].danger, z, k, s);
+      this.veil(0.72, 0.94);
+      const big = k < 1 && m.count ? m.count(year) : m.big, wait = m.count ? 1 : smooth((s - 0.1) / 0.3);
+      return this.words(`${i}|${year}|${big}`, wait, (x) => {
+        this.say(x, m.today ? tr('Today') : String(year), 340, 190, SERIF); this.say(x, m.today ? p.name : `${p.name} · ${tr('{temp} world', { temp: ltr(WORLDS[sc].temp) })}`, 430, 42, SANS, 650, INK);
+        const y = this.say(x, big, 1310, 230, SERIF, 400, INK, 1), l = this.say(x, m.text, y + 104, 54, SANS, 600, INK, 3); if (m.note) this.say(x, m.note, l + 72, 42, SANS, 500, SOFT, 2);
       });
-      this.text(s >= RUN ? tr('{place} in {year}', { place: p.name, year: LAST }) : String(Math.floor(year)), 66, 1450, s >= RUN ? 96 : 150);
-      this.wrap(s >= RUN ? e.text : tr('Two endings. We are choosing now.'), 70, 1530, 50, 56, s >= RUN ? INK : DIM, 500, W - 140, 2);
-    } else {
-      this.shot({ ...a.stills[n + 1], pins: [] }, (t - chaptersEnd) / (CHOICE + END), 1);
-      this.wrap(tr('What happens where you live?'), 70, 1270, 112, 124, INK, 800, W - 140, 2); this.text(this.host, 70, 1510, 70, DIM, 650);
     }
-    this.foot();
+    if (t < all + ENDS) {
+      // The same town twice: the world that acted and the one that did not.
+      const s = t - all, e = endings(d, sc, LAST), mid = H / 2 - 20, z = 1.05 + 0.02 * s, score = /\/100$/.test(e.fast.label);
+      if (a.old) this.old(LAST);
+      else for (const [y, h, hot] of [[0, mid, 0.0], [mid, H - mid, 1]] as const) { c.save(); c.beginPath(); c.rect(0, y, W, h); c.clip(); c.translate(0, y + h / 2 - FY); this.scene(a.home, hot ? a.hot : { frames: [] }, z, 1, s); c.restore(); }
+      c.fillStyle = 'rgba(8,13,16,.34)'; c.fillRect(0, 0, W, H); this.veil(0.6, 0.7); c.fillStyle = INK; c.fillRect(0, mid - 3, W, 6);
+      return this.words('ends', 1, (x) => {
+        this.say(x, tr('{place} in {year}', { place: p.name, year: LAST }), 268, 96, SERIF); this.say(x, score ? tr('danger, out of 100') : e.text, 334, 42, SANS, 550, SOFT, 2);
+        this.say(x, `${tr(WORLDS.ssp126.name)} · ${ltr(WORLDS.ssp126.temp)}`, 580, 50, SANS, 650); this.say(x, e.fast.label, 790, 230, SERIF);
+        this.say(x, `${tr(WORLDS.ssp585.name)} · ${ltr(WORLDS.ssp585.temp)}`, 1150, 50, SANS, 650); this.say(x, e.worst.label, 1360, 230, SERIF);
+      });
+    }
+    const s = t - all - ENDS;
+    if (a.old) this.old(LAST); else this.scene(a.home, { frames: [] }, 1.18 - 0.03 * s, 0, s);
+    c.fillStyle = 'rgba(8,13,16,.74)'; c.fillRect(0, 0, W, H);
+    this.words('end', 1, (x) => {
+      const y = this.say(x, tr('What happens where you live?'), 820, 168, SERIF, 400, INK, 3, 1.02); this.say(x, this.host, y + 130, 62, SANS, 650, INK);
+      this.say(x, `NASA, World Bank, IPCC, WRI, CHAZ${a.scenes.some((m) => m.look === 'sea') && !a.old ? '. Terrain: Mapzen/AWS' : ''}`, 1530, 28, SANS, 500, SOFT); if (!a.old) this.say(x, `${SAT_CREDIT}, CC BY 4.0`, 1570, 28, SANS, 500, SOFT);
+    });
   }
-  private foot() { this.text('NASA, World Bank, IPCC, WRI. OpenFreeMap © OpenMapTiles © OpenStreetMap', 70, H - 130, 25, DIM, 500); }
+  private scene2(image: HTMLCanvasElement, z: number) { this.ctx.drawImage(image, FX - FX * z, FY - FY * z, W * z, H * z); }
 }
 
 export async function encodeClip(draw: (ctx: CanvasRenderingContext2D) => ClipRenderer, onProgress: (p: number, frame: HTMLCanvasElement) => void, signal: AbortSignal): Promise<{ blob: Blob; ext: string }> {
   const { Output, BufferTarget, Mp4OutputFormat, WebMOutputFormat, CanvasSource, canEncodeVideo } = await import('mediabunny');
-  const opts = { width: W, height: H, bitrate: 3_500_000 };
+  const opts = { width: W, height: H, bitrate: 4_500_000 };
   const mp4 = await canEncodeVideo('avc', opts).catch(() => false);
   const webm = !mp4 && ((await canEncodeVideo('vp9', opts).catch(() => false)) ? 'vp9' : (await canEncodeVideo('vp8', opts).catch(() => false)) ? 'vp8' : null);
   if (!mp4 && !webm) throw new Error('This browser cannot create video. Copy the link instead, or try Chrome or Safari.');

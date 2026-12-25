@@ -2,8 +2,8 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { extractLocation, SCENARIO_META } from './grid.js';
-import { locate, elevationAt } from './geo.js';
-import { lowlandAround } from './lowland.js';
+import { locate, elevationAt, haversineKm } from './geo.js';
+import { lowlandAround, lowlandIsOld } from './lowland.js';
 import { fetchAqueduct } from './aqueduct.js';
 import { fetchRiver } from './river.js';
 import { synthesizeReport, slrAt } from './synthesize.js';
@@ -73,10 +73,47 @@ function remember(key, bundle) {
   if (memory.size >= MAX_MEMORY) memory.delete(memory.keys().next().value);
   memory.set(key, bundle);
 }
+
+// Weather records sit on a 9–25 km grid, so a saved record close by, at a similar height, is as good as a new request.
+// File names carry the coordinates: the index needs no file to be opened.
+const saved = new Map();
+try { for (const n of fs.readdirSync(CACHE_DIR)) { const m = /^bundle_(-?[\d.]+)_(-?[\d.]+)\.json$/.exec(n); if (m) saved.set(`${m[1]},${m[2]}`, [Number(m[1]), Number(m[2])]); } } catch { /* empty cache */ }
+/** Nearest saved weather record within maxKm and maxM of height, or null. Borrowed records are never lent on. */
+async function nearbyObserved(lat, lon, elevation, maxKm, maxM) {
+  const near = [];
+  for (const [la, lo] of saved.values()) {
+    if (Math.abs(la - lat) * 111 > maxKm) continue;
+    const km = haversineKm(lat, lon, la, lo);
+    if (km <= maxKm && km > 0) near.push([km, la, lo]);
+  }
+  if (!near.length) return null;
+  const height = await elevation;
+  if (height === null || height === undefined) return null;
+  for (const [km, la, lo] of near.sort((a, b) => a[0] - b[0]).slice(0, 8)) {
+    let b;
+    try { b = memory.get(`${la.toFixed(3)},${lo.toFixed(3)}`) || JSON.parse(await fs.promises.readFile(cachePath(la, lo), 'utf8')); } catch { continue; }
+    const o = b.observed;
+    if (o?.ok && !o.borrowed && Number.isFinite(b.geo?.elevationM) && Math.abs(b.geo.elevationM - height) <= maxM) return { ...o, basic: true, borrowed: { km: Math.round(km * 10) / 10, lat: la, lon: lo } };
+  }
+  return null;
+}
+/**
+ * Observed weather for a place. Without it, day counts fall back to the raw climate models, which can be ten times too
+ * low (Cairo: 2 days above 40°C a year instead of about 30). So a refused request borrows the closest similar record until it can be repeated.
+ */
+async function observedFor(lat, lon, elevation, full) {
+  const close = full ? null : await nearbyObserved(lat, lon, elevation, 8, 60);
+  if (close) return close;
+  const own = await settle(fetchObservedHeat(lat, lon, { full }));
+  if (own.ok || full) return own;
+  const wide = await nearbyObserved(lat, lon, elevation, 40, 150);
+  return wide ? { ...wide, stopgap: true, error: own.error, failedAt: own.failedAt } : own;
+}
 export const bundleIsCached = (lat, lon) => Boolean(readCache(lat, lon));
 function writeCache(lat, lon, bundle) {
   const key = `${Number(lat).toFixed(3)},${Number(lon).toFixed(3)}`;
   remember(key, bundle);
+  saved.set(key, [Number(Number(lat).toFixed(3)), Number(Number(lon).toFixed(3))]);
   try {
     fs.writeFileSync(cachePath(lat, lon), JSON.stringify(bundle));
   } catch (e) {
@@ -94,6 +131,7 @@ const settle = (p) => p.catch((e) => ({ ok: false, error: e?.message || 'lookup 
 /** A place page uses only complete years, which never change; the report also wants the year so far. */
 function observedDue(o, full, year) {
   if (!o?.ok) return missing(o);
+  if (o.stopgap && !waiting(o)) return true;
   if (!full || Date.now() - (o.triedAt || 0) < 600e3) return false;
   const old = Number(o.schemaVersion || 1) < OBSERVED_SCHEMA_VERSION && isObservedYear(Number(year));
   return Boolean(o.basic) || old || Date.now() - Date.parse(o.fetchedAt) > OBSERVED_TTL_MS;
@@ -183,7 +221,7 @@ export async function getBundle(opts = {}) {
 /** Coastal places also carry how much nearby land the sea can reach (cached for good: terrain does not change). */
 async function withShore(res) {
   const g = res.bundle.geo;
-  if (!res.bundle.lowland && g.coastDistKm !== null && g.coastDistKm !== undefined && g.coastDistKm <= 50) res.bundle.lowland = await lowlandAround(g.lat, g.lon);
+  if ((!res.bundle.lowland || lowlandIsOld(res.bundle.lowland, g.lat, g.lon)) && g.coastDistKm !== null && g.coastDistKm !== undefined && g.coastDistKm <= 50) res.bundle.lowland = await lowlandAround(g.lat, g.lon);
   return res;
 }
 
@@ -218,9 +256,10 @@ async function loadBundle({ lat, lon, name, year, scenario, onEvent = () => {}, 
     const needObserved = observedDue(cached.observed, full, year), needWater = missing(cached.aqueduct), needRiver = full && missing(cached.river);
     const needElevation = cached.geo.elevationM === null && Date.now() - (cached.geo.elevationTriedAt || 0) > 90e3;
     if (needObserved || needWater || needRiver || needElevation) {
+      const height = needElevation ? elevationAt(la, lo) : Promise.resolve(cached.geo.elevationM);
       const [observed, aqueduct, river, elevation] = await Promise.all([
-        needObserved && settle(fetchObservedHeat(la, lo, { full })), needWater && settle(fetchAqueduct(la, lo)),
-        needRiver && settle(fetchRiver(la, lo)), needElevation && elevationAt(la, lo),
+        needObserved && observedFor(la, lo, height, full), needWater && settle(fetchAqueduct(la, lo)),
+        needRiver && settle(fetchRiver(la, lo)), needElevation && height,
       ]);
       cached = { ...cached }; // scores are remembered per object, so new data needs a new one
       if (observed) { if (observed.ok || !cached.observed?.ok) cached.observed = observed; else cached.observed.triedAt = Date.now(); }
@@ -327,7 +366,7 @@ async function loadBundle({ lat, lon, name, year, scenario, onEvent = () => {}, 
       throw new ResearchError('OCEAN', loc.waterType === 'lake' ? 'That point is an inland lake, not land. Pick land — or spin for a random city.' : 'That point is ocean. Pick land — or spin for a random city.', { lat: la, lon: lo, nearestPlace: loc.nearestPlace, waterType: loc.waterType || 'ocean' });
     }
     pElev = elevationAt(la, lo);
-    pObserved = settle(fetchObservedHeat(la, lo, { full }));
+    pObserved = observedFor(la, lo, pElev, full);
     pAqueduct = settle(fetchAqueduct(la, lo));
     if (full) pRiver = settle(fetchRiver(la, lo));
     const elev = await pElev;
